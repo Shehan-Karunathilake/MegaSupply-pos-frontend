@@ -1,3 +1,14 @@
 import { Routes } from '@angular/router';
+import { Login } from './pages/login/login'; // 💡 Changed to match the exact exported class name
 
-export const routes: Routes = [];
+/**
+ * Global application routing configuration.
+ * Defines navigation paths and their corresponding components.
+ */
+export const routes: Routes = [
+  // Route for the authentication portal
+  { path: 'login', component: Login }, // 💡 Updated the component reference here as well
+
+  // Default route redirects users directly to the login page
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+];
