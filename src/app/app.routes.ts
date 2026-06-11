@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Login } from './pages/login/login'; // 💡 Changed to match the exact exported class name
 import { Dashboard } from './pages/dashboard/dashboard';
+import { Category } from './pages/inventory/category/category';
 
 /**
  * Global application routing configuration.
@@ -12,6 +13,9 @@ export const routes: Routes = [
 
   // 💡 The new route for the dashboard
   { path: 'dashboard', component: Dashboard },
+
+  // 💡 Added new route for the Inventory Category management page
+  { path: 'inventory/categories', component: Category },
 
   // Default route redirects users directly to the login page
   { path: '', redirectTo: '/login', pathMatch: 'full' },
