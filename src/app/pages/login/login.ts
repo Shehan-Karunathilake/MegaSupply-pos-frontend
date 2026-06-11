@@ -55,9 +55,8 @@ export class Login {
           localStorage.setItem('accessToken', response.data.accessToken);
           localStorage.setItem('refreshToken', response.data.refreshToken);
 
-          // Redirect to a dashboard (we will create this later)
-          // this.router.navigate(['/dashboard']);
-          alert('Login Successful! Tokens saved to local storage.');
+          // 💡 Redirect users to the main dashboard after successful login
+          this.router.navigate(['/dashboard']);
         }
         this.isLoading = false;
       },
@@ -65,7 +64,7 @@ export class Login {
         // 4. On Error: Display the exact error from the backend
         this.errorMessage = err.error?.message || 'Invalid credentials or server error!';
         this.isLoading = false;
-      }
+      },
     });
   }
 }
