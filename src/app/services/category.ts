@@ -52,4 +52,19 @@ export class CategoryService {
     // Make the POST request to the backend (/save endpoint)
     return this.http.post(`${this.baseUrl}/save`, categoryData, { headers });
   }
+  /**
+   * Sends a DELETE request to remove a category.
+   * @param categoryId The ID of the category to be deleted.
+   * @returns Observable containing the API response.
+   */
+  deleteCategory(categoryId: number): Observable<any> {
+    const token = localStorage.getItem('accessToken');
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+
+    // 💡 Note the URL matches the backend mapping: /delete/{id}
+    return this.http.delete(`${this.baseUrl}/delete/${categoryId}`, { headers });
+  }
+
 }

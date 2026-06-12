@@ -43,7 +43,7 @@
           <td class="text-muted align-middle">{{ cat.description || 'No description' }}</td>
           <td class="text-center align-middle">
             <button class="btn btn-sm btn-outline-primary me-2">Edit</button>
-            <button class="btn btn-sm btn-outline-danger">Delete</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteCategory(cat.categoryId)">Delete</button>
           </td>
         </tr>
         </tbody>

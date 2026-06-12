@@ -96,4 +96,29 @@ export class Category implements OnInit {
       },
     });
   }
+
+  /**
+   * Prompts the user for confirmation and deletes the category.
+   * Automatically reloads the data table upon success.
+   * @param categoryId The ID of the category to delete.
+   */
+  deleteCategory(categoryId: number): void {
+    // Show browser confirmation dialog
+    const isConfirmed = confirm(
+      'Are you sure you want to delete this category? This action cannot be undone.',
+    );
+
+    if (isConfirmed) {
+      this.categoryService.deleteCategory(categoryId).subscribe({
+        next: (response: any) => {
+          // Reload the table instantly to reflect the deletion
+          this.loadCategories();
+        },
+        error: (err: any) => {
+          alert('Failed to delete the category. It might be linked to existing products.');
+          console.error('API Error while deleting:', err);
+        },
+      });
+    }
+  }
 }
