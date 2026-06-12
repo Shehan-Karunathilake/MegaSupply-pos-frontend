@@ -71,10 +71,11 @@ export class Category implements OnInit {
 
     this.isSaving = true;
 
-    // 2. Construct the payload matching the backend CategoryDTO structure
+    // 2. Construct the payload matching the EXACT backend CategoryDTO structure
     const payload = {
-      name: this.newCategoryName, // Matches backend DTO property
+      categoryName: this.newCategoryName, //
       description: this.newCategoryDescription,
+      isActive: true,
     };
 
     // 3. Send data to the backend via CategoryService
