@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 /**
  * Service responsible for managing inventory category data.
  * Handles HTTP communications with the Spring Boot backend API.
+ * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Injectable({
   providedIn: 'root',
@@ -31,5 +32,24 @@ export class CategoryService {
 
     // Make the GET request to the backend
     return this.http.get(this.baseUrl, { headers });
+  }
+
+  /**
+   * Sends a new category object to the Spring Boot backend to be saved.
+   * Uses HTTP POST method targeting the /save endpoint.
+   * @param categoryData The new category details from the UI form.
+   * @returns Observable containing the API response.
+   */
+  saveCategory(categoryData: any): Observable<any> {
+    // Retrieve the securely stored access token
+    const token = localStorage.getItem('accessToken');
+
+    // Attach the token to the request headers
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`,
+    });
+
+    // Make the POST request to the backend (/save endpoint)
+    return this.http.post(`${this.baseUrl}/save`, categoryData, { headers });
   }
 }
