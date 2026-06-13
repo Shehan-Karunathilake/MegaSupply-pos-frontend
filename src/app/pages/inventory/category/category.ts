@@ -1,32 +1,39 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // 💡 Imported for two-way data binding ([(ngModel)])
-import { CategoryService } from '../../../services/category'; // Adjust path if needed
+import { FormsModule } from '@angular/forms';
+import { CategoryService } from '../../../services/category';
 
 /**
  * Component responsible for displaying and managing inventory categories.
- * Handles data fetching, UI state, and submission of new categories.
+ * Handles CRUD operations: fetching, creating, updating, and deleting categories.
  * * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-category',
   standalone: true,
-  imports: [CommonModule, FormsModule], // 💡 Added FormsModule to enable form inputs
+  imports: [CommonModule, FormsModule],
   templateUrl: './category.html',
   styleUrl: './category.css',
 })
 export class Category implements OnInit {
-  // Array to hold the fetched categories
+
+  // Array to hold the fetched categories for the data table
   categories: any[] = [];
 
-  // UI state management variables for the data table
+  // UI state management variables
   isLoading: boolean = true;
   errorMessage: string = '';
 
-  // Form state variables for adding a new category
+  // Form state variables for adding a NEW category
   newCategoryName: string = '';
   newCategoryDescription: string = '';
   isSaving: boolean = false;
+
+  // Form state variables for EDITING an existing category
+  editCategoryId: number | null = null;
+  editCategoryName: string = '';
+  editCategoryDescription: string = '';
+  isUpdating: boolean = false;
 
   // Inject the CategoryService for backend communication
   constructor(private categoryService: CategoryService) {}
@@ -39,14 +46,13 @@ export class Category implements OnInit {
   }
 
   /**
-   * Subscribes to the CategoryService to fetch data from the backend.
+   * Subscribes to the CategoryService to fetch all categories from the backend.
    */
   loadCategories(): void {
-    this.isLoading = true; // Ensure spinner shows when refreshing
+    this.isLoading = true;
 
     this.categoryService.getAllCategories().subscribe({
       next: (response: any) => {
-        // Assign the backend data to our local array (adjusting for StandardResponse format)
         this.categories = response.data || response || [];
         this.isLoading = false;
       },
@@ -59,11 +65,9 @@ export class Category implements OnInit {
   }
 
   /**
-   * Constructs the category payload and triggers the save API call.
-   * Automatically reloads the data table upon a successful save.
+   * Constructs the payload and triggers the save API call for a NEW category.
    */
   saveNewCategory(): void {
-    // 1. Basic frontend validation to prevent empty submissions
     if (!this.newCategoryName.trim()) {
       alert('Category Name is required!');
       return;
@@ -71,23 +75,18 @@ export class Category implements OnInit {
 
     this.isSaving = true;
 
-    // 2. Construct the payload matching the EXACT backend CategoryDTO structure
     const payload = {
-      categoryName: this.newCategoryName, //
+      categoryName: this.newCategoryName,
       description: this.newCategoryDescription,
       isActive: true,
     };
 
-    // 3. Send data to the backend via CategoryService
     this.categoryService.saveCategory(payload).subscribe({
       next: (response: any) => {
-        // Clear the form inputs and reset the saving state
         this.newCategoryName = '';
         this.newCategoryDescription = '';
         this.isSaving = false;
-
-        // 4. Reload the table to instantly show the newly added category!
-        this.loadCategories();
+        this.loadCategories(); // Reload table
       },
       error: (err: any) => {
         alert('Failed to save the category. Please try again.');
@@ -98,12 +97,50 @@ export class Category implements OnInit {
   }
 
   /**
-   * Prompts the user for confirmation and deletes the category.
-   * Automatically reloads the data table upon success.
+   * Opens the edit modal and populates it with the selected category's current data.
+   * @param category The category object selected from the UI table.
+   */
+  openEditModal(category: any): void {
+    this.editCategoryId = category.categoryId;
+    this.editCategoryName = category.categoryName;
+    this.editCategoryDescription = category.description;
+  }
+
+  /**
+   * Constructs the payload and triggers the update API call for an EXISTING category.
+   */
+  saveEditedCategory(): void {
+    if (!this.editCategoryName.trim() || this.editCategoryId === null) {
+      alert('Category Name is required!');
+      return;
+    }
+
+    this.isUpdating = true;
+
+    const payload = {
+      categoryName: this.editCategoryName,
+      description: this.editCategoryDescription,
+      isActive: true
+    };
+
+    this.categoryService.updateCategory(this.editCategoryId, payload).subscribe({
+      next: (response: any) => {
+        this.isUpdating = false;
+        this.loadCategories(); // Reload table to reflect changes
+      },
+      error: (err: any) => {
+        alert('Failed to update the category. Please try again.');
+        this.isUpdating = false;
+        console.error('API Error while updating:', err);
+      }
+    });
+  }
+
+  /**
+   * Prompts the user for confirmation and deletes the specified category.
    * @param categoryId The ID of the category to delete.
    */
   deleteCategory(categoryId: number): void {
-    // Show browser confirmation dialog
     const isConfirmed = confirm(
       'Are you sure you want to delete this category? This action cannot be undone.',
     );
@@ -111,8 +148,7 @@ export class Category implements OnInit {
     if (isConfirmed) {
       this.categoryService.deleteCategory(categoryId).subscribe({
         next: (response: any) => {
-          // Reload the table instantly to reflect the deletion
-          this.loadCategories();
+          this.loadCategories(); // Reload table after successful deletion
         },
         error: (err: any) => {
           alert('Failed to delete the category. It might be linked to existing products.');

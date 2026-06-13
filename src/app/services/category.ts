@@ -60,11 +60,26 @@ export class CategoryService {
   deleteCategory(categoryId: number): Observable<any> {
     const token = localStorage.getItem('accessToken');
     const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
+      Authorization: `Bearer ${token}`,
     });
 
     // 💡 Note the URL matches the backend mapping: /delete/{id}
     return this.http.delete(`${this.baseUrl}/delete/${categoryId}`, { headers });
   }
 
+  /**
+   * Sends a PUT request to update an existing category.
+   * @param categoryId The ID of the category to be updated.
+   * @param categoryData The updated category details.
+   * @returns Observable containing the API response.
+   */
+  updateCategory(categoryId: number, categoryData: any): Observable<any> {
+    const token = localStorage.getItem('accessToken');
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`,
+    });
+
+    // 💡 Note the PUT method and the /update/{id} endpoint
+    return this.http.put(`${this.baseUrl}/update/${categoryId}`, categoryData, { headers });
+  }
 }

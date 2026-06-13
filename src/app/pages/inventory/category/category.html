@@ -38,11 +38,11 @@
         </tr>
 
         <tr *ngFor="let cat of categories">
-          <td class="px-4 fw-bold text-secondary align-middle">#{{ cat.id || cat.categoryId }}</td>
-          <td class="fw-bold align-middle">{{ cat.name || cat.categoryName }}</td>
+          <td class="px-4 fw-bold text-secondary align-middle">#{{ cat.categoryId || cat.id }}</td>
+          <td class="fw-bold align-middle">{{ cat.categoryName || cat.name }}</td>
           <td class="text-muted align-middle">{{ cat.description || 'No description' }}</td>
           <td class="text-center align-middle">
-            <button class="btn btn-sm btn-outline-primary me-2">Edit</button>
+            <button class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#editCategoryModal" (click)="openEditModal(cat)">Edit</button>
             <button class="btn btn-sm btn-outline-danger" (click)="deleteCategory(cat.categoryId)">Delete</button>
           </td>
         </tr>
@@ -77,6 +77,36 @@
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
         <button type="button" class="btn btn-primary px-4" (click)="saveNewCategory()" [disabled]="isSaving || !newCategoryName" data-bs-dismiss="modal">
           {{ isSaving ? 'Saving...' : 'Save Category' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div> <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold" id="editCategoryModalLabel">Edit Category</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <div class="mb-3 text-start">
+          <label class="form-label text-muted fw-bold">Category Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="editCategoryName">
+        </div>
+
+        <div class="mb-3 text-start">
+          <label class="form-label text-muted fw-bold">Description</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="editCategoryDescription"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary px-4" (click)="saveEditedCategory()" [disabled]="isUpdating || !editCategoryName" data-bs-dismiss="modal">
+          {{ isUpdating ? 'Updating...' : 'Update Category' }}
         </button>
       </div>
 
