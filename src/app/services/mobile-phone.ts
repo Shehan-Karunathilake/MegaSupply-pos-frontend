@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
 })
 export class MobilePhoneService {
   // The base URL for the mobile phone API endpoints on the backend
-  private baseUrl = 'http://localhost:8080/api/v1/mobile-phones';
+  private baseUrl = 'http://localhost:8080/api/v1/mobile-phone';
 
   constructor(private http: HttpClient) {}
 
@@ -33,7 +33,7 @@ export class MobilePhoneService {
    * Mapped to GET /api/v1/mobile-phones/all
    */
   getAllMobilePhones(): Observable<any> {
-    return this.http.get(`${this.baseUrl}/all`, { headers: this.getHeaders() });
+    return this.http.get(`${this.baseUrl}/get-all`, { headers: this.getHeaders() });
   }
 
   /**

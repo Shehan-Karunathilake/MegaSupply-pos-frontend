@@ -14,30 +14,41 @@
     <p class="lead">Welcome to the MegaSupply Central Management System.</p>
 
     <div class="row mt-5">
+
       <div class="col-md-4">
-        <div class="card shadow-sm mb-4 border-primary">
+        <div class="card shadow-sm mb-4 border-primary h-100">
           <div class="card-body py-5">
             <h5 class="card-title text-primary">Billing & Orders</h5>
             <p class="card-text text-muted">Manage daily transactions</p>
           </div>
         </div>
       </div>
+
       <div class="col-md-4">
-        <div class="card shadow-sm mb-4 border-success" routerLink="/inventory/categories" style="cursor: pointer;">
-          <div class="card-body py-5">
-            <h5 class="card-title text-success">Inventory</h5>
-            <p class="card-text text-muted">Stock and accessories</p>
+        <div class="card shadow-sm mb-4 border-success h-100">
+          <div class="card-body py-4">
+            <h5 class="card-title text-success mb-3">Inventory</h5>
+            <p class="card-text text-muted mb-4">Stock and accessories</p>
+
+            <button class="btn btn-sm btn-outline-success me-2 px-3 fw-bold" routerLink="/inventory/categories">
+              Categories
+            </button>
+            <button class="btn btn-sm btn-success px-3 fw-bold" routerLink="/inventory/mobile-phones">
+              Mobile Phones
+            </button>
           </div>
         </div>
       </div>
+
       <div class="col-md-4">
-        <div class="card shadow-sm mb-4 border-warning">
+        <div class="card shadow-sm mb-4 border-warning h-100">
           <div class="card-body py-5">
             <h5 class="card-title text-warning">Repairs</h5>
             <p class="card-text text-muted">Track mobile repair jobs</p>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </div>

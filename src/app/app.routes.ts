@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { Login } from './pages/login/login'; // 💡 Changed to match the exact exported class name
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Category } from './pages/inventory/category/category';
+import { MobilePhoneComponent } from './pages/inventory/mobile-phone/mobile-phone';
 
 /**
  * Global application routing configuration.
@@ -19,4 +20,6 @@ export const routes: Routes = [
 
   // Default route redirects users directly to the login page
   { path: '', redirectTo: '/login', pathMatch: 'full' },
+
+  { path: 'inventory/mobile-phones', component: MobilePhoneComponent },
 ];
