@@ -82,11 +82,14 @@ export class MobilePhoneComponent implements OnInit {
 
   /**
    * Fetches active categories to populate the select dropdown in the UI.
+   * Filters the list to ONLY show 'Mobile Phones' related categories.
    */
   loadCategoriesForDropdown(): void {
     this.categoryService.getAllCategories().subscribe({
       next: (response: any) => {
-        this.categories = response.data || response || [];
+        const allCategories = response.data || response || [];
+        // 💡 THE FIX: Filter the array to only keep the category named 'Mobile Phones'
+        this.categories = allCategories.filter((cat: any) => cat.categoryName === 'Mobile Phones');
       },
       error: (err: any) => console.error('Failed to load categories for dropdown', err),
     });
@@ -118,6 +121,7 @@ export class MobilePhoneComponent implements OnInit {
       stockQuantity: this.newPhoneQty || 0,
       category: {
         categoryId: this.newPhoneCategoryId,
+        isActive: true
       },
     };
 
@@ -164,6 +168,7 @@ export class MobilePhoneComponent implements OnInit {
       stockQuantity: this.editPhoneQty,
       category: {
         categoryId: this.editPhoneCategoryId,
+        isActive: true,
       },
     };
 
