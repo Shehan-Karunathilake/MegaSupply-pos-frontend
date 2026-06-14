@@ -3,6 +3,7 @@ import { Login } from './pages/login/login'; // 💡 Changed to match the exact 
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Category } from './pages/inventory/category/category';
 import { MobilePhoneComponent } from './pages/inventory/mobile-phone/mobile-phone';
+import { AccessoryComponent } from './pages/inventory/accessory/accessory';
 
 /**
  * Global application routing configuration.
@@ -22,4 +23,6 @@ export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
 
   { path: 'inventory/mobile-phones', component: MobilePhoneComponent },
+
+  { path: 'inventory/accessories', component: AccessoryComponent },
 ];
