@@ -1,0 +1,77 @@
+/* ========================================================= */
+/* PRINT STYLES CONFIGURATION                                */
+/* ========================================================= */
+
+/* Hide the print section in standard browser view */
+.print-only {
+  display: none;
+}
+
+/* Styles applied exclusively during the printing process */
+@media print {
+  /* Hide all default UI elements (Navbars, Sidebar, Buttons, etc.) */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Render only the print section and its children */
+  #print-section, #print-section * {
+    visibility: visible;
+  }
+
+  /* Reset positioning to top-left for the physical paper format */
+  #print-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: black;
+  }
+
+  /* Header Typography */
+  .shop-name {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 5px;
+  }
+
+  .shop-tagline {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 0;
+  }
+
+  /* Data Table Styling for Receipt readability */
+  .receipt-table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+  }
+
+  .receipt-table th, .receipt-table td {
+    border-bottom: 1px dashed #000;
+    padding: 8px 0;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  /* Footer and Totals Styling */
+  .grand-total {
+    text-align: right;
+    font-size: 18px;
+    margin-top: 10px;
+  }
+
+  .thank-you {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+
+  .dev-credit {
+    text-align: center;
+    font-size: 10px;
+    color: #555;
+  }
+}
