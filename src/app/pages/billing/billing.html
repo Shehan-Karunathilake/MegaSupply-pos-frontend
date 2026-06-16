@@ -10,7 +10,7 @@
           <select class="form-select border-primary shadow-sm" [(ngModel)]="selectedCustomerId">
             <option [ngValue]="null" disabled>-- Choose a Customer --</option>
             <option *ngFor="let cus of customers" [value]="cus.customerId">
-              {{ cus.name }} ({{ cus.contactNumber }})
+              {{ cus.customerName }} ({{ cus.phoneNumber }})
             </option>
           </select>
         </div>
