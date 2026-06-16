@@ -5,6 +5,7 @@ import { Category } from './pages/inventory/category/category';
 import { MobilePhoneComponent } from './pages/inventory/mobile-phone/mobile-phone';
 import { AccessoryComponent } from './pages/inventory/accessory/accessory';
 import { RepairJobComponent } from './pages/repairs/repair-job/repair-job';
+import { BillingComponent } from './pages/billing/billing';
 
 /**
  * Global application routing configuration.
@@ -28,4 +29,6 @@ export const routes: Routes = [
   { path: 'inventory/accessories', component: AccessoryComponent },
 
   { path: 'repairs', component: RepairJobComponent },
+
+  { path: 'billing', component: BillingComponent },
 ];

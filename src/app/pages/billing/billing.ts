@@ -11,8 +11,8 @@ import { OrderService } from '../../services/order';
   selector: 'app-billing',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './billing.component.html',
-  styleUrl: './billing.component.css',
+  templateUrl: './billing.html',
+  styleUrl: './billing.css',
 })
 export class BillingComponent implements OnInit {
   customers: any[] = [];
