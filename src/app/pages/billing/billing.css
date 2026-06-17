@@ -9,18 +9,15 @@
 
 /* Styles applied exclusively during the printing process */
 @media print {
-  /* Hide all default UI elements (Navbars, Sidebar, Buttons, etc.) */
-  body * {
-    visibility: hidden;
+
+  /* 💡 ANGULAR MAGIC: Hide everything in the component EXCEPT the print-section */
+  :host > *:not(#print-section) {
+    display: none !important;
   }
 
-  /* Render only the print section and its children */
-  #print-section, #print-section * {
-    visibility: visible;
-  }
-
-  /* Reset positioning to top-left for the physical paper format */
+  /* Force the print section to display block and take over the page */
   #print-section {
+    display: block !important;
     position: absolute;
     left: 0;
     top: 0;
