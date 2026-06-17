@@ -21,7 +21,11 @@
         </tr>
 
         <tr *ngFor="let order of ordersList">
-          <td class="px-3 fw-bold text-primary align-middle">#ORD-{{ order.orderId }}</td>
+          <td class="px-3 align-middle">
+            <button class="btn btn-sm btn-outline-primary fw-bold px-3 rounded-pill shadow-sm" (click)="viewDetails(order)">
+              <i class="me-1">🔍</i> #ORD-{{ order.orderId }}
+            </button>
+          </td>
           <td class="align-middle">{{ order.orderDate | date:'medium' }}</td>
           <td class="text-center align-middle">{{ order.customerId }}</td>
           <td class="text-center align-middle">
@@ -33,6 +37,61 @@
         </tr>
         </tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': selectedOrder}" *ngIf="selectedOrder" style="background-color: rgba(0,0,0,0.6);">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">🧾 Invoice Details: #ORD-{{ selectedOrder.orderId }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body p-4 bg-light">
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <p class="mb-1 text-muted">Transaction Date</p>
+            <h6 class="fw-bold">{{ selectedOrder.orderDate | date:'medium' }}</h6>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <p class="mb-1 text-muted">Customer Reference</p>
+            <h6 class="fw-bold">ID: {{ selectedOrder.customerId }}</h6>
+          </div>
+        </div>
+
+        <div class="table-responsive shadow-sm rounded">
+          <table class="table table-bordered table-hover bg-white mb-0">
+            <thead class="table-dark">
+            <tr>
+              <th>Device Description</th>
+              <th class="text-center">Qty</th>
+              <th class="text-end">Unit Price (Rs.)</th>
+              <th class="text-end">Subtotal (Rs.)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let item of selectedOrder.orderDetails">
+              <td class="fw-bold text-primary align-middle">{{ getDeviceName(item.phoneId) }}</td>
+              <td class="text-center align-middle">{{ item.orderQty }}</td>
+              <td class="text-end align-middle">{{ item.unitPrice }}</td>
+              <td class="text-end fw-bold align-middle">{{ item.orderQty * item.unitPrice }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-end mt-4">
+          <h4 class="fw-bold text-success mb-0">Grand Total: Rs. {{ selectedOrder.totalAmount }}</h4>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-white">
+        <button type="button" class="btn btn-secondary px-4 fw-bold" (click)="closeModal()">Close</button>
+      </div>
+
     </div>
   </div>
 </div>
