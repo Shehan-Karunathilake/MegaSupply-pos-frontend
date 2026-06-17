@@ -16,10 +16,19 @@
     <div class="row mt-5">
 
       <div class="col-md-4">
-        <div class="card shadow-sm mb-4 border-primary h-100" routerLink="/billing" style="cursor: pointer;">
-          <div class="card-body py-5 text-center">
-            <h5 class="card-title text-primary fw-bold">Billing & Orders</h5>
-            <p class="card-text text-muted">Manage daily transactions</p>
+        <div class="card shadow-sm mb-4 border-primary h-100">
+          <div class="card-body py-4 text-center">
+            <h5 class="card-title text-primary fw-bold mb-3">Billing & Orders</h5>
+            <p class="card-text text-muted mb-4">Manage daily transactions and history</p>
+
+            <div class="d-grid gap-3 px-3">
+              <button class="btn btn-primary fw-bold rounded-pill shadow-sm" routerLink="/billing">
+                🛒 Open POS
+              </button>
+              <button class="btn btn-outline-primary fw-bold rounded-pill shadow-sm" routerLink="/order-history">
+                📜 View History
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -43,13 +52,16 @@
             </div>
           </div>
         </div>
-      </div> <div class="col-md-4">
-      <div class="card shadow-sm mb-4 border-warning h-100" routerLink="/repairs" style="cursor: pointer;">
-        <div class="card-body py-5 text-center"> <h5 class="card-title text-warning fw-bold">Repairs</h5>
-          <p class="card-text text-muted">Track mobile repair jobs</p>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card shadow-sm mb-4 border-warning h-100" routerLink="/repairs" style="cursor: pointer;">
+          <div class="card-body py-5 text-center">
+            <h5 class="card-title text-warning fw-bold">Repairs</h5>
+            <p class="card-text text-muted">Track mobile repair jobs</p>
+          </div>
         </div>
       </div>
-    </div>
 
     </div>
   </div>

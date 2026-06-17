@@ -35,4 +35,9 @@ export class OrderService {
       headers: this.getHeaders(),
     });
   }
+
+  getAllOrders(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/order/get-all`, { headers: this.getHeaders() });
+  }
+
 }

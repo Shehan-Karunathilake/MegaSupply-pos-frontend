@@ -6,6 +6,7 @@ import { MobilePhoneComponent } from './pages/inventory/mobile-phone/mobile-phon
 import { AccessoryComponent } from './pages/inventory/accessory/accessory';
 import { RepairJobComponent } from './pages/repairs/repair-job/repair-job';
 import { BillingComponent } from './pages/billing/billing';
+import { OrderHistoryComponent } from './pages/order-history/order-history';
 
 /**
  * Global application routing configuration.
@@ -31,4 +32,6 @@ export const routes: Routes = [
   { path: 'repairs', component: RepairJobComponent },
 
   { path: 'billing', component: BillingComponent },
+
+  { path: 'order-history', component: OrderHistoryComponent },
 ];
