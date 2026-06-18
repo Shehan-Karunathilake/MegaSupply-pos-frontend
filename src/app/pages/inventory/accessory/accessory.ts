@@ -2,20 +2,21 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-// Importing the data services and custom search pipe
+// Importing the data services, custom search pipe, and UI notification service
 import { AccessoryService } from '../../../services/accessory';
 import { CategoryService } from '../../../services/category';
-import { SearchPipe } from '../../../pipes/search.pipe'; // 💡 Search pipe integrated
+import { SearchPipe } from '../../../pipes/search.pipe';
+import { ToastService } from '../../../services/toast.service'; // 💡 ToastService successfully integrated
 
 /**
  * Component responsible for managing Accessories within the inventory module.
- * Handles CRUD operations, dynamic search filtering, and REST API communications.
+ * Handles CRUD operations, dynamic search filtering, and standardized UI notifications.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-accessory',
   standalone: true,
-  imports: [CommonModule, FormsModule, SearchPipe], // 💡 Added SearchPipe to standalone imports
+  imports: [CommonModule, FormsModule, SearchPipe],
   templateUrl: './accessory.html',
   styleUrl: './accessory.css',
 })
@@ -25,7 +26,7 @@ export class AccessoryComponent implements OnInit {
   categories: any[] = [];
 
   /** Holds the active search query string for real-time table filtering */
-  searchText: string = ''; // 💡 Added search text binding variable
+  searchText: string = '';
 
   // UI state management flags
   isLoading: boolean = true;
@@ -50,9 +51,13 @@ export class AccessoryComponent implements OnInit {
   editAccQty: number | null = null;
   editAccCategoryId: number | null = null;
 
+  /**
+   * Constructor injects the necessary services for backend communication and UI alerts.
+   */
   constructor(
     private accessoryService: AccessoryService,
     private categoryService: CategoryService,
+    private toastService: ToastService, // 💡 Injected the ToastService for elegant UI alerts
   ) {}
 
   /**
@@ -99,10 +104,12 @@ export class AccessoryComponent implements OnInit {
 
   /**
    * Validates form inputs, constructs the JSON payload, and persists a new accessory record.
+   * Utilizes ToastService to broadcast the operation's outcome to the user.
    */
   saveNewAccessory(): void {
     if (!this.newAccBarcode || !this.newAccBrand || !this.newAccName || !this.newAccCategoryId) {
-      alert('Please fill in all required fields to proceed!');
+      // 💡 Replaced default alert with a beautiful warning toast
+      this.toastService.showWarning('Please fill in all required fields to proceed!');
       return;
     }
     this.isSaving = true;
@@ -121,9 +128,14 @@ export class AccessoryComponent implements OnInit {
       next: () => {
         this.resetAddForm();
         this.loadAccessories(); // Refresh the data table upon successful creation
+        // 💡 Trigger success toast upon completion
+        this.toastService.showSuccess('Accessory saved successfully!');
       },
       error: (err: any) => {
-        alert('Failed to save the accessory. Please verify that the barcode is unique.');
+        // 💡 Trigger error toast upon failure
+        this.toastService.showError(
+          'Failed to save the accessory. Please verify that the barcode is unique.',
+        );
         this.isSaving = false;
         console.error('Error saving new accessory:', err);
       },
@@ -146,6 +158,7 @@ export class AccessoryComponent implements OnInit {
 
   /**
    * Constructs the modified payload and updates an existing accessory record via the REST API.
+   * Utilizes ToastService to broadcast the operation's outcome to the user.
    */
   saveEditedAccessory(): void {
     if (!this.editAccId || !this.editAccCategoryId) return;
@@ -164,9 +177,12 @@ export class AccessoryComponent implements OnInit {
       next: () => {
         this.isUpdating = false;
         this.loadAccessories(); // Refresh the data table upon successful update
+        // 💡 Trigger success toast upon update
+        this.toastService.showSuccess('Accessory updated successfully!');
       },
       error: (err: any) => {
-        alert('Failed to apply updates to the accessory details.');
+        // 💡 Trigger error toast upon failure
+        this.toastService.showError('Failed to apply updates to the accessory details.');
         this.isUpdating = false;
         console.error('Error updating accessory:', err);
       },
@@ -175,16 +191,24 @@ export class AccessoryComponent implements OnInit {
 
   /**
    * Prompts for administrative confirmation before permanently removing an accessory record.
+   * Utilizes ToastService to broadcast the operation's outcome to the user.
    * * @param id The unique primary key identifier of the accessory to be deleted.
    */
   deleteAccessory(id: number): void {
     if (confirm('Are you sure you want to permanently delete this accessory from the system?')) {
       this.accessoryService.deleteAccessory(id).subscribe({
-        next: () => this.loadAccessories(), // Refresh the data table upon successful deletion
-        error: (err: any) =>
-          alert(
+        next: () => {
+          this.loadAccessories(); // Refresh the data table upon successful deletion
+          // 💡 Trigger success toast upon deletion
+          this.toastService.showSuccess('Accessory deleted successfully!');
+        },
+        error: (err: any) => {
+          // 💡 Trigger error toast upon failure
+          this.toastService.showError(
             'Failed to delete the accessory. It may be constrained by existing transaction records.',
-          ),
+          );
+          console.error('Error deleting accessory:', err);
+        },
       });
     }
   }
