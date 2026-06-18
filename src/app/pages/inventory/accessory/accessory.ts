@@ -1,30 +1,39 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+// Importing the data services and custom search pipe
 import { AccessoryService } from '../../../services/accessory';
 import { CategoryService } from '../../../services/category';
+import { SearchPipe } from '../../../pipes/search.pipe'; // 💡 Search pipe integrated
 
 /**
- * Component responsible for managing Accessories in the inventory.
+ * Component responsible for managing Accessories within the inventory module.
+ * Handles CRUD operations, dynamic search filtering, and REST API communications.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-accessory',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SearchPipe], // 💡 Added SearchPipe to standalone imports
   templateUrl: './accessory.html',
   styleUrl: './accessory.css',
 })
 export class AccessoryComponent implements OnInit {
+  // Arrays to hold fetched backend data for rendering
   accessories: any[] = [];
   categories: any[] = [];
 
+  /** Holds the active search query string for real-time table filtering */
+  searchText: string = ''; // 💡 Added search text binding variable
+
+  // UI state management flags
   isLoading: boolean = true;
   errorMessage: string = '';
   isSaving: boolean = false;
   isUpdating: boolean = false;
 
-  // Form Variables - ADD NEW
+  // Form payload variables for ADDING a new accessory
   newAccBarcode: string = '';
   newAccBrand: string = '';
   newAccName: string = '';
@@ -32,7 +41,7 @@ export class AccessoryComponent implements OnInit {
   newAccQty: number | null = null;
   newAccCategoryId: number | null = null;
 
-  // Form Variables - EDIT EXISTING
+  // Form payload variables for EDITING an existing accessory
   editAccId: number | null = null;
   editAccBarcode: string = '';
   editAccBrand: string = '';
@@ -46,11 +55,18 @@ export class AccessoryComponent implements OnInit {
     private categoryService: CategoryService,
   ) {}
 
+  /**
+   * Lifecycle hook triggered upon component initialization.
+   * Initiates asynchronous data fetching for the data table and category dropdowns.
+   */
   ngOnInit(): void {
     this.loadAccessories();
     this.loadCategoriesForDropdown();
   }
 
+  /**
+   * Retrieves the comprehensive list of accessories from the backend API.
+   */
   loadAccessories(): void {
     this.isLoading = true;
     this.accessoryService.getAllAccessories().subscribe({
@@ -59,30 +75,39 @@ export class AccessoryComponent implements OnInit {
         this.isLoading = false;
       },
       error: (err: any) => {
-        this.errorMessage = 'Failed to load accessories.';
+        this.errorMessage = 'Failed to load accessories from the server.';
         this.isLoading = false;
-        console.error(err);
+        console.error('Error fetching accessories:', err);
       },
     });
   }
 
+  /**
+   * Fetches the active categories and filters the dataset to strictly retain
+   * the explicitly named 'Accessories' category for the UI dropdown menu.
+   */
   loadCategoriesForDropdown(): void {
     this.categoryService.getAllCategories().subscribe({
       next: (res: any) => {
         const allCategories = res.data || res || [];
-        // 💡 Keep only 'Accessories' category
+        // Isolate only the relevant category for accessory item mapping
         this.categories = allCategories.filter((cat: any) => cat.categoryName === 'Accessories');
       },
-      error: (err: any) => console.error(err),
+      error: (err: any) => console.error('Failed to load categories for the dropdown menu:', err),
     });
   }
 
+  /**
+   * Validates form inputs, constructs the JSON payload, and persists a new accessory record.
+   */
   saveNewAccessory(): void {
     if (!this.newAccBarcode || !this.newAccBrand || !this.newAccName || !this.newAccCategoryId) {
-      alert('Please fill in all required fields!');
+      alert('Please fill in all required fields to proceed!');
       return;
     }
     this.isSaving = true;
+
+    // Construct the payload accurately mapping to the AccessoryDTO structure
     const payload = {
       barcode: this.newAccBarcode,
       brand: this.newAccBrand,
@@ -95,16 +120,20 @@ export class AccessoryComponent implements OnInit {
     this.accessoryService.saveAccessory(payload).subscribe({
       next: () => {
         this.resetAddForm();
-        this.loadAccessories();
+        this.loadAccessories(); // Refresh the data table upon successful creation
       },
       error: (err: any) => {
-        alert('Failed to save. Ensure Barcode is unique.');
+        alert('Failed to save the accessory. Please verify that the barcode is unique.');
         this.isSaving = false;
-        console.error(err);
+        console.error('Error saving new accessory:', err);
       },
     });
   }
 
+  /**
+   * Opens the operational edit modal and populates it with the selected accessory's data.
+   * * @param acc The selected accessory object from the UI table.
+   */
   openEditModal(acc: any): void {
     this.editAccId = acc.accessoryId;
     this.editAccBarcode = acc.barcode;
@@ -115,9 +144,13 @@ export class AccessoryComponent implements OnInit {
     this.editAccCategoryId = acc.category?.categoryId || null;
   }
 
+  /**
+   * Constructs the modified payload and updates an existing accessory record via the REST API.
+   */
   saveEditedAccessory(): void {
     if (!this.editAccId || !this.editAccCategoryId) return;
     this.isUpdating = true;
+
     const payload = {
       barcode: this.editAccBarcode,
       brand: this.editAccBrand,
@@ -130,25 +163,35 @@ export class AccessoryComponent implements OnInit {
     this.accessoryService.updateAccessory(this.editAccId, payload).subscribe({
       next: () => {
         this.isUpdating = false;
-        this.loadAccessories();
+        this.loadAccessories(); // Refresh the data table upon successful update
       },
       error: (err: any) => {
-        alert('Failed to update accessory.');
+        alert('Failed to apply updates to the accessory details.');
         this.isUpdating = false;
-        console.error(err);
+        console.error('Error updating accessory:', err);
       },
     });
   }
 
+  /**
+   * Prompts for administrative confirmation before permanently removing an accessory record.
+   * * @param id The unique primary key identifier of the accessory to be deleted.
+   */
   deleteAccessory(id: number): void {
-    if (confirm('Are you sure you want to delete this accessory?')) {
+    if (confirm('Are you sure you want to permanently delete this accessory from the system?')) {
       this.accessoryService.deleteAccessory(id).subscribe({
-        next: () => this.loadAccessories(),
-        error: (err: any) => alert('Failed to delete accessory.'),
+        next: () => this.loadAccessories(), // Refresh the data table upon successful deletion
+        error: (err: any) =>
+          alert(
+            'Failed to delete the accessory. It may be constrained by existing transaction records.',
+          ),
       });
     }
   }
 
+  /**
+   * Utility method to safely reset the 'Add New' operational form fields and UI states.
+   */
   private resetAddForm(): void {
     this.newAccBarcode = '';
     this.newAccBrand = '';

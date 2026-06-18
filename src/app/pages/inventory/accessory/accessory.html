@@ -2,7 +2,7 @@
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold">Accessory Management</h2>
-    <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addAccModal">
+    <button class="btn btn-primary shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addAccModal">
       + Add New Accessory
     </button>
   </div>
@@ -11,10 +11,21 @@
     <div class="spinner-border text-primary" role="status"></div>
     <p class="mt-3 text-muted">Fetching accessories from database...</p>
   </div>
+
   <div *ngIf="errorMessage" class="alert alert-danger shadow-sm">{{ errorMessage }}</div>
 
   <div class="card shadow-sm border-0" *ngIf="!isLoading && !errorMessage">
-    <div class="card-body p-0">
+
+    <div class="card-header bg-white p-3 border-bottom-0 d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 fw-bold text-dark"><i class="fs-5 me-2">🔍</i> Inventory List</h6>
+      <div class="input-group w-50">
+        <input type="text" class="form-control form-control-sm rounded-pill shadow-sm px-4 py-2"
+               placeholder="Search by barcode, brand, or item name..."
+               [(ngModel)]="searchText">
+      </div>
+    </div>
+
+    <div class="card-body p-0 table-responsive">
       <table class="table table-hover mb-0">
         <thead class="table-dark">
         <tr>
@@ -29,12 +40,14 @@
         </tr>
         </thead>
         <tbody>
+
         <tr *ngIf="accessories.length === 0">
           <td colspan="8" class="text-center py-5 text-muted">
             <i class="fs-4 mb-2 d-block">🎧</i> No accessories found.
           </td>
         </tr>
-        <tr *ngFor="let acc of accessories">
+
+        <tr *ngFor="let acc of accessories | search: searchText">
           <td class="px-4 fw-bold text-secondary align-middle">#{{ acc.accessoryId }}</td>
           <td class="text-muted align-middle">{{ acc.barcode }}</td>
           <td class="fw-bold align-middle">{{ acc.brand }}</td>
@@ -49,8 +62,8 @@
             <span class="badge bg-secondary">{{ acc.category?.categoryName || 'N/A' }}</span>
           </td>
           <td class="text-center align-middle">
-            <button class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#editAccModal" (click)="openEditModal(acc)">Edit</button>
-            <button class="btn btn-sm btn-outline-danger" (click)="deleteAccessory(acc.accessoryId)">Delete</button>
+            <button class="btn btn-sm btn-outline-primary me-2 fw-bold" data-bs-toggle="modal" data-bs-target="#editAccModal" (click)="openEditModal(acc)">Edit</button>
+            <button class="btn btn-sm btn-outline-danger fw-bold" (click)="deleteAccessory(acc.accessoryId)">Delete</button>
           </td>
         </tr>
         </tbody>
@@ -62,10 +75,12 @@
 <div class="modal fade" id="addAccModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content border-0 shadow">
+
       <div class="modal-header bg-light">
         <h5 class="modal-title fw-bold">Add New Accessory</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
+
       <div class="modal-body p-4">
         <div class="row">
           <div class="col-md-6 mb-3">
@@ -77,6 +92,7 @@
             <input type="text" class="form-control" [(ngModel)]="newAccBrand" placeholder="e.g., Spigen">
           </div>
         </div>
+
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted fw-bold">Item Name <span class="text-danger">*</span></label>
@@ -90,6 +106,7 @@
             </select>
           </div>
         </div>
+
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted fw-bold">Selling Price (Rs.)</label>
@@ -101,12 +118,14 @@
           </div>
         </div>
       </div>
+
       <div class="modal-footer bg-light">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" (click)="saveNewAccessory()" [disabled]="isSaving || !newAccBarcode || !newAccBrand || !newAccName || !newAccCategoryId" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary fw-bold px-4" (click)="saveNewAccessory()" [disabled]="isSaving || !newAccBarcode || !newAccBrand || !newAccName || !newAccCategoryId" data-bs-dismiss="modal">
           {{ isSaving ? 'Saving...' : 'Save Accessory' }}
         </button>
       </div>
+
     </div>
   </div>
 </div>
@@ -114,10 +133,12 @@
 <div class="modal fade" id="editAccModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content border-0 shadow">
+
       <div class="modal-header bg-light">
         <h5 class="modal-title fw-bold">Edit Accessory</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
+
       <div class="modal-body p-4">
         <div class="row">
           <div class="col-md-6 mb-3">
@@ -129,6 +150,7 @@
             <input type="text" class="form-control" [(ngModel)]="editAccBrand">
           </div>
         </div>
+
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted fw-bold">Item Name <span class="text-danger">*</span></label>
@@ -141,6 +163,7 @@
             </select>
           </div>
         </div>
+
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted fw-bold">Selling Price (Rs.)</label>
@@ -152,12 +175,14 @@
           </div>
         </div>
       </div>
+
       <div class="modal-footer bg-light">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" (click)="saveEditedAccessory()" [disabled]="isUpdating || !editAccBarcode || !editAccBrand || !editAccName || !editAccCategoryId" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary fw-bold px-4" (click)="saveEditedAccessory()" [disabled]="isUpdating || !editAccBarcode || !editAccBrand || !editAccName || !editAccCategoryId" data-bs-dismiss="modal">
           {{ isUpdating ? 'Updating...' : 'Update Accessory' }}
         </button>
       </div>
+
     </div>
   </div>
 </div>
