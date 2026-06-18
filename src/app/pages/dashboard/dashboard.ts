@@ -2,12 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { OrderService } from '../../services/order';
+import { RepairJobService } from '../../services/repair-job';
 import Chart from 'chart.js/auto';
 
 /**
- * Dashboard Component representing the main operational hub.
- * Integrates data analytics, daily sales charts, and session management.
- * @author K.A.S.S. Karunathillake (Reg: 123598878)
+ * Dashboard Component representing the main operational hub of the POS system.
+ * Integrates data analytics, real-time sales charts, operational alerts, and session management.
+ * * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-dashboard',
@@ -18,22 +19,31 @@ import Chart from 'chart.js/auto';
 })
 export class Dashboard implements OnInit {
 
-  /** Holds the Chart.js instance */
+  /** Holds the active Chart.js instance for the daily sales analytics */
   salesChart: any;
+
+  /** Tracks the aggregated count of repair jobs currently in a 'PENDING' state */
+  pendingRepairsCount: number = 0;
+
+  /** Tracks the aggregated count of inventory items falling below the minimum threshold (< 5) */
+  lowStockCount: number = 0;
 
   constructor(
     private router: Router,
-    private orderService: OrderService
+    private orderService: OrderService,
+    private repairService: RepairJobService
   ) {}
 
   ngOnInit(): void {
-    // Component එක Load වෙද්දිම ප්‍රස්තාරයට ඕන දත්ත ටික ගේන්න කියනවා
+    // Trigger initial data fetches for the analytics chart and operational alerts upon component initialization
     this.fetchSalesData();
+    this.fetchPendingRepairs();
+    this.fetchLowStockAlerts();
   }
 
   /**
-   * Securely logs the user out by clearing the authentication tokens
-   * from local storage and redirecting to the login screen.
+   * Securely logs the active user out by clearing the authentication tokens
+   * from the local storage and redirecting the application to the login interface.
    */
   logout(): void {
     localStorage.removeItem('accessToken');
@@ -43,8 +53,40 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * Fetches historical order data from the backend to process for analytics.
-   * Aggregates the total sales amounts grouped by specific dates.
+   * Retrieves the complete list of repair jobs from the backend API and calculates
+   * the total number of devices currently waiting in the queue (PENDING state).
+   */
+  fetchPendingRepairs(): void {
+    this.repairService.getAllRepairJobs().subscribe({
+      next: (res: any) => {
+        const repairs = res.data || res || [];
+
+        // Filter the dataset to isolate and count only the 'PENDING' repair jobs
+        this.pendingRepairsCount = repairs.filter((r: any) => r.status === 'PENDING').length;
+      },
+      error: (err) => console.error('Failed to retrieve pending repairs metric:', err)
+    });
+  }
+
+  /**
+   * Retrieves the comprehensive inventory of mobile devices and identifies items
+   * that require immediate restocking (stock quantity strictly less than 5 units).
+   */
+  fetchLowStockAlerts(): void {
+    this.orderService.getAllMobilePhones().subscribe({
+      next: (res: any) => {
+        const phones = res.data || res || [];
+
+        // Filter the dataset to isolate and count items falling below the critical stock threshold
+        this.lowStockCount = phones.filter((p: any) => p.stockQuantity < 5).length;
+      },
+      error: (err) => console.error('Failed to retrieve low stock alerts metric:', err)
+    });
+  }
+
+  /**
+   * Fetches historical transaction data from the backend to process for business analytics.
+   * Dynamically aggregates the total sales amounts grouped by specific chronological dates.
    */
   fetchSalesData(): void {
     this.orderService.getAllOrders().subscribe({
@@ -52,7 +94,7 @@ export class Dashboard implements OnInit {
         const orders = res.data || res || [];
         const salesByDate: any = {};
 
-        // දින අනුව බිල්පත් වල එකතුව ගණනය කිරීම
+        // Iterate through the transaction history to aggregate daily financial totals
         orders.forEach((order: any) => {
           const date = new Date(order.orderDate).toLocaleDateString();
 
@@ -63,36 +105,38 @@ export class Dashboard implements OnInit {
           }
         });
 
-        const chartLabels = Object.keys(salesByDate); // X අක්ෂයට දින
-        const chartData = Object.values(salesByDate); // Y අක්ෂයට මුදල්
+        // Extract the chronological dates for the X-axis and financial totals for the Y-axis
+        const chartLabels = Object.keys(salesByDate);
+        const chartData = Object.values(salesByDate);
 
+        // Trigger the rendering cycle for the analytics chart
         this.renderChart(chartLabels, chartData);
       },
-      error: (err) => console.error('Error fetching data for chart:', err)
+      error: (err) => console.error('Failed to retrieve historical sales data for analytics:', err)
     });
   }
 
   /**
-   * Initializes and renders a Bar Chart using Chart.js.
-   * Displays the financial sales volume across varying dates.
-   * * @param labels Array of formatted date strings for the X-axis.
-   * @param data Array of aggregated sales totals for the Y-axis.
+   * Initializes, configures, and renders a dynamic Bar Chart utilizing the Chart.js library.
+   * Visually displays the financial sales volume metrics across varying chronological dates.
+   * * @param labels Array of formatted date strings serving as the X-axis labels.
+   * @param data Array of aggregated financial sales totals corresponding to the Y-axis.
    */
   renderChart(labels: string[], data: any[]): void {
     const canvas = document.getElementById('salesChart') as HTMLCanvasElement;
 
-    // කලින් ප්‍රස්තාරයක් තිබ්බා නම් ඒක මකනවා (Refresh වෙද්දි දෙකක් හැදෙන එක නවත්වන්න)
+    // Destroy the existing chart instance to prevent overlapping memory leaks during data refreshes
     if (this.salesChart) {
       this.salesChart.destroy();
     }
 
-    // අලුත් ප්‍රස්තාරය අඳිනවා
+    // Instantiate and render the updated bar chart configuration
     this.salesChart = new Chart(canvas, {
       type: 'bar',
       data: {
         labels: labels,
         datasets: [{
-          label: 'Total Sales (Rs.)',
+          label: 'Total Sales Revenue (Rs.)',
           data: data,
           backgroundColor: 'rgba(54, 162, 235, 0.6)',
           borderColor: 'rgba(54, 162, 235, 1)',

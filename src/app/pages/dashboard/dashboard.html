@@ -65,7 +65,39 @@
 
     </div>
 
-    <div class="row mt-4">
+    <div class="row mt-2 mb-4">
+
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-warning bg-opacity-10 rounded-3 h-100">
+          <div class="card-body d-flex align-items-center justify-content-between p-4">
+            <div>
+              <h6 class="text-warning fw-bold mb-1 text-start">Pending Repairs</h6>
+              <h2 class="fw-bold text-dark mb-0 text-start">{{ pendingRepairsCount }} Devices</h2>
+            </div>
+            <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 60px; height: 60px;">
+              <i class="fs-3">🔧</i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 mt-3 mt-md-0">
+        <div class="card shadow-sm border-0 bg-danger bg-opacity-10 rounded-3 h-100">
+          <div class="card-body d-flex align-items-center justify-content-between p-4">
+            <div>
+              <h6 class="text-danger fw-bold mb-1 text-start">Low Stock Alerts</h6>
+              <h2 class="fw-bold text-dark mb-0 text-start">{{ lowStockCount }} Items <small class="fs-6 text-muted">(< 5 units)</small></h2>
+            </div>
+            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 60px; height: 60px;">
+              <i class="fs-3">⚠️</i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row mt-2">
       <div class="col-12">
         <div class="card shadow-sm border-0">
           <div class="card-header bg-white text-dark fw-bold text-start p-3">
