@@ -1,26 +1,31 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-// 💡 Importing the services we created
+
+// Importing the data services and custom pipes
 import { MobilePhoneService } from '../../../services/mobile-phone';
 import { CategoryService } from '../../../services/category';
+import { SearchPipe } from '../../../pipes/search.pipe'; // 💡 Successfully imported the new Search Pipe
 
 /**
  * Component responsible for managing Mobile Phones in the inventory.
- * Handles CRUD operations and interacts with the respective services.
+ * Handles CRUD operations, real-time search filtering, and interacts with the respective REST API services.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-mobile-phone',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SearchPipe], // 💡 Added SearchPipe to the standalone imports
   templateUrl: './mobile-phone.html',
   styleUrl: './mobile-phone.css',
 })
 export class MobilePhoneComponent implements OnInit {
-  // Arrays to hold fetched data from the database
+  // Arrays to hold fetched data from the backend database
   mobilePhones: any[] = [];
   categories: any[] = [];
+
+  /** Holds the dynamic search query entered by the user for filtering the inventory list */
+  searchText: string = ''; // 💡 Added the search text binding variable
 
   // UI state management variables
   isLoading: boolean = true;
@@ -28,15 +33,15 @@ export class MobilePhoneComponent implements OnInit {
   isSaving: boolean = false;
   isUpdating: boolean = false;
 
-  // Form Variables for ADDING a new phone
+  // Form Variables for ADDING a new mobile phone
   newPhoneBrand: string = '';
   newPhoneModel: string = '';
   newPhoneImei: string = '';
   newPhonePrice: number | null = null;
   newPhoneQty: number | null = null;
-  newPhoneCategoryId: number | null = null; // Holds the selected category ID
+  newPhoneCategoryId: number | null = null; // Holds the selected category ID reference
 
-  // Form Variables for EDITING an existing phone
+  // Form Variables for EDITING an existing mobile phone
   editPhoneId: number | null = null;
   editPhoneBrand: string = '';
   editPhoneModel: string = '';
@@ -46,7 +51,9 @@ export class MobilePhoneComponent implements OnInit {
   editPhoneCategoryId: number | null = null;
 
   /**
-   * Constructor injects the necessary services.
+   * Constructor injects the necessary services for backend communication.
+   * @param mobilePhoneService Service to handle mobile phone HTTP requests.
+   * @param categoryService Service to handle category HTTP requests.
    */
   constructor(
     private mobilePhoneService: MobilePhoneService,
@@ -55,6 +62,7 @@ export class MobilePhoneComponent implements OnInit {
 
   /**
    * Lifecycle hook that runs when the component initializes.
+   * Triggers the initial data fetch for the inventory table and category dropdowns.
    */
   ngOnInit(): void {
     this.loadMobilePhones();
@@ -62,18 +70,19 @@ export class MobilePhoneComponent implements OnInit {
   }
 
   /**
-   * Fetches all mobile phones from the backend API.
+   * Fetches the complete list of mobile phones from the backend API.
+   * Updates the local array used for rendering the inventory data table.
    */
   loadMobilePhones(): void {
     this.isLoading = true;
     this.mobilePhoneService.getAllMobilePhones().subscribe({
       next: (response: any) => {
-        // Map the standard response data to our local array
+        // Map the standard API response payload to the local component array
         this.mobilePhones = response.data || response || [];
         this.isLoading = false;
       },
       error: (err: any) => {
-        this.errorMessage = 'Failed to load mobile phones.';
+        this.errorMessage = 'Failed to load mobile phones from the server.';
         this.isLoading = false;
         console.error('Error fetching mobile phones:', err);
       },
@@ -81,38 +90,38 @@ export class MobilePhoneComponent implements OnInit {
   }
 
   /**
-   * Fetches active categories to populate the select dropdown in the UI.
-   * Filters the list to ONLY show 'Mobile Phones' related categories.
+   * Fetches active categories to populate the select dropdown in the UI forms.
+   * Filters the retrieved list to strictly isolate and display 'Mobile Phones' related categories.
    */
   loadCategoriesForDropdown(): void {
     this.categoryService.getAllCategories().subscribe({
       next: (response: any) => {
         const allCategories = response.data || response || [];
-        // 💡 THE FIX: Filter the array to only keep the category named 'Mobile Phones'
+        // Filter the array to strictly keep the category explicitly named 'Mobile Phones'
         this.categories = allCategories.filter((cat: any) => cat.categoryName === 'Mobile Phones');
       },
-      error: (err: any) => console.error('Failed to load categories for dropdown', err),
+      error: (err: any) => console.error('Failed to load categories for the dropdown menu:', err),
     });
   }
 
   /**
-   * Validates input, constructs the payload, and saves a new mobile phone.
+   * Validates user input, constructs the JSON payload, and persists a new mobile phone record.
    */
   saveNewPhone(): void {
-    // Basic validation
+    // Basic field validation to ensure mandatory data constraints are met
     if (
       !this.newPhoneBrand ||
       !this.newPhoneModel ||
       !this.newPhoneImei ||
       !this.newPhoneCategoryId
     ) {
-      alert('Please fill in all required fields!');
+      alert('Please fill in all required fields before saving!');
       return;
     }
 
     this.isSaving = true;
 
-    // Construct the payload matching the MobilePhoneDTO structure
+    // Construct the payload mapping accurately to the backend MobilePhoneDTO structure
     const payload = {
       brand: this.newPhoneBrand,
       model: this.newPhoneModel,
@@ -121,26 +130,26 @@ export class MobilePhoneComponent implements OnInit {
       stockQuantity: this.newPhoneQty || 0,
       category: {
         categoryId: this.newPhoneCategoryId,
-        isActive: true
+        isActive: true,
       },
     };
 
     this.mobilePhoneService.saveMobilePhone(payload).subscribe({
       next: (res: any) => {
         this.resetAddForm();
-        this.loadMobilePhones(); // Refresh the table
+        this.loadMobilePhones(); // Trigger a table refresh to display the newly added data
       },
       error: (err: any) => {
-        alert('Failed to save. Ensure IMEI is unique.');
+        alert('Failed to save the mobile phone. Please ensure the IMEI number is unique.');
         this.isSaving = false;
-        console.error('Error saving phone:', err);
+        console.error('Error saving new mobile phone:', err);
       },
     });
   }
 
   /**
-   * Opens the edit modal and populates it with the selected phone's data.
-   * @param phone The mobile phone object selected from the table.
+   * Opens the editing modal interface and binds the selected mobile phone's existing data.
+   * @param phone The target mobile phone object selected from the inventory table.
    */
   openEditModal(phone: any): void {
     this.editPhoneId = phone.phoneId;
@@ -153,13 +162,14 @@ export class MobilePhoneComponent implements OnInit {
   }
 
   /**
-   * Constructs the payload and updates an existing mobile phone.
+   * Constructs the updated payload and modifies an existing mobile phone record in the database.
    */
   saveEditedPhone(): void {
     if (!this.editPhoneId || !this.editPhoneCategoryId) return;
 
     this.isUpdating = true;
 
+    // Construct the payload mapping accurately to the backend MobilePhoneDTO structure
     const payload = {
       brand: this.editPhoneBrand,
       model: this.editPhoneModel,
@@ -175,34 +185,38 @@ export class MobilePhoneComponent implements OnInit {
     this.mobilePhoneService.updateMobilePhone(this.editPhoneId, payload).subscribe({
       next: (res: any) => {
         this.isUpdating = false;
-        this.loadMobilePhones(); // Refresh the table
+        this.loadMobilePhones(); // Trigger a table refresh to display the modified data
       },
       error: (err: any) => {
-        alert('Failed to update phone.');
+        alert('Failed to apply updates to the mobile phone details.');
         this.isUpdating = false;
-        console.error('Error updating phone:', err);
+        console.error('Error updating mobile phone:', err);
       },
     });
   }
 
   /**
-   * Prompts for confirmation and deletes a mobile phone.
-   * @param phoneId The ID of the mobile phone to delete.
+   * Prompts for administrative confirmation and permanently removes a mobile phone record.
+   * @param phoneId The unique primary key identifier of the mobile phone to delete.
    */
   deletePhone(phoneId: number): void {
-    if (confirm('Are you sure you want to delete this phone?')) {
+    if (
+      confirm('Are you sure you want to permanently delete this mobile phone from the inventory?')
+    ) {
       this.mobilePhoneService.deleteMobilePhone(phoneId).subscribe({
-        next: () => this.loadMobilePhones(), // Refresh table on success
+        next: () => this.loadMobilePhones(), // Trigger a table refresh upon successful deletion
         error: (err: any) => {
-          alert('Failed to delete phone. It might be linked to an order.');
-          console.error('Error deleting phone:', err);
+          alert(
+            'Failed to delete the mobile phone. It might be constrained by existing order history logs.',
+          );
+          console.error('Error deleting mobile phone:', err);
         },
       });
     }
   }
 
   /**
-   * Utility method to clear the 'Add New' form fields.
+   * Private utility method to clear the 'Add New Phone' operational form fields and reset states.
    */
   private resetAddForm(): void {
     this.newPhoneBrand = '';
