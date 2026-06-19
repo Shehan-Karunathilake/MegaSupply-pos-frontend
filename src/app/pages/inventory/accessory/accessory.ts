@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NgxPaginationModule } from 'ngx-pagination'; // 💡 Imported Pagination Module for client-side pagination
 
 // Importing the data services, custom search pipe, and UI notification service
 import { AccessoryService } from '../../../services/accessory';
@@ -10,23 +11,27 @@ import { ToastService } from '../../../services/toast.service'; // 💡 ToastSer
 
 /**
  * Component responsible for managing Accessories within the inventory module.
- * Handles CRUD operations, dynamic search filtering, and standardized UI notifications.
+ * Handles CRUD operations, dynamic search filtering, pagination, and standardized UI notifications.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-accessory',
   standalone: true,
-  imports: [CommonModule, FormsModule, SearchPipe],
+  imports: [CommonModule, FormsModule, SearchPipe, NgxPaginationModule], // 💡 Added NgxPaginationModule to standalone imports
   templateUrl: './accessory.html',
   styleUrl: './accessory.css',
 })
 export class AccessoryComponent implements OnInit {
+
   // Arrays to hold fetched backend data for rendering
   accessories: any[] = [];
   categories: any[] = [];
 
   /** Holds the active search query string for real-time table filtering */
   searchText: string = '';
+
+  /** Tracks the current active page number for the data table pagination */
+  p: number = 1; // 💡 Current page variable for ngx-pagination tracking
 
   // UI state management flags
   isLoading: boolean = true;
@@ -53,6 +58,9 @@ export class AccessoryComponent implements OnInit {
 
   /**
    * Constructor injects the necessary services for backend communication and UI alerts.
+   * @param accessoryService Service to handle accessory HTTP requests.
+   * @param categoryService Service to handle category HTTP requests.
+   * @param toastService Global utility service for rendering elegant UI notifications.
    */
   constructor(
     private accessoryService: AccessoryService,
@@ -71,6 +79,7 @@ export class AccessoryComponent implements OnInit {
 
   /**
    * Retrieves the comprehensive list of accessories from the backend API.
+   * Updates the local array used for rendering the paginated inventory data table.
    */
   loadAccessories(): void {
     this.isLoading = true;
@@ -144,7 +153,7 @@ export class AccessoryComponent implements OnInit {
 
   /**
    * Opens the operational edit modal and populates it with the selected accessory's data.
-   * * @param acc The selected accessory object from the UI table.
+   * @param acc The selected accessory object from the UI table.
    */
   openEditModal(acc: any): void {
     this.editAccId = acc.accessoryId;
@@ -192,7 +201,7 @@ export class AccessoryComponent implements OnInit {
   /**
    * Prompts for administrative confirmation before permanently removing an accessory record.
    * Utilizes ToastService to broadcast the operation's outcome to the user.
-   * * @param id The unique primary key identifier of the accessory to be deleted.
+   * @param id The unique primary key identifier of the accessory to be deleted.
    */
   deleteAccessory(id: number): void {
     if (confirm('Are you sure you want to permanently delete this accessory from the system?')) {
