@@ -25,7 +25,7 @@
       <div class="input-group w-50">
         <input type="text" class="form-control form-control-sm rounded-pill shadow-sm px-4 py-2"
                placeholder="Search by brand, model, IMEI, or price..."
-               [(ngModel)]="searchText">
+               [(ngModel)]="searchText" (ngModelChange)="p = 1">
       </div>
     </div>
 
@@ -52,7 +52,7 @@
           </td>
         </tr>
 
-        <tr *ngFor="let phone of mobilePhones | search: searchText">
+        <tr *ngFor="let phone of mobilePhones | search: searchText | paginate: { itemsPerPage: 5, currentPage: p }">
           <td class="px-4 fw-bold text-secondary align-middle">#{{ phone.phoneId }}</td>
           <td class="fw-bold align-middle">{{ phone.brand }}</td>
           <td class="align-middle">{{ phone.model }}</td>
@@ -75,6 +75,11 @@
         </tbody>
       </table>
     </div>
+
+    <div class="card-footer bg-white border-top-0 d-flex justify-content-end pt-3 pb-2">
+      <pagination-controls (pageChange)="p = $event"></pagination-controls>
+    </div>
+
   </div>
 </div>
 
