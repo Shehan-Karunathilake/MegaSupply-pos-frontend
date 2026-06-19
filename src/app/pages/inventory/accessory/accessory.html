@@ -21,7 +21,7 @@
       <div class="input-group w-50">
         <input type="text" class="form-control form-control-sm rounded-pill shadow-sm px-4 py-2"
                placeholder="Search by barcode, brand, or item name..."
-               [(ngModel)]="searchText">
+               [(ngModel)]="searchText" (ngModelChange)="p = 1">
       </div>
     </div>
 
@@ -47,7 +47,7 @@
           </td>
         </tr>
 
-        <tr *ngFor="let acc of accessories | search: searchText">
+        <tr *ngFor="let acc of accessories | search: searchText | paginate: { itemsPerPage: 5, currentPage: p }">
           <td class="px-4 fw-bold text-secondary align-middle">#{{ acc.accessoryId }}</td>
           <td class="text-muted align-middle">{{ acc.barcode }}</td>
           <td class="fw-bold align-middle">{{ acc.brand }}</td>
@@ -69,6 +69,11 @@
         </tbody>
       </table>
     </div>
+
+    <div class="card-footer bg-white border-top-0 d-flex justify-content-end pt-3 pb-2">
+      <pagination-controls (pageChange)="p = $event"></pagination-controls>
+    </div>
+
   </div>
 </div>
 
