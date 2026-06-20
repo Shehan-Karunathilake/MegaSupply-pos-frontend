@@ -66,7 +66,7 @@
           <table class="table table-bordered table-hover bg-white mb-0">
             <thead class="table-dark">
             <tr>
-              <th>Device Description</th>
+              <th>Item Description</th>
               <th class="text-center">Qty</th>
               <th class="text-end">Unit Price (Rs.)</th>
               <th class="text-end">Subtotal (Rs.)</th>
@@ -74,7 +74,7 @@
             </thead>
             <tbody>
             <tr *ngFor="let item of selectedOrder.orderDetails">
-              <td class="fw-bold text-primary align-middle">{{ getDeviceName(item.phoneId) }}</td>
+              <td class="fw-bold text-primary align-middle">{{ getItemName(item) }}</td>
               <td class="text-center align-middle">{{ item.orderQty }}</td>
               <td class="text-end align-middle">{{ item.unitPrice }}</td>
               <td class="text-end fw-bold align-middle">{{ item.orderQty * item.unitPrice }}</td>
@@ -84,7 +84,12 @@
         </div>
 
         <div class="text-end mt-4">
-          <h4 class="fw-bold text-success mb-0">Grand Total: Rs. {{ selectedOrder.totalAmount }}</h4>
+          <div *ngIf="selectedOrder.discountAmount > 0">
+            <h6 class="text-muted fw-bold mb-1">Sub Total: Rs. {{ selectedOrder.totalAmount + selectedOrder.discountAmount }}</h6>
+            <h6 class="text-danger fw-bold mb-3">Discount Applied: - Rs. {{ selectedOrder.discountAmount }}</h6>
+            <hr class="w-25 ms-auto">
+          </div>
+          <h4 class="fw-bold text-success mb-0">Net Total: Rs. {{ selectedOrder.totalAmount }}</h4>
         </div>
       </div>
 

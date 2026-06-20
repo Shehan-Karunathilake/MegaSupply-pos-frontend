@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OrderService } from '../../services/order';
+import { AccessoryService } from '../../services/accessory'; // 💡 NEW: Import AccessoryService
 
 /**
  * Component responsible for displaying transaction history and detailed invoice views.
- * Manages the retrieval of order records and cross-references device IDs with the inventory.
+ * Manages the retrieval of order records and cross-references device/accessory IDs with the inventory.
  *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
@@ -19,17 +20,24 @@ export class OrderHistoryComponent implements OnInit {
   /** Holds the list of completed orders retrieved from the backend API. */
   ordersList: any[] = [];
 
-  /** Stores the inventory of mobile phones for ID-to-Name resolution in order details. */
+  /** Stores the inventory of mobile phones for ID-to-Name resolution. */
   mobilePhones: any[] = [];
+
+  /** 💡 NEW: Stores the inventory of accessories for ID-to-Name resolution. */
+  accessories: any[] = [];
 
   /** Holds the currently selected order object to be displayed within the invoice modal. */
   selectedOrder: any = null;
 
-  constructor(private orderService: OrderService) {}
+  constructor(
+    private orderService: OrderService,
+    private accessoryService: AccessoryService // 💡 NEW: Inject AccessoryService
+  ) {}
 
   ngOnInit(): void {
     this.loadOrders();
     this.loadPhones();
+    this.loadAccessories(); // 💡 NEW: Load accessories on init
   }
 
   /**
@@ -39,11 +47,8 @@ export class OrderHistoryComponent implements OnInit {
   loadOrders(): void {
     this.orderService.getAllOrders().subscribe({
       next: (res: any) => {
-        // Safely extract the data payload from the standard REST response
         this.ordersList = res.data || res || [];
-
-        // Reverse the array to ensure chronological descending order (newest first)
-        this.ordersList.reverse();
+        this.ordersList.reverse(); // Reverse to show newest first
       },
       error: (err: any) => {
         console.error('Failed to retrieve order history:', err);
@@ -53,7 +58,6 @@ export class OrderHistoryComponent implements OnInit {
 
   /**
    * Fetches the complete list of mobile phones from the inventory.
-   * Required to dynamically map the raw phone IDs in the order details to readable brand and model names.
    */
   loadPhones(): void {
     this.orderService.getAllMobilePhones().subscribe({
@@ -67,28 +71,53 @@ export class OrderHistoryComponent implements OnInit {
   }
 
   /**
+   * 💡 NEW: Fetches the complete list of accessories from the inventory.
+   */
+  loadAccessories(): void {
+    this.accessoryService.getAllAccessories().subscribe({
+      next: (res: any) => {
+        this.accessories = res.data || res || [];
+      },
+      error: (err: any) => {
+        console.error('Failed to retrieve accessories inventory:', err);
+      },
+    });
+  }
+
+  /**
    * Triggers the display of the detailed invoice modal.
-   * * @param order The specific transaction record selected by the user.
+   * @param order The specific transaction record selected by the user.
    */
   viewDetails(order: any): void {
     this.selectedOrder = order;
   }
 
   /**
-   * Closes the detailed invoice modal by clearing the selected order state.
+   * Closes the detailed invoice modal.
    */
   closeModal(): void {
     this.selectedOrder = null;
   }
 
   /**
-   * Resolves a physical device's brand and model name using its unique identifier.
+   * 💡 NEW: Resolves an item's brand and model name by intelligently checking
+   * whether it is a Mobile Phone or an Accessory.
    *
-   * @param phoneId The unique ID of the mobile phone stored in the order details.
-   * @returns A formatted string containing the brand and model, or a fallback tag if not found.
+   * @param item The specific order detail row.
+   * @returns A formatted string containing the brand and model/itemName.
    */
-  getDeviceName(phoneId: number): string {
-    const phone = this.mobilePhones.find(p => p.phoneId === phoneId);
-    return phone ? `${phone.brand} ${phone.model}` : `Unknown Device (ID: ${phoneId})`;
+  getItemName(item: any): string {
+    // Check if the item is a Mobile Phone
+    if (item.phoneId != null) {
+      const phone = this.mobilePhones.find(p => p.phoneId === item.phoneId);
+      return phone ? `${phone.brand} ${phone.model}` : `Unknown Phone (ID: ${item.phoneId})`;
+    }
+    // Check if the item is an Accessory
+    else if (item.accessoryId != null) {
+      const acc = this.accessories.find(a => a.accessoryId === item.accessoryId);
+      return acc ? `${acc.brand} ${acc.itemName}` : `Unknown Accessory (ID: ${item.accessoryId})`;
+    }
+
+    return 'Unknown Item';
   }
 }

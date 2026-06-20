@@ -326,6 +326,7 @@ export class BillingComponent implements OnInit {
     const payload = {
       customerId: this.selectedCustomerId,
       totalAmount: this.netTotal, // Send the Net Total (after discount) to the backend
+      discountAmount: this.discountAmount,
       orderDetails: orderDetailsPayload,
     };
 
