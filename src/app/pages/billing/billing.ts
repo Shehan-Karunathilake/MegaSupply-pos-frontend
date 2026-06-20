@@ -4,12 +4,12 @@ import { FormsModule } from '@angular/forms';
 
 // Importing the data services and UI notification utility
 import { OrderService } from '../../services/order';
-import { AccessoryService } from '../../services/accessory'; // 💡 Imported AccessoryService
-import { ToastService } from '../../services/toast.service'; // 💡 Integrated ToastService
+import { AccessoryService } from '../../services/accessory';
+import { ToastService } from '../../services/toast.service';
 
 /**
  * Interactive POS Billing Component.
- * Manages cart operations, Barcode scanning, checkout processing, and physical receipt generation.
+ * Manages cart operations, Barcode scanning, checkout processing, suspended transactions (Hold Bills), and physical receipt generation.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -23,15 +23,21 @@ export class BillingComponent implements OnInit {
   // Master arrays for inventory data
   customers: any[] = [];
   mobilePhones: any[] = [];
-  accessories: any[] = []; // 💡 Array to hold active accessories
+  accessories: any[] = [];
 
   /** Holds the items currently added to the billing cart. */
   cart: any[] = [];
 
+  /**
+   * Array to temporarily store suspended transactions.
+   * Each element represents a saved cart state (items, customer, total) to be resumed later.
+   */
+  heldBills: any[] = [];
+
   // UI state variables for manual selection
   selectedCustomerId: number | null = null;
   selectedPhoneId: number | null = null;
-  selectedAccessoryId: number | null = null; // 💡 For manual accessory selection
+  selectedAccessoryId: number | null = null;
   orderQty: number = 1;
 
   grandTotal: number = 0;
@@ -42,7 +48,7 @@ export class BillingComponent implements OnInit {
 
   // --- BARCODE SCANNER INTEGRATION ---
   scannedBarcode: string = '';
-  @ViewChild('barcodeScanner') barcodeScannerInput!: ElementRef; // DOM reference to auto-focus the scanner
+  @ViewChild('barcodeScanner') barcodeScannerInput!: ElementRef;
 
   constructor(
     private orderService: OrderService,
@@ -94,7 +100,7 @@ export class BillingComponent implements OnInit {
   }
 
   /**
-   * 💡 THE BARCODE MAGIC: Listens to the Barcode Scanner 'Enter' event.
+   * Listens to the Barcode Scanner 'Enter' event.
    * Dynamically searches both Phones and Accessories arrays and adds to cart instantly.
    */
   onBarcodeScanned(): void {
@@ -198,15 +204,15 @@ export class BillingComponent implements OnInit {
       // Add new distinct item to cart
       this.cart.push({
         isPhone: isPhone,
-        phoneId: isPhone ? itemId : null, // Backend DTO mapping
-        accessoryId: !isPhone ? itemId : null, // Backend DTO mapping
+        phoneId: isPhone ? itemId : null,
+        accessoryId: !isPhone ? itemId : null,
         brand: item.brand,
         model: isPhone ? item.model : item.itemName,
         orderQty: qty,
         unitPrice: price,
         subTotal: qty * price,
-        deviceName: name, // For physical HTML Print Receipt
-        quantity: qty,    // For physical HTML Print Receipt
+        deviceName: name,
+        quantity: qty,
       });
       this.toastService.showSuccess(`Added ${name} to cart`);
     }
@@ -229,6 +235,65 @@ export class BillingComponent implements OnInit {
     this.grandTotal = this.cart.reduce((sum, item) => sum + item.subTotal, 0);
   }
 
+  // ==========================================
+  // TRANSACTION HOLD & RESUME LOGIC
+  // ==========================================
+
+  /**
+   * Suspends the current transaction by saving the active cart state (items, customer, total)
+   * into the 'heldBills' array and subsequently clearing the active cart.
+   * This allows the cashier to serve the next customer without losing data.
+   */
+  holdCurrentBill(): void {
+    if (this.cart.length > 0) {
+      // 1. Save the current state securely into the 'heldBills' array
+      this.heldBills.push({
+        customerId: this.selectedCustomerId,
+        cartItems: [...this.cart], // Using spread operator to clone the array
+        total: this.grandTotal
+      });
+
+      // 2. Clear the active working area (The table/cart)
+      this.cart = [];
+      this.selectedCustomerId = null;
+      this.grandTotal = 0;
+
+      // 3. Notify the user
+      this.toastService.showSuccess('Bill successfully put on hold!');
+    } else {
+      this.toastService.showWarning('The cart is empty. Nothing to hold.');
+    }
+  }
+
+  /**
+   * Resumes a previously suspended transaction.
+   * Retrieves the saved cart state from 'heldBills' based on the index,
+   * restores it to the active cart, and removes it from the holding array.
+   *
+   * @param index The array index of the held bill to be resumed.
+   */
+  resumeBill(index: number): void {
+    // 1. Retrieve the saved transaction object
+    const savedBill = this.heldBills[index];
+
+    // 2. Restore data to the active working area
+    this.cart = [...savedBill.cartItems];
+    this.selectedCustomerId = savedBill.customerId;
+
+    // 3. Recalculate to ensure absolute accuracy
+    this.calculateTotal();
+
+    // 4. Remove the restored bill from the holding list
+    this.heldBills.splice(index, 1);
+
+    // 5. Notify the user
+    this.toastService.showSuccess('Bill successfully resumed!');
+  }
+
+  // ==========================================
+  // CHECKOUT & PRINT LOGIC
+  // ==========================================
+
   /**
    * Constructs the payload according to the OrdersDTO specification and
    * submits the transaction to the backend API via OrderService.
@@ -242,7 +307,7 @@ export class BillingComponent implements OnInit {
     // Map cart UI models strictly to the expected backend DTO structure
     const orderDetailsPayload = this.cart.map((item) => ({
       phoneId: item.phoneId,
-      accessoryId: item.accessoryId, // Dynamically sends the correct ID
+      accessoryId: item.accessoryId,
       orderQty: item.orderQty,
       unitPrice: item.unitPrice,
     }));
