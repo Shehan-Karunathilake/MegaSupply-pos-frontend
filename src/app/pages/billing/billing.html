@@ -72,6 +72,31 @@
     </div>
 
     <div class="col-md-7">
+
+      <div class="card shadow-sm border-warning mb-4" *ngIf="heldBills.length > 0">
+        <div class="card-header bg-warning text-dark fw-bold d-flex justify-content-between align-items-center">
+          <span>⏸️ Suspended Bills (On Hold)</span>
+          <span class="badge bg-dark">{{ heldBills.length }} Parked</span>
+        </div>
+        <div class="card-body bg-light p-3">
+          <div class="row g-2">
+            <div class="col-md-6" *ngFor="let bill of heldBills; let i = index">
+              <div class="card border-warning shadow-sm h-100">
+                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                  <div>
+                    <span class="badge bg-secondary mb-1">Cus ID: {{ bill.customerId || 'Cash' }}</span><br>
+                    <small class="text-muted fw-bold">{{ bill.cartItems.length }} Items | Rs. {{ bill.total }}</small>
+                  </div>
+                  <button class="btn btn-sm btn-success fw-bold px-3 shadow" (click)="resumeBill(i)">
+                    ▶️ Resume
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="card shadow border-0 h-100">
         <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center">
           <span>3. Current Bill (Cart)</span>
@@ -110,22 +135,34 @@
         </div>
 
         <div class="card-footer bg-light p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-4">
             <h4 class="fw-bold text-muted mb-0">Grand Total:</h4>
             <h2 class="fw-bold text-success mb-0">Rs. {{ grandTotal }}</h2>
           </div>
 
-          <button class="btn btn-success w-100 btn-lg fw-bold shadow"
-                  [disabled]="cart.length === 0 || !selectedCustomerId || isProcessing"
-                  (click)="placeOrder()">
-            {{ isProcessing ? 'Processing Transaction...' : 'Confirm & Place Order' }}
+          <button class="btn btn-warning w-100 btn-lg fw-bold shadow-sm mb-3 text-dark"
+                  [disabled]="cart.length === 0"
+                  (click)="holdCurrentBill()">
+            ⏸️ Hold Transaction
           </button>
 
-          <button class="btn btn-secondary w-100 btn-lg fw-bold shadow mt-3"
-                  [disabled]="cart.length === 0"
-                  (click)="printBill()">
-            🖨️ Print Receipt
-          </button>
+          <div class="row g-2">
+            <div class="col-sm-8">
+              <button class="btn btn-success w-100 btn-lg fw-bold shadow"
+                      [disabled]="cart.length === 0 || !selectedCustomerId || isProcessing"
+                      (click)="placeOrder()">
+                {{ isProcessing ? 'Processing...' : 'Confirm Order' }}
+              </button>
+            </div>
+            <div class="col-sm-4">
+              <button class="btn btn-secondary w-100 btn-lg fw-bold shadow"
+                      [disabled]="cart.length === 0"
+                      (click)="printBill()">
+                🖨️ Print
+              </button>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -135,7 +172,7 @@
 <div id="print-section" class="print-only">
 
   <div class="receipt-header">
-    <h2 class="shop-name">iHaven</h2>
+    <h2 class="shop-name">Mega Supply</h2>
     <p class="shop-tagline">Apple Products & Premium Accessories</p>
     <p class="shop-address">In front of LB Finance, Kantale</p>
     <hr class="receipt-divider">
@@ -171,6 +208,6 @@
     <h3 class="grand-total">Grand Total: Rs. {{ grandTotal }}</h3>
     <br>
     <p class="thank-you">Thank you for shopping with us!</p>
-    <p class="dev-credit">System by K.A.S.S. Karunathillake (123598878)</p>
+    <p class="dev-credit">System by Shehan Karunathilake 0712862082</p>
   </div>
 </div>
