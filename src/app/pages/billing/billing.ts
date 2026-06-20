@@ -9,7 +9,8 @@ import { ToastService } from '../../services/toast.service';
 
 /**
  * Interactive POS Billing Component.
- * Manages cart operations, Barcode scanning, checkout processing, suspended transactions (Hold Bills), and physical receipt generation.
+ * Manages cart operations, Barcode scanning, checkout processing, suspended transactions,
+ * dynamic discounts, and physical receipt generation.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -28,10 +29,7 @@ export class BillingComponent implements OnInit {
   /** Holds the items currently added to the billing cart. */
   cart: any[] = [];
 
-  /**
-   * Array to temporarily store suspended transactions.
-   * Each element represents a saved cart state (items, customer, total) to be resumed later.
-   */
+  /** Array to temporarily store suspended transactions. */
   heldBills: any[] = [];
 
   // UI state variables for manual selection
@@ -40,14 +38,29 @@ export class BillingComponent implements OnInit {
   selectedAccessoryId: number | null = null;
   orderQty: number = 1;
 
+  // ==========================================
+  // DISCOUNT & CALCULATION VARIABLES
+  // ==========================================
+
+  /** The gross total before any discounts are applied. */
   grandTotal: number = 0;
+
+  /** Type of discount: 'FLAT' (e.g., Rs. 500 off) or 'PERCENT' (e.g., 10% off) */
+  discountType: 'FLAT' | 'PERCENT' = 'FLAT';
+
+  /** The raw value entered by the user (e.g., 500 or 10) */
+  discountValue: number = 0;
+
+  /** The calculated exact currency amount to be deducted. */
+  discountAmount: number = 0;
+
+  /** The final payable amount after all deductions. */
+  netTotal: number = 0;
+
   isProcessing: boolean = false;
-
-  /** Stores the current timestamp for the receipt generation. */
   currentDate: Date = new Date();
-
-  // --- BARCODE SCANNER INTEGRATION ---
   scannedBarcode: string = '';
+
   @ViewChild('barcodeScanner') barcodeScannerInput!: ElementRef;
 
   constructor(
@@ -114,7 +127,7 @@ export class BillingComponent implements OnInit {
       (p) => p.imeiNumber === scannedCode || p.barcode === scannedCode
     );
     if (phone) {
-      this.processItemIntoCart(phone, 'phone', 1); // Default scan qty is 1
+      this.processItemIntoCart(phone, 'phone', 1);
       itemFound = true;
     }
 
@@ -132,7 +145,7 @@ export class BillingComponent implements OnInit {
       this.toastService.showError(`Item not found for barcode: ${scannedCode}`);
     }
 
-    // 4. Reset scanner input and auto-focus for the next rapid scan
+    // 4. Reset scanner input and auto-focus
     this.scannedBarcode = '';
     setTimeout(() => {
       if (this.barcodeScannerInput) {
@@ -147,12 +160,10 @@ export class BillingComponent implements OnInit {
   addManualPhone(): void {
     if (!this.selectedPhoneId) return this.toastService.showWarning('Please select a phone model!');
     if (this.orderQty < 1) return this.toastService.showWarning('Quantity must be at least 1!');
-
     const phone = this.mobilePhones.find((p) => p.phoneId == this.selectedPhoneId);
     if (phone) this.processItemIntoCart(phone, 'phone', this.orderQty);
-
-    this.selectedPhoneId = null; // Reset dropdown
-    this.orderQty = 1; // Reset quantity
+    this.selectedPhoneId = null;
+    this.orderQty = 1;
   }
 
   /**
@@ -161,17 +172,14 @@ export class BillingComponent implements OnInit {
   addManualAccessory(): void {
     if (!this.selectedAccessoryId) return this.toastService.showWarning('Please select an accessory!');
     if (this.orderQty < 1) return this.toastService.showWarning('Quantity must be at least 1!');
-
     const accessory = this.accessories.find((a) => a.accessoryId == this.selectedAccessoryId);
     if (accessory) this.processItemIntoCart(accessory, 'accessory', this.orderQty);
-
-    this.selectedAccessoryId = null; // Reset dropdown
-    this.orderQty = 1; // Reset quantity
+    this.selectedAccessoryId = null;
+    this.orderQty = 1;
   }
 
   /**
    * Core logic to validate stock, aggregate existing items, and push new items to the cart.
-   * Standardizes the payload for both Phones and Accessories.
    */
   private processItemIntoCart(item: any, type: 'phone' | 'accessory', qty: number): void {
     const isPhone = type === 'phone';
@@ -180,28 +188,17 @@ export class BillingComponent implements OnInit {
     const price = item.sellingPrice;
     const name = isPhone ? `${item.brand} ${item.model}` : `${item.brand} ${item.itemName}`;
 
-    // Validate available inventory
-    if (qty > stock) {
-      this.toastService.showWarning(`Not enough stock! Only ${stock} available.`);
-      return;
-    }
+    if (qty > stock) return this.toastService.showWarning(`Not enough stock! Only ${stock} available.`);
 
-    // Check if the item already exists in the cart to aggregate quantities
-    const existingItem = this.cart.find((c) =>
-      isPhone ? c.phoneId === itemId : c.accessoryId === itemId
-    );
+    const existingItem = this.cart.find((c) => isPhone ? c.phoneId === itemId : c.accessoryId === itemId);
 
     if (existingItem) {
-      if (existingItem.orderQty + qty > stock) {
-        this.toastService.showWarning(`Cannot add more. Exceeds available stock!`);
-        return;
-      }
+      if (existingItem.orderQty + qty > stock) return this.toastService.showWarning(`Cannot add more. Exceeds stock!`);
       existingItem.orderQty += qty;
-      existingItem.quantity = existingItem.orderQty; // For print binding
+      existingItem.quantity = existingItem.orderQty;
       existingItem.subTotal = existingItem.orderQty * existingItem.unitPrice;
       this.toastService.showSuccess(`Updated quantity for ${name}`);
     } else {
-      // Add new distinct item to cart
       this.cart.push({
         isPhone: isPhone,
         phoneId: isPhone ? itemId : null,
@@ -216,7 +213,6 @@ export class BillingComponent implements OnInit {
       });
       this.toastService.showSuccess(`Added ${name} to cart`);
     }
-
     this.calculateTotal();
   }
 
@@ -229,10 +225,34 @@ export class BillingComponent implements OnInit {
   }
 
   /**
-   * Iterates through the cart items to calculate the aggregated grand total.
+   * CORE CALCULATION LOGIC FOR DISCOUNTS
+   * Calculates Gross Total, dynamically applies the chosen discount, and computes Net Total.
    */
   calculateTotal(): void {
+    // 1. Calculate gross total of all items
     this.grandTotal = this.cart.reduce((sum, item) => sum + item.subTotal, 0);
+
+    // 2. Calculate the discount amount based on type
+    if (this.discountType === 'PERCENT') {
+      this.discountAmount = (this.grandTotal * (this.discountValue || 0)) / 100;
+    } else {
+      this.discountAmount = this.discountValue || 0;
+    }
+
+    // 3. Prevent over-discounting (discount cannot exceed grand total)
+    if (this.discountAmount > this.grandTotal) {
+      this.discountAmount = this.grandTotal;
+    }
+
+    // 4. Calculate final net payable amount
+    this.netTotal = this.grandTotal - this.discountAmount;
+  }
+
+  /**
+   * Triggered when the user changes the discount value or type in the UI.
+   */
+  onDiscountChange(): void {
+    this.calculateTotal();
   }
 
   // ==========================================
@@ -240,25 +260,25 @@ export class BillingComponent implements OnInit {
   // ==========================================
 
   /**
-   * Suspends the current transaction by saving the active cart state (items, customer, total)
+   * Suspends the current transaction by saving the active cart state (items, customer, discount, total)
    * into the 'heldBills' array and subsequently clearing the active cart.
-   * This allows the cashier to serve the next customer without losing data.
    */
   holdCurrentBill(): void {
     if (this.cart.length > 0) {
-      // 1. Save the current state securely into the 'heldBills' array
+      // Save discount details into the holding array as well
       this.heldBills.push({
         customerId: this.selectedCustomerId,
-        cartItems: [...this.cart], // Using spread operator to clone the array
-        total: this.grandTotal
+        cartItems: [...this.cart],
+        discountType: this.discountType,
+        discountValue: this.discountValue,
+        total: this.netTotal // Save the final net total
       });
 
-      // 2. Clear the active working area (The table/cart)
       this.cart = [];
       this.selectedCustomerId = null;
-      this.grandTotal = 0;
+      this.discountValue = 0; // Reset discount
+      this.calculateTotal();
 
-      // 3. Notify the user
       this.toastService.showSuccess('Bill successfully put on hold!');
     } else {
       this.toastService.showWarning('The cart is empty. Nothing to hold.');
@@ -266,27 +286,19 @@ export class BillingComponent implements OnInit {
   }
 
   /**
-   * Resumes a previously suspended transaction.
-   * Retrieves the saved cart state from 'heldBills' based on the index,
-   * restores it to the active cart, and removes it from the holding array.
-   *
-   * @param index The array index of the held bill to be resumed.
+   * Resumes a previously suspended transaction, restoring cart items and applied discounts.
    */
   resumeBill(index: number): void {
-    // 1. Retrieve the saved transaction object
     const savedBill = this.heldBills[index];
 
-    // 2. Restore data to the active working area
+    // Restore discount details from the holding array
     this.cart = [...savedBill.cartItems];
     this.selectedCustomerId = savedBill.customerId;
+    this.discountType = savedBill.discountType || 'FLAT';
+    this.discountValue = savedBill.discountValue || 0;
 
-    // 3. Recalculate to ensure absolute accuracy
     this.calculateTotal();
-
-    // 4. Remove the restored bill from the holding list
     this.heldBills.splice(index, 1);
-
-    // 5. Notify the user
     this.toastService.showSuccess('Bill successfully resumed!');
   }
 
@@ -304,7 +316,6 @@ export class BillingComponent implements OnInit {
 
     this.isProcessing = true;
 
-    // Map cart UI models strictly to the expected backend DTO structure
     const orderDetailsPayload = this.cart.map((item) => ({
       phoneId: item.phoneId,
       accessoryId: item.accessoryId,
@@ -314,7 +325,7 @@ export class BillingComponent implements OnInit {
 
     const payload = {
       customerId: this.selectedCustomerId,
-      totalAmount: this.grandTotal,
+      totalAmount: this.netTotal, // Send the Net Total (after discount) to the backend
       orderDetails: orderDetailsPayload,
     };
 
@@ -323,9 +334,9 @@ export class BillingComponent implements OnInit {
         this.toastService.showSuccess('Order Placed Successfully! Stock has been updated.');
         this.cart = [];
         this.selectedCustomerId = null;
-        this.grandTotal = 0;
+        this.discountValue = 0; // Reset discount for the next transaction
+        this.calculateTotal();
         this.isProcessing = false;
-        // Refresh inventory levels to accurately reflect the recent stock deductions
         this.loadInitialData();
       },
       error: (err: any) => {
