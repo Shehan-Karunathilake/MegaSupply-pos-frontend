@@ -173,6 +173,15 @@
             </div>
           </div>
 
+          <div class="mb-4 p-3 bg-white rounded border border-info shadow-sm" *ngIf="cart.length > 0">
+            <label class="form-label text-muted fw-bold mb-2"><i class="fs-5">💳</i> Select Payment Method</label>
+            <select class="form-select border-info shadow-sm fw-bold text-dark form-select-lg" [(ngModel)]="paymentMethod">
+              <option value="CASH">💵 Cash (Default)</option>
+              <option value="CARD">💳 Credit / Debit Card</option>
+              <option value="BANK_TRANSFER">🏦 Bank Transfer</option>
+            </select>
+          </div>
+
           <button class="btn btn-warning w-100 btn-lg fw-bold shadow-sm mb-3 text-dark"
                   [disabled]="cart.length === 0"
                   (click)="holdCurrentBill()">
@@ -206,14 +215,15 @@
 
   <div class="receipt-header">
     <h2 class="shop-name">Mega Supply</h2>
-    <p class="shop-tagline">Apple Products & Premium Accessories</p>
-    <p class="shop-address">In front of LB Finance, Kantale</p>
+    <p class="shop-tagline">Mobile Phones & Premium Accessories</p>
+    <p class="shop-address">Mega Supply Phone Shop</p>
     <hr class="receipt-divider">
   </div>
 
   <div class="receipt-details">
     <p><strong>Date:</strong> {{ currentDate | date:'short' }}</p>
     <p><strong>Customer:</strong> {{ selectedCustomerName || 'Cash Customer' }}</p>
+    <p><strong>Payment Mode:</strong> {{ paymentMethod === 'CASH' ? 'Cash' : (paymentMethod === 'CARD' ? 'Card' : 'Bank Transfer') }}</p>
   </div>
 
   <table class="receipt-table">
@@ -253,6 +263,6 @@
 
     <br>
     <p class="thank-you">Thank you for shopping with us!</p>
-    <p class="dev-credit">System by Shehan Karunathilake 0712862082</p>
+    <p class="dev-credit">System By Shehan Karunathilake 0712862082</p>
   </div>
 </div>

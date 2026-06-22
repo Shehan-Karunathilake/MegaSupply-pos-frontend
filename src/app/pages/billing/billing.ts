@@ -10,7 +10,7 @@ import { ToastService } from '../../services/toast.service';
 /**
  * Interactive POS Billing Component.
  * Manages cart operations, Barcode scanning, checkout processing, suspended transactions,
- * dynamic discounts, and physical receipt generation.
+ * dynamic discounts, payment methods, and physical receipt generation.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -56,6 +56,15 @@ export class BillingComponent implements OnInit {
 
   /** The final payable amount after all deductions. */
   netTotal: number = 0;
+
+  // ==========================================
+  // 💡 NEW: PAYMENT METHOD VARIABLE
+  // ==========================================
+
+  /** * Stores the currently selected payment method.
+   * Defaults to 'CASH' for quick processing.
+   */
+  paymentMethod: string = 'CASH';
 
   isProcessing: boolean = false;
   currentDate: Date = new Date();
@@ -265,18 +274,20 @@ export class BillingComponent implements OnInit {
    */
   holdCurrentBill(): void {
     if (this.cart.length > 0) {
-      // Save discount details into the holding array as well
+      // 💡 Saves the payment method along with discounts when holding the bill
       this.heldBills.push({
         customerId: this.selectedCustomerId,
         cartItems: [...this.cart],
         discountType: this.discountType,
         discountValue: this.discountValue,
-        total: this.netTotal // Save the final net total
+        paymentMethod: this.paymentMethod, // Save selected payment method
+        total: this.netTotal
       });
 
       this.cart = [];
       this.selectedCustomerId = null;
-      this.discountValue = 0; // Reset discount
+      this.discountValue = 0;
+      this.paymentMethod = 'CASH'; // Reset to default
       this.calculateTotal();
 
       this.toastService.showSuccess('Bill successfully put on hold!');
@@ -291,11 +302,12 @@ export class BillingComponent implements OnInit {
   resumeBill(index: number): void {
     const savedBill = this.heldBills[index];
 
-    // Restore discount details from the holding array
+    // 💡 Restores the payment method and other details
     this.cart = [...savedBill.cartItems];
     this.selectedCustomerId = savedBill.customerId;
     this.discountType = savedBill.discountType || 'FLAT';
     this.discountValue = savedBill.discountValue || 0;
+    this.paymentMethod = savedBill.paymentMethod || 'CASH'; // Restore or default
 
     this.calculateTotal();
     this.heldBills.splice(index, 1);
@@ -325,8 +337,9 @@ export class BillingComponent implements OnInit {
 
     const payload = {
       customerId: this.selectedCustomerId,
-      totalAmount: this.netTotal, // Send the Net Total (after discount) to the backend
+      totalAmount: this.netTotal,
       discountAmount: this.discountAmount,
+      paymentMethod: this.paymentMethod, // 💡 Send chosen payment method to Backend
       orderDetails: orderDetailsPayload,
     };
 
@@ -335,7 +348,8 @@ export class BillingComponent implements OnInit {
         this.toastService.showSuccess('Order Placed Successfully! Stock has been updated.');
         this.cart = [];
         this.selectedCustomerId = null;
-        this.discountValue = 0; // Reset discount for the next transaction
+        this.discountValue = 0;
+        this.paymentMethod = 'CASH'; // 💡 Reset after successful order
         this.calculateTotal();
         this.isProcessing = false;
         this.loadInitialData();
