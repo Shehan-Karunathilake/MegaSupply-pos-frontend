@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OrderService } from '../../services/order';
-import { AccessoryService } from '../../services/accessory'; // 💡 NEW: Import AccessoryService
+import { AccessoryService } from '../../services/accessory';
 
 /**
  * Component responsible for displaying transaction history and detailed invoice views.
@@ -23,21 +23,31 @@ export class OrderHistoryComponent implements OnInit {
   /** Stores the inventory of mobile phones for ID-to-Name resolution. */
   mobilePhones: any[] = [];
 
-  /** 💡 NEW: Stores the inventory of accessories for ID-to-Name resolution. */
+  /** Stores the inventory of accessories for ID-to-Name resolution. */
   accessories: any[] = [];
 
   /** Holds the currently selected order object to be displayed within the invoice modal. */
   selectedOrder: any = null;
 
+  /**
+   * Injects required services for fetching order history and inventory data.
+   *
+   * @param orderService Service to handle orders and mobile phone data.
+   * @param accessoryService Service to handle accessory inventory data.
+   */
   constructor(
     private orderService: OrderService,
-    private accessoryService: AccessoryService // 💡 NEW: Inject AccessoryService
+    private accessoryService: AccessoryService
   ) {}
 
+  /**
+   * Lifecycle hook that is called after Angular has initialized all data-bound properties.
+   * Triggers the loading of orders, phones, and accessories.
+   */
   ngOnInit(): void {
     this.loadOrders();
     this.loadPhones();
-    this.loadAccessories(); // 💡 NEW: Load accessories on init
+    this.loadAccessories();
   }
 
   /**
@@ -58,6 +68,7 @@ export class OrderHistoryComponent implements OnInit {
 
   /**
    * Fetches the complete list of mobile phones from the inventory.
+   * Used to resolve phone IDs into readable brand and model names.
    */
   loadPhones(): void {
     this.orderService.getAllMobilePhones().subscribe({
@@ -71,7 +82,8 @@ export class OrderHistoryComponent implements OnInit {
   }
 
   /**
-   * 💡 NEW: Fetches the complete list of accessories from the inventory.
+   * Fetches the complete list of accessories from the inventory.
+   * Used to resolve accessory IDs into readable brand and item names.
    */
   loadAccessories(): void {
     this.accessoryService.getAllAccessories().subscribe({
@@ -86,6 +98,7 @@ export class OrderHistoryComponent implements OnInit {
 
   /**
    * Triggers the display of the detailed invoice modal.
+   *
    * @param order The specific transaction record selected by the user.
    */
   viewDetails(order: any): void {
@@ -93,14 +106,14 @@ export class OrderHistoryComponent implements OnInit {
   }
 
   /**
-   * Closes the detailed invoice modal.
+   * Closes the detailed invoice modal and clears the selected order state.
    */
   closeModal(): void {
     this.selectedOrder = null;
   }
 
   /**
-   * 💡 NEW: Resolves an item's brand and model name by intelligently checking
+   * Resolves an item's brand and model name by intelligently checking
    * whether it is a Mobile Phone or an Accessory.
    *
    * @param item The specific order detail row.
@@ -119,5 +132,26 @@ export class OrderHistoryComponent implements OnInit {
     }
 
     return 'Unknown Item';
+  }
+
+  /**
+   * Formats the raw payment method string into a user-friendly label.
+   * Provides a fallback to 'Cash' for legacy records that may not have a payment method.
+   *
+   * @param method The raw payment method string from the database (e.g., 'CARD', 'BANK_TRANSFER').
+   * @returns A formatted, readable string for UI display.
+   */
+  getPaymentMethodLabel(method: string): string {
+    if (!method) return 'Cash'; // Default fallback for old records
+
+    switch (method.toUpperCase()) {
+      case 'CARD':
+        return 'Credit/Debit Card';
+      case 'BANK_TRANSFER':
+        return 'Bank Transfer';
+      case 'CASH':
+      default:
+        return 'Cash';
+    }
   }
 }
