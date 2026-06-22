@@ -10,12 +10,13 @@
           <th class="py-3">Date & Time</th>
           <th class="py-3 text-center">Customer ID</th>
           <th class="py-3 text-center">Items Bought</th>
+          <th class="py-3 text-center">Payment</th>
           <th class="py-3 text-end px-3">Total Amount (Rs.)</th>
         </tr>
         </thead>
         <tbody>
         <tr *ngIf="ordersList.length === 0">
-          <td colspan="5" class="text-center py-5 text-muted fw-bold">
+          <td colspan="6" class="text-center py-5 text-muted fw-bold">
             No transactions found in the system.
           </td>
         </tr>
@@ -30,6 +31,16 @@
           <td class="text-center align-middle">{{ order.customerId }}</td>
           <td class="text-center align-middle">
             <span class="badge bg-secondary">{{ order.orderDetails?.length || 0 }} Items</span>
+          </td>
+          <td class="text-center align-middle">
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-success': order.paymentMethod === 'CASH' || !order.paymentMethod,
+                    'bg-info text-dark': order.paymentMethod === 'CARD',
+                    'bg-primary': order.paymentMethod === 'BANK_TRANSFER'
+                  }">
+              {{ getPaymentMethodLabel(order.paymentMethod) }}
+            </span>
           </td>
           <td class="text-end px-3 fw-bold text-success align-middle h5 mb-0">
             {{ order.totalAmount }}
@@ -52,11 +63,15 @@
 
       <div class="modal-body p-4 bg-light">
         <div class="row mb-4">
-          <div class="col-md-6">
+          <div class="col-md-4">
             <p class="mb-1 text-muted">Transaction Date</p>
             <h6 class="fw-bold">{{ selectedOrder.orderDate | date:'medium' }}</h6>
           </div>
-          <div class="col-md-6 text-md-end">
+          <div class="col-md-4 text-center border-start border-end">
+            <p class="mb-1 text-muted">Payment Mode</p>
+            <h6 class="fw-bold text-primary">{{ getPaymentMethodLabel(selectedOrder.paymentMethod) }}</h6>
+          </div>
+          <div class="col-md-4 text-md-end">
             <p class="mb-1 text-muted">Customer Reference</p>
             <h6 class="fw-bold">ID: {{ selectedOrder.customerId }}</h6>
           </div>
