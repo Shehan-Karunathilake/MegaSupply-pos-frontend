@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Thermal Barcode Sticker Print Styles
+   ========================================================================== */
+
+.print-sticker-only {
+  display: none; /* Hide from standard web view */
+}
+
+@media print {
+  /* 💡 FIX: Force hide the main UI completely so it doesn't print */
+  :host ::ng-deep .hide-on-print {
+    display: none !important;
+  }
+
+  /* Force hide the background and reset margins */
+  :host ::ng-deep body {
+    margin: 0;
+    padding: 0;
+    background-color: white;
+  }
+
+  /* Show ONLY the sticker */
+  .print-sticker-only {
+    display: block !important;
+  }
+
+  /* Defines the layout for a typical 50mm x 25mm thermal sticker */
+  .sticker-container {
+    width: 2in; /* ~50mm */
+    height: 1in; /* ~25mm */
+    padding: 2px;
+    box-sizing: border-box;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    color: black;
+    margin: 0;
+  }
+
+  .sticker-header {
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+
+  .sticker-item {
+    font-size: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  /* Placeholder representation for barcode lines */
+  .sticker-barcode-visual {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .sticker-barcode-text {
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-top: 1px;
+  }
+
+  .sticker-price {
+    font-size: 10px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+}
