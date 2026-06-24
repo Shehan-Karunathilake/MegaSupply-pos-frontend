@@ -11,7 +11,7 @@ import { ToastService } from '../../../services/toast.service';
 /**
  * Component responsible for managing Accessories within the inventory module.
  * Handles CRUD operations, dynamic search filtering, pagination, system barcode generation,
- * thermal barcode printing, and bulk CSV data importation capabilities.
+ * thermal barcode printing, bulk CSV data importation, and financial tracking (buying/selling prices).
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -36,6 +36,8 @@ export class AccessoryComponent implements OnInit {
   newAccBarcode: string = '';
   newAccBrand: string = '';
   newAccName: string = '';
+  // 💡 NEW: Variable to hold the new buying price input from the UI
+  newAccBuyingPrice: number | null = null;
   newAccPrice: number | null = null;
   newAccQty: number | null = null;
   newAccCategoryId: number | null = null;
@@ -44,13 +46,15 @@ export class AccessoryComponent implements OnInit {
   editAccBarcode: string = '';
   editAccBrand: string = '';
   editAccName: string = '';
+  // 💡 NEW: Variable to hold the buying price during edit operations
+  editAccBuyingPrice: number | null = null;
   editAccPrice: number | null = null;
   editAccQty: number | null = null;
   editAccCategoryId: number | null = null;
 
   selectedAccessoryForPrint: any = null;
 
-  // 💡 NEW: State variables to handle the bulk CSV upload process
+  // State variables to handle the bulk CSV upload process
   selectedFile: File | null = null;
   isUploading: boolean = false;
 
@@ -101,6 +105,8 @@ export class AccessoryComponent implements OnInit {
       barcode: this.newAccBarcode,
       brand: this.newAccBrand,
       itemName: this.newAccName,
+      // 💡 NEW: Attaching the buying price to the payload for backend financial processing
+      buyingPrice: this.newAccBuyingPrice || 0,
       sellingPrice: this.newAccPrice || 0,
       stockQuantity: this.newAccQty || 0,
       category: { categoryId: this.newAccCategoryId, isActive: true },
@@ -125,6 +131,8 @@ export class AccessoryComponent implements OnInit {
     this.editAccBarcode = acc.barcode;
     this.editAccBrand = acc.brand;
     this.editAccName = acc.itemName;
+    // 💡 NEW: Populate the edit modal with the existing buying price from the database
+    this.editAccBuyingPrice = acc.buyingPrice || null;
     this.editAccPrice = acc.sellingPrice;
     this.editAccQty = acc.stockQuantity;
     this.editAccCategoryId = acc.category?.categoryId || null;
@@ -138,6 +146,8 @@ export class AccessoryComponent implements OnInit {
       barcode: this.editAccBarcode,
       brand: this.editAccBrand,
       itemName: this.editAccName,
+      // 💡 NEW: Send the updated buying price to the backend
+      buyingPrice: this.editAccBuyingPrice || 0,
       sellingPrice: this.editAccPrice,
       stockQuantity: this.editAccQty,
       category: { categoryId: this.editAccCategoryId, isActive: true },
@@ -180,11 +190,6 @@ export class AccessoryComponent implements OnInit {
     }, 100);
   }
 
-  /**
-   * 💡 NEW: Captures the CSV file selected by the user from the file input element.
-   * Validates that a file was actually chosen before assigning it to the component state.
-   * @param event The DOM event triggered by the file input change.
-   */
   onFileSelected(event: any): void {
     const file: File = event.target.files[0];
     if (file) {
@@ -192,10 +197,6 @@ export class AccessoryComponent implements OnInit {
     }
   }
 
-  /**
-   * 💡 NEW: Initiates the bulk CSV upload process by sending the selected file to the backend.
-   * Displays a success or error toast based on the server response and refreshes the data table.
-   */
   uploadCSV(): void {
     if (!this.selectedFile) {
       this.toastService.showWarning('Please select a CSV file first before uploading!');
@@ -206,12 +207,8 @@ export class AccessoryComponent implements OnInit {
     this.accessoryService.importAccessories(this.selectedFile).subscribe({
       next: (res: any) => {
         this.isUploading = false;
-        this.selectedFile = null; // Reset the file selection state
-
-        // Refresh the data table to immediately display the newly imported records
+        this.selectedFile = null;
         this.loadAccessories();
-
-        // Display the backend's success message (e.g., "50 Accessories successfully imported!")
         this.toastService.showSuccess(res.message || 'Bulk CSV import completed successfully!');
       },
       error: (err: any) => {
@@ -226,6 +223,8 @@ export class AccessoryComponent implements OnInit {
     this.newAccBarcode = '';
     this.newAccBrand = '';
     this.newAccName = '';
+    // 💡 NEW: Clear the buying price field on form reset to prevent data bleed
+    this.newAccBuyingPrice = null;
     this.newAccPrice = null;
     this.newAccQty = null;
     this.newAccCategoryId = null;
