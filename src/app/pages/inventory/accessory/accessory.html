@@ -2,9 +2,30 @@
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold">Accessory Management</h2>
-    <button class="btn btn-primary shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addAccModal">
-      + Add New Accessory
-    </button>
+
+    <div class="d-flex gap-2 align-items-center">
+
+      <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv" style="display: none;">
+
+      <button class="btn btn-outline-success shadow-sm fw-bold d-flex align-items-center"
+              (click)="fileInput.click()"
+              [disabled]="isUploading"
+              title="Select a CSV file to import accessories in bulk">
+        <span class="me-2">📁</span>
+        {{ selectedFile ? selectedFile.name : 'Select CSV' }}
+      </button>
+
+      <button *ngIf="selectedFile" class="btn btn-success shadow-sm fw-bold"
+              (click)="uploadCSV()"
+              [disabled]="isUploading">
+        {{ isUploading ? 'Uploading...' : '📤 Upload Data' }}
+      </button>
+
+      <button class="btn btn-primary shadow-sm fw-bold ms-2" data-bs-toggle="modal" data-bs-target="#addAccModal">
+        + Add New Accessory
+      </button>
+
+    </div>
   </div>
 
   <div *ngIf="isLoading" class="text-center my-5">
@@ -185,9 +206,7 @@
   <div class="sticker-container">
     <div class="sticker-header">Mega Supply</div>
     <div class="sticker-item">{{ selectedAccessoryForPrint.brand }} {{ selectedAccessoryForPrint.itemName }}</div>
-
     <div class="sticker-barcode-visual">|| ||| | ||| ||| ||</div>
-
     <div class="sticker-barcode-text">{{ selectedAccessoryForPrint.barcode }}</div>
     <div class="sticker-price">Rs. {{ selectedAccessoryForPrint.sellingPrice }}</div>
   </div>
