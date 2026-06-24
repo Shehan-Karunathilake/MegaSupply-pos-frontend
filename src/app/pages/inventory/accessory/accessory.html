@@ -54,6 +54,7 @@
           <th class="py-3">Barcode</th>
           <th class="py-3">Brand</th>
           <th class="py-3">Item Name</th>
+          <th class="py-3">Cost (Rs.)</th>
           <th class="py-3">Price (Rs.)</th>
           <th class="py-3">Stock</th>
           <th class="py-3">Category</th>
@@ -63,7 +64,7 @@
         <tbody>
 
         <tr *ngIf="accessories.length === 0">
-          <td colspan="8" class="text-center py-5 text-muted">
+          <td colspan="9" class="text-center py-5 text-muted">
             <i class="fs-4 mb-2 d-block">🎧</i> No accessories found.
           </td>
         </tr>
@@ -73,6 +74,7 @@
           <td class="text-primary fw-bold align-middle">{{ acc.barcode }}</td>
           <td class="fw-bold align-middle">{{ acc.brand }}</td>
           <td class="align-middle">{{ acc.itemName }}</td>
+          <td class="fw-bold text-danger align-middle">{{ acc.buyingPrice }}</td>
           <td class="fw-bold text-success align-middle">{{ acc.sellingPrice }}</td>
           <td class="align-middle">
               <span class="badge" [ngClass]="acc.stockQuantity > 0 ? 'bg-success' : 'bg-danger'">
@@ -131,11 +133,15 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-md-6 mb-3">
+          <div class="col-md-4 mb-3">
+            <label class="form-label text-muted fw-bold">Buying Price (Cost) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control border-danger" [(ngModel)]="newAccBuyingPrice" placeholder="e.g., 500">
+          </div>
+          <div class="col-md-4 mb-3">
             <label class="form-label text-muted fw-bold">Selling Price (Rs.)</label>
             <input type="number" class="form-control" [(ngModel)]="newAccPrice">
           </div>
-          <div class="col-md-6 mb-3">
+          <div class="col-md-4 mb-3">
             <label class="form-label text-muted fw-bold">Stock Quantity</label>
             <input type="number" class="form-control" [(ngModel)]="newAccQty">
           </div>
@@ -182,11 +188,15 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-md-6 mb-3">
+          <div class="col-md-4 mb-3">
+            <label class="form-label text-muted fw-bold">Buying Price (Cost)</label>
+            <input type="number" class="form-control border-danger" [(ngModel)]="editAccBuyingPrice">
+          </div>
+          <div class="col-md-4 mb-3">
             <label class="form-label text-muted fw-bold">Selling Price (Rs.)</label>
             <input type="number" class="form-control" [(ngModel)]="editAccPrice">
           </div>
-          <div class="col-md-6 mb-3">
+          <div class="col-md-4 mb-3">
             <label class="form-label text-muted fw-bold">Stock Quantity</label>
             <input type="number" class="form-control" [(ngModel)]="editAccQty">
           </div>
