@@ -11,7 +11,7 @@ import { ToastService } from '../../../services/toast.service';
 /**
  * Component responsible for managing Accessories within the inventory module.
  * Handles CRUD operations, dynamic search filtering, pagination, system barcode generation,
- * and thermal barcode printing capabilities.
+ * thermal barcode printing, and bulk CSV data importation capabilities.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -33,7 +33,7 @@ export class AccessoryComponent implements OnInit {
   isSaving: boolean = false;
   isUpdating: boolean = false;
 
-  newAccBarcode: string = ''; // 💡 Can now be left blank to trigger auto-generation
+  newAccBarcode: string = '';
   newAccBrand: string = '';
   newAccName: string = '';
   newAccPrice: number | null = null;
@@ -48,8 +48,11 @@ export class AccessoryComponent implements OnInit {
   editAccQty: number | null = null;
   editAccCategoryId: number | null = null;
 
-  // 💡 NEW: Holds the currently selected accessory for thermal barcode printing
   selectedAccessoryForPrint: any = null;
+
+  // 💡 NEW: State variables to handle the bulk CSV upload process
+  selectedFile: File | null = null;
+  isUploading: boolean = false;
 
   constructor(
     private accessoryService: AccessoryService,
@@ -87,10 +90,6 @@ export class AccessoryComponent implements OnInit {
     });
   }
 
-  /**
-   * Validates form inputs, constructs the JSON payload, and persists a new accessory record.
-   * 💡 UPDATED: Barcode validation removed. If empty, the backend automatically generates one.
-   */
   saveNewAccessory(): void {
     if (!this.newAccBrand || !this.newAccName || !this.newAccCategoryId) {
       this.toastService.showWarning('Please fill in Brand, Item Name, and Category!');
@@ -99,7 +98,7 @@ export class AccessoryComponent implements OnInit {
     this.isSaving = true;
 
     const payload = {
-      barcode: this.newAccBarcode, // If empty, backend handles it
+      barcode: this.newAccBarcode,
       brand: this.newAccBrand,
       itemName: this.newAccName,
       sellingPrice: this.newAccPrice || 0,
@@ -173,19 +172,54 @@ export class AccessoryComponent implements OnInit {
     }
   }
 
-  /**
-   * 💡 NEW: Initiates the thermal barcode printing process.
-   * Isolates the selected accessory and triggers the native browser print dialog.
-   * @param acc The accessory object to be printed as a barcode sticker.
-   */
   printBarcode(acc: any): void {
     this.selectedAccessoryForPrint = acc;
-    // Allow a tiny delay for Angular to bind the selected data to the hidden print template
     setTimeout(() => {
       window.print();
-      // Reset after printing to avoid interference
       this.selectedAccessoryForPrint = null;
     }, 100);
+  }
+
+  /**
+   * 💡 NEW: Captures the CSV file selected by the user from the file input element.
+   * Validates that a file was actually chosen before assigning it to the component state.
+   * @param event The DOM event triggered by the file input change.
+   */
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.selectedFile = file;
+    }
+  }
+
+  /**
+   * 💡 NEW: Initiates the bulk CSV upload process by sending the selected file to the backend.
+   * Displays a success or error toast based on the server response and refreshes the data table.
+   */
+  uploadCSV(): void {
+    if (!this.selectedFile) {
+      this.toastService.showWarning('Please select a CSV file first before uploading!');
+      return;
+    }
+
+    this.isUploading = true;
+    this.accessoryService.importAccessories(this.selectedFile).subscribe({
+      next: (res: any) => {
+        this.isUploading = false;
+        this.selectedFile = null; // Reset the file selection state
+
+        // Refresh the data table to immediately display the newly imported records
+        this.loadAccessories();
+
+        // Display the backend's success message (e.g., "50 Accessories successfully imported!")
+        this.toastService.showSuccess(res.message || 'Bulk CSV import completed successfully!');
+      },
+      error: (err: any) => {
+        this.isUploading = false;
+        this.toastService.showError('Failed to upload the CSV file. Please ensure it follows the correct format.');
+        console.error('Error uploading CSV file:', err);
+      }
+    });
   }
 
   private resetAddForm(): void {
