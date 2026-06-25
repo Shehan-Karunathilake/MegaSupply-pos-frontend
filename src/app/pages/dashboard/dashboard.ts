@@ -7,7 +7,8 @@ import Chart from 'chart.js/auto';
 
 /**
  * Dashboard Component representing the main operational hub of the POS system.
- * Integrates data analytics, real-time sales charts, operational alerts, and session management.
+ * Integrates data analytics, real-time sales charts, financial profit tracking,
+ * operational alerts, and session management.
  * * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -28,6 +29,9 @@ export class Dashboard implements OnInit {
   /** Tracks the aggregated count of inventory items falling below the minimum threshold (< 5) */
   lowStockCount: number = 0;
 
+  /** 💡 NEW: Stores the cumulative net profit calculated from all historical orders */
+  totalNetProfit: number = 0;
+
   constructor(
     private router: Router,
     private orderService: OrderService,
@@ -35,7 +39,7 @@ export class Dashboard implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Trigger initial data fetches for the analytics chart and operational alerts upon component initialization
+    // Trigger initial data fetches for analytics, financial metrics, and operational alerts
     this.fetchSalesData();
     this.fetchPendingRepairs();
     this.fetchLowStockAlerts();
@@ -60,8 +64,6 @@ export class Dashboard implements OnInit {
     this.repairService.getAllRepairJobs().subscribe({
       next: (res: any) => {
         const repairs = res.data || res || [];
-
-        // Filter the dataset to isolate and count only the 'PENDING' repair jobs
         this.pendingRepairsCount = repairs.filter((r: any) => r.status === 'PENDING').length;
       },
       error: (err) => console.error('Failed to retrieve pending repairs metric:', err)
@@ -76,8 +78,6 @@ export class Dashboard implements OnInit {
     this.orderService.getAllMobilePhones().subscribe({
       next: (res: any) => {
         const phones = res.data || res || [];
-
-        // Filter the dataset to isolate and count items falling below the critical stock threshold
         this.lowStockCount = phones.filter((p: any) => p.stockQuantity < 5).length;
       },
       error: (err) => console.error('Failed to retrieve low stock alerts metric:', err)
@@ -86,7 +86,7 @@ export class Dashboard implements OnInit {
 
   /**
    * Fetches historical transaction data from the backend to process for business analytics.
-   * Dynamically aggregates the total sales amounts grouped by specific chronological dates.
+   * Dynamically aggregates daily sales revenue and calculates the total net profit.
    */
   fetchSalesData(): void {
     this.orderService.getAllOrders().subscribe({
@@ -94,22 +94,27 @@ export class Dashboard implements OnInit {
         const orders = res.data || res || [];
         const salesByDate: any = {};
 
-        // Iterate through the transaction history to aggregate daily financial totals
+        // 💡 Reset profit accumulator before iteration to ensure calculation accuracy
+        this.totalNetProfit = 0;
+
+        // Iterate through transaction history to aggregate daily totals and calculate net profit
         orders.forEach((order: any) => {
           const date = new Date(order.orderDate).toLocaleDateString();
 
+          // Aggregate Revenue for the chart
           if (salesByDate[date]) {
             salesByDate[date] += order.totalAmount;
           } else {
             salesByDate[date] = order.totalAmount;
           }
+
+          // 💡 NEW: Accumulate the finalized net profit from the DTO
+          this.totalNetProfit += order.totalProfit;
         });
 
-        // Extract the chronological dates for the X-axis and financial totals for the Y-axis
         const chartLabels = Object.keys(salesByDate);
         const chartData = Object.values(salesByDate);
 
-        // Trigger the rendering cycle for the analytics chart
         this.renderChart(chartLabels, chartData);
       },
       error: (err) => console.error('Failed to retrieve historical sales data for analytics:', err)
@@ -119,18 +124,16 @@ export class Dashboard implements OnInit {
   /**
    * Initializes, configures, and renders a dynamic Bar Chart utilizing the Chart.js library.
    * Visually displays the financial sales volume metrics across varying chronological dates.
-   * * @param labels Array of formatted date strings serving as the X-axis labels.
+   * @param labels Array of formatted date strings serving as the X-axis labels.
    * @param data Array of aggregated financial sales totals corresponding to the Y-axis.
    */
   renderChart(labels: string[], data: any[]): void {
     const canvas = document.getElementById('salesChart') as HTMLCanvasElement;
 
-    // Destroy the existing chart instance to prevent overlapping memory leaks during data refreshes
     if (this.salesChart) {
       this.salesChart.destroy();
     }
 
-    // Instantiate and render the updated bar chart configuration
     this.salesChart = new Chart(canvas, {
       type: 'bar',
       data: {
@@ -146,11 +149,7 @@ export class Dashboard implements OnInit {
       },
       options: {
         responsive: true,
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
+        scales: { y: { beginAtZero: true } }
       }
     });
   }
