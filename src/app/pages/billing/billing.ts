@@ -10,7 +10,7 @@ import { ToastService } from '../../services/toast.service';
 /**
  * Interactive POS Billing Component.
  * Manages cart operations, Barcode scanning, checkout processing, suspended transactions,
- * dynamic discounts, payment methods, and physical receipt generation.
+ * dynamic discounts, payment methods, physical receipt generation, and real-time profit calculations.
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -58,12 +58,10 @@ export class BillingComponent implements OnInit {
   netTotal: number = 0;
 
   // ==========================================
-  // 💡 NEW: PAYMENT METHOD VARIABLE
+  // PAYMENT METHOD VARIABLE
   // ==========================================
 
-  /** * Stores the currently selected payment method.
-   * Defaults to 'CASH' for quick processing.
-   */
+  /** Stores the currently selected payment method. Defaults to 'CASH' for quick processing. */
   paymentMethod: string = 'CASH';
 
   isProcessing: boolean = false;
@@ -189,12 +187,17 @@ export class BillingComponent implements OnInit {
 
   /**
    * Core logic to validate stock, aggregate existing items, and push new items to the cart.
+   * 💡 NEW: Now explicitly captures 'buyingPrice' inside the cart object to calculate dynamic profit during checkout.
    */
   private processItemIntoCart(item: any, type: 'phone' | 'accessory', qty: number): void {
     const isPhone = type === 'phone';
     const itemId = isPhone ? item.phoneId : item.accessoryId;
     const stock = item.stockQuantity;
     const price = item.sellingPrice;
+
+    // Capture the original cost (buying price). Default to 0 if not present to avoid NaN errors.
+    const cost = item.buyingPrice || 0;
+
     const name = isPhone ? `${item.brand} ${item.model}` : `${item.brand} ${item.itemName}`;
 
     if (qty > stock) return this.toastService.showWarning(`Not enough stock! Only ${stock} available.`);
@@ -216,6 +219,7 @@ export class BillingComponent implements OnInit {
         model: isPhone ? item.model : item.itemName,
         orderQty: qty,
         unitPrice: price,
+        buyingPrice: cost, // 💡 Safely stored in the cart payload for later extraction
         subTotal: qty * price,
         deviceName: name,
         quantity: qty,
@@ -274,7 +278,7 @@ export class BillingComponent implements OnInit {
    */
   holdCurrentBill(): void {
     if (this.cart.length > 0) {
-      // 💡 Saves the payment method along with discounts when holding the bill
+      // Saves the payment method along with discounts when holding the bill
       this.heldBills.push({
         customerId: this.selectedCustomerId,
         cartItems: [...this.cart],
@@ -302,7 +306,7 @@ export class BillingComponent implements OnInit {
   resumeBill(index: number): void {
     const savedBill = this.heldBills[index];
 
-    // 💡 Restores the payment method and other details
+    // Restores the payment method and other details
     this.cart = [...savedBill.cartItems];
     this.selectedCustomerId = savedBill.customerId;
     this.discountType = savedBill.discountType || 'FLAT';
@@ -328,6 +332,24 @@ export class BillingComponent implements OnInit {
 
     this.isProcessing = true;
 
+    // 💡 NEW: Client-side dynamic profit calculation engine
+    let totalOrderProfit = 0;
+
+    this.cart.forEach(item => {
+      // Line Profit = (Unit Selling Price - Unit Buying Price) * Quantity
+      const margin = item.unitPrice - (item.buyingPrice || 0);
+      totalOrderProfit += (margin * item.orderQty);
+    });
+
+    // 💡 Deduct the explicitly given order discount from the total profit
+    // Because any discount given directly eats into the business's net margin
+    totalOrderProfit = totalOrderProfit - this.discountAmount;
+
+    // Safety check: Prevent negative profit reporting (optional business rule)
+    if (totalOrderProfit < 0) {
+      totalOrderProfit = 0;
+    }
+
     const orderDetailsPayload = this.cart.map((item) => ({
       phoneId: item.phoneId,
       accessoryId: item.accessoryId,
@@ -339,7 +361,8 @@ export class BillingComponent implements OnInit {
       customerId: this.selectedCustomerId,
       totalAmount: this.netTotal,
       discountAmount: this.discountAmount,
-      paymentMethod: this.paymentMethod, // 💡 Send chosen payment method to Backend
+      paymentMethod: this.paymentMethod,
+      totalProfit: totalOrderProfit, // 💡 Crucial Fix: Attaching the missing payload parameter
       orderDetails: orderDetailsPayload,
     };
 
@@ -349,7 +372,7 @@ export class BillingComponent implements OnInit {
         this.cart = [];
         this.selectedCustomerId = null;
         this.discountValue = 0;
-        this.paymentMethod = 'CASH'; // 💡 Reset after successful order
+        this.paymentMethod = 'CASH';
         this.calculateTotal();
         this.isProcessing = false;
         this.loadInitialData();
