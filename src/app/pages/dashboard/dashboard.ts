@@ -7,7 +7,7 @@ import Chart from 'chart.js/auto';
 
 /**
  * Dashboard Component representing the main operational hub of the POS system.
- * Integrates data analytics, real-time sales charts, financial profit tracking,
+ * Integrates data analytics, real-time sales charts, financial profit tracking (all-time & daily),
  * operational alerts, and session management.
  * * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
@@ -19,7 +19,6 @@ import Chart from 'chart.js/auto';
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
-
   /** Holds the active Chart.js instance for the daily sales analytics */
   salesChart: any;
 
@@ -29,13 +28,16 @@ export class Dashboard implements OnInit {
   /** Tracks the aggregated count of inventory items falling below the minimum threshold (< 5) */
   lowStockCount: number = 0;
 
-  /** 💡 NEW: Stores the cumulative net profit calculated from all historical orders */
+  /** Stores the cumulative net profit calculated from all historical orders */
   totalNetProfit: number = 0;
+
+  /** 💡 NEW: Stores the net profit calculated exclusively for today's transactions */
+  todayNetProfit: number = 0;
 
   constructor(
     private router: Router,
     private orderService: OrderService,
-    private repairService: RepairJobService
+    private repairService: RepairJobService,
   ) {}
 
   ngOnInit(): void {
@@ -66,7 +68,7 @@ export class Dashboard implements OnInit {
         const repairs = res.data || res || [];
         this.pendingRepairsCount = repairs.filter((r: any) => r.status === 'PENDING').length;
       },
-      error: (err) => console.error('Failed to retrieve pending repairs metric:', err)
+      error: (err) => console.error('Failed to retrieve pending repairs metric:', err),
     });
   }
 
@@ -80,13 +82,13 @@ export class Dashboard implements OnInit {
         const phones = res.data || res || [];
         this.lowStockCount = phones.filter((p: any) => p.stockQuantity < 5).length;
       },
-      error: (err) => console.error('Failed to retrieve low stock alerts metric:', err)
+      error: (err) => console.error('Failed to retrieve low stock alerts metric:', err),
     });
   }
 
   /**
    * Fetches historical transaction data from the backend to process for business analytics.
-   * Dynamically aggregates daily sales revenue and calculates the total net profit.
+   * Dynamically aggregates daily sales revenue, cumulative net profit, and extracts today's profit margin.
    */
   fetchSalesData(): void {
     this.orderService.getAllOrders().subscribe({
@@ -94,22 +96,31 @@ export class Dashboard implements OnInit {
         const orders = res.data || res || [];
         const salesByDate: any = {};
 
-        // 💡 Reset profit accumulator before iteration to ensure calculation accuracy
+        // 💡 Reset profit accumulators before iteration to ensure accurate recalculation
         this.totalNetProfit = 0;
+        this.todayNetProfit = 0;
+
+        // Capture the current system date string (e.g., "6/27/2026") for chronological comparison
+        const todayDateString = new Date().toLocaleDateString();
 
         // Iterate through transaction history to aggregate daily totals and calculate net profit
         orders.forEach((order: any) => {
           const date = new Date(order.orderDate).toLocaleDateString();
 
-          // Aggregate Revenue for the chart
+          // Aggregate Revenue for the bar chart
           if (salesByDate[date]) {
             salesByDate[date] += order.totalAmount;
           } else {
             salesByDate[date] = order.totalAmount;
           }
 
-          // 💡 NEW: Accumulate the finalized net profit from the DTO
-          this.totalNetProfit += order.totalProfit;
+          // Accumulate the finalized net profit for ALL historical data
+          this.totalNetProfit += order.totalProfit || 0;
+
+          // 💡 NEW: Filter and accumulate the net profit strictly for today's transactions
+          if (date === todayDateString) {
+            this.todayNetProfit += order.totalProfit || 0;
+          }
         });
 
         const chartLabels = Object.keys(salesByDate);
@@ -117,7 +128,7 @@ export class Dashboard implements OnInit {
 
         this.renderChart(chartLabels, chartData);
       },
-      error: (err) => console.error('Failed to retrieve historical sales data for analytics:', err)
+      error: (err) => console.error('Failed to retrieve historical sales data for analytics:', err),
     });
   }
 
@@ -138,19 +149,21 @@ export class Dashboard implements OnInit {
       type: 'bar',
       data: {
         labels: labels,
-        datasets: [{
-          label: 'Total Sales Revenue (Rs.)',
-          data: data,
-          backgroundColor: 'rgba(54, 162, 235, 0.6)',
-          borderColor: 'rgba(54, 162, 235, 1)',
-          borderWidth: 1,
-          borderRadius: 5
-        }]
+        datasets: [
+          {
+            label: 'Total Sales Revenue (Rs.)',
+            data: data,
+            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1,
+            borderRadius: 5,
+          },
+        ],
       },
       options: {
         responsive: true,
-        scales: { y: { beginAtZero: true } }
-      }
+        scales: { y: { beginAtZero: true } },
+      },
     });
   }
 }
