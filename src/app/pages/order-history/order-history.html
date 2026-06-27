@@ -11,12 +11,14 @@
           <th class="py-3 text-center">Customer ID</th>
           <th class="py-3 text-center">Items Bought</th>
           <th class="py-3 text-center">Payment</th>
+          <th class="py-3 text-end">Profit (Rs.)</th>
           <th class="py-3 text-end px-3">Total Amount (Rs.)</th>
         </tr>
         </thead>
         <tbody>
+
         <tr *ngIf="ordersList.length === 0">
-          <td colspan="6" class="text-center py-5 text-muted fw-bold">
+          <td colspan="7" class="text-center py-5 text-muted fw-bold">
             No transactions found in the system.
           </td>
         </tr>
@@ -42,8 +44,13 @@
               {{ getPaymentMethodLabel(order.paymentMethod) }}
             </span>
           </td>
-          <td class="text-end px-3 fw-bold text-success align-middle h5 mb-0">
-            {{ order.totalAmount }}
+
+          <td class="text-end fw-bold text-success align-middle">
+            {{ order.totalProfit || 0 | number:'1.2-2' }}
+          </td>
+
+          <td class="text-end px-3 fw-bold align-middle h5 mb-0">
+            {{ order.totalAmount | number:'1.2-2' }}
           </td>
         </tr>
         </tbody>
@@ -62,6 +69,7 @@
       </div>
 
       <div class="modal-body p-4 bg-light">
+
         <div class="row mb-4">
           <div class="col-md-4">
             <p class="mb-1 text-muted">Transaction Date</p>
@@ -91,8 +99,8 @@
             <tr *ngFor="let item of selectedOrder.orderDetails">
               <td class="fw-bold text-primary align-middle">{{ getItemName(item) }}</td>
               <td class="text-center align-middle">{{ item.orderQty }}</td>
-              <td class="text-end align-middle">{{ item.unitPrice }}</td>
-              <td class="text-end fw-bold align-middle">{{ item.orderQty * item.unitPrice }}</td>
+              <td class="text-end align-middle">{{ item.unitPrice | number:'1.2-2' }}</td>
+              <td class="text-end fw-bold align-middle">{{ (item.orderQty * item.unitPrice) | number:'1.2-2' }}</td>
             </tr>
             </tbody>
           </table>
@@ -100,11 +108,15 @@
 
         <div class="text-end mt-4">
           <div *ngIf="selectedOrder.discountAmount > 0">
-            <h6 class="text-muted fw-bold mb-1">Sub Total: Rs. {{ selectedOrder.totalAmount + selectedOrder.discountAmount }}</h6>
-            <h6 class="text-danger fw-bold mb-3">Discount Applied: - Rs. {{ selectedOrder.discountAmount }}</h6>
+            <h6 class="text-muted fw-bold mb-1">Sub Total: Rs. {{ (selectedOrder.totalAmount + selectedOrder.discountAmount) | number:'1.2-2' }}</h6>
+            <h6 class="text-danger fw-bold mb-3">Discount Applied: - Rs. {{ selectedOrder.discountAmount | number:'1.2-2' }}</h6>
             <hr class="w-25 ms-auto">
           </div>
-          <h4 class="fw-bold text-success mb-0">Net Total: Rs. {{ selectedOrder.totalAmount }}</h4>
+          <h4 class="fw-bold text-success mb-2">Net Total: Rs. {{ selectedOrder.totalAmount | number:'1.2-2' }}</h4>
+
+          <h6 class="fw-bold text-primary mb-0 bg-primary bg-opacity-10 d-inline-block p-2 rounded">
+            Net Profit Margin: Rs. {{ selectedOrder.totalProfit || 0 | number:'1.2-2' }}
+          </h6>
         </div>
       </div>
 
