@@ -11,7 +11,7 @@ import { ToastService } from '../../services/toast.service';
  * Interactive POS Billing Component.
  * Manages cart operations, Barcode scanning, checkout processing, suspended transactions,
  * dynamic discounts, payment methods, physical receipt generation, and real-time profit calculations.
- * @author K.A.S.S. Karunathillake (Reg: 123598878)
+ * * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-billing',
@@ -21,7 +21,11 @@ import { ToastService } from '../../services/toast.service';
   styleUrl: './billing.css',
 })
 export class BillingComponent implements OnInit {
-  // Master arrays for inventory data
+
+  // ==========================================
+  // INVENTORY & CART STATE
+  // ==========================================
+
   customers: any[] = [];
   mobilePhones: any[] = [];
   accessories: any[] = [];
@@ -32,14 +36,17 @@ export class BillingComponent implements OnInit {
   /** Array to temporarily store suspended transactions. */
   heldBills: any[] = [];
 
-  // UI state variables for manual selection
+  // ==========================================
+  // UI SELECTION STATE
+  // ==========================================
+
   selectedCustomerId: number | null = null;
   selectedPhoneId: number | null = null;
   selectedAccessoryId: number | null = null;
   orderQty: number = 1;
 
   // ==========================================
-  // DISCOUNT & CALCULATION VARIABLES
+  // FINANCIAL CALCULATION VARIABLES
   // ==========================================
 
   /** The gross total before any discounts are applied. */
@@ -58,7 +65,7 @@ export class BillingComponent implements OnInit {
   netTotal: number = 0;
 
   // ==========================================
-  // PAYMENT METHOD VARIABLE
+  // PAYMENT & PROCESSING STATE
   // ==========================================
 
   /** Stores the currently selected payment method. Defaults to 'CASH' for quick processing. */
@@ -152,7 +159,7 @@ export class BillingComponent implements OnInit {
       this.toastService.showError(`Item not found for barcode: ${scannedCode}`);
     }
 
-    // 4. Reset scanner input and auto-focus
+    // 4. Reset scanner input and auto-focus for continuous scanning
     this.scannedBarcode = '';
     setTimeout(() => {
       if (this.barcodeScannerInput) {
@@ -187,7 +194,7 @@ export class BillingComponent implements OnInit {
 
   /**
    * Core logic to validate stock, aggregate existing items, and push new items to the cart.
-   * 💡 NEW: Now explicitly captures 'buyingPrice' inside the cart object to calculate dynamic profit during checkout.
+   * Seamlessly captures 'buyingPrice' for BOTH Mobile Phones and Accessories to power the profit engine.
    */
   private processItemIntoCart(item: any, type: 'phone' | 'accessory', qty: number): void {
     const isPhone = type === 'phone';
@@ -195,7 +202,8 @@ export class BillingComponent implements OnInit {
     const stock = item.stockQuantity;
     const price = item.sellingPrice;
 
-    // Capture the original cost (buying price). Default to 0 if not present to avoid NaN errors.
+    // 💡 UNIFIED COST EXTRACTION: Safely captures the original cost (buying price).
+    // Defaults to 0 if not present to avoid NaN calculation errors during checkout.
     const cost = item.buyingPrice || 0;
 
     const name = isPhone ? `${item.brand} ${item.model}` : `${item.brand} ${item.itemName}`;
@@ -219,7 +227,7 @@ export class BillingComponent implements OnInit {
         model: isPhone ? item.model : item.itemName,
         orderQty: qty,
         unitPrice: price,
-        buyingPrice: cost, // 💡 Safely stored in the cart payload for later extraction
+        buyingPrice: cost, // 💡 Essential payload data for the profit calculation engine
         subTotal: qty * price,
         deviceName: name,
         quantity: qty,
@@ -278,20 +286,20 @@ export class BillingComponent implements OnInit {
    */
   holdCurrentBill(): void {
     if (this.cart.length > 0) {
-      // Saves the payment method along with discounts when holding the bill
       this.heldBills.push({
         customerId: this.selectedCustomerId,
         cartItems: [...this.cart],
         discountType: this.discountType,
         discountValue: this.discountValue,
-        paymentMethod: this.paymentMethod, // Save selected payment method
+        paymentMethod: this.paymentMethod,
         total: this.netTotal
       });
 
+      // Clear the active session
       this.cart = [];
       this.selectedCustomerId = null;
       this.discountValue = 0;
-      this.paymentMethod = 'CASH'; // Reset to default
+      this.paymentMethod = 'CASH';
       this.calculateTotal();
 
       this.toastService.showSuccess('Bill successfully put on hold!');
@@ -306,12 +314,11 @@ export class BillingComponent implements OnInit {
   resumeBill(index: number): void {
     const savedBill = this.heldBills[index];
 
-    // Restores the payment method and other details
     this.cart = [...savedBill.cartItems];
     this.selectedCustomerId = savedBill.customerId;
     this.discountType = savedBill.discountType || 'FLAT';
     this.discountValue = savedBill.discountValue || 0;
-    this.paymentMethod = savedBill.paymentMethod || 'CASH'; // Restore or default
+    this.paymentMethod = savedBill.paymentMethod || 'CASH';
 
     this.calculateTotal();
     this.heldBills.splice(index, 1);
@@ -319,12 +326,12 @@ export class BillingComponent implements OnInit {
   }
 
   // ==========================================
-  // CHECKOUT & PRINT LOGIC
+  // CHECKOUT & FINANCIAL PROCESSING LOGIC
   // ==========================================
 
   /**
-   * Constructs the payload according to the OrdersDTO specification and
-   * submits the transaction to the backend API via OrderService.
+   * Constructs the payload according to the OrdersDTO specification.
+   * Executes the client-side profit calculation engine and submits the transaction to the backend API.
    */
   placeOrder(): void {
     if (!this.selectedCustomerId) return this.toastService.showWarning('Please select a customer first!');
@@ -332,7 +339,7 @@ export class BillingComponent implements OnInit {
 
     this.isProcessing = true;
 
-    // 💡 NEW: Client-side dynamic profit calculation engine
+    // 💡 UNIFIED PROFIT ENGINE: Dynamically calculates margin for all inventory types
     let totalOrderProfit = 0;
 
     this.cart.forEach(item => {
@@ -342,10 +349,10 @@ export class BillingComponent implements OnInit {
     });
 
     // 💡 Deduct the explicitly given order discount from the total profit
-    // Because any discount given directly eats into the business's net margin
+    // Explicit discounts directly reduce the business's net margin for the transaction
     totalOrderProfit = totalOrderProfit - this.discountAmount;
 
-    // Safety check: Prevent negative profit reporting (optional business rule)
+    // Safety check: Prevent negative profit reporting (business rule enforcement)
     if (totalOrderProfit < 0) {
       totalOrderProfit = 0;
     }
@@ -362,19 +369,22 @@ export class BillingComponent implements OnInit {
       totalAmount: this.netTotal,
       discountAmount: this.discountAmount,
       paymentMethod: this.paymentMethod,
-      totalProfit: totalOrderProfit, // 💡 Crucial Fix: Attaching the missing payload parameter
+      totalProfit: totalOrderProfit, // Attaching the computed financial metric
       orderDetails: orderDetailsPayload,
     };
 
     this.orderService.placeOrder(payload).subscribe({
       next: () => {
         this.toastService.showSuccess('Order Placed Successfully! Stock has been updated.');
+        // Reset operational state post-checkout
         this.cart = [];
         this.selectedCustomerId = null;
         this.discountValue = 0;
         this.paymentMethod = 'CASH';
         this.calculateTotal();
         this.isProcessing = false;
+
+        // Refresh inventory to reflect stock deductions
         this.loadInitialData();
       },
       error: (err: any) => {
