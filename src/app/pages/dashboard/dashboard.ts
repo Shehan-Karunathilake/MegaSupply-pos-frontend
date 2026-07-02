@@ -7,9 +7,10 @@ import Chart from 'chart.js/auto';
 
 /**
  * Dashboard Component representing the main operational hub of the POS system.
- * Integrates data analytics, real-time sales charts, financial profit tracking (all-time & daily),
- * operational alerts, and session management.
- * * @author K.A.S.S. Karunathillake (Reg: 123598878)
+ * Integrates data analytics, real-time sales charts, financial profit tracking,
+ * operational alerts, and strict Role-Based Access Control (RBAC) UI rendering.
+ *
+ * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-dashboard',
@@ -19,37 +20,59 @@ import Chart from 'chart.js/auto';
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
-  /** Holds the active Chart.js instance for the daily sales analytics */
+  /** Holds the active Chart.js instance for the daily sales analytics. */
   salesChart: any;
 
-  /** Tracks the aggregated count of repair jobs currently in a 'PENDING' state */
+  /** Tracks the aggregated count of repair jobs currently in a 'PENDING' state. */
   pendingRepairsCount: number = 0;
 
-  /** Tracks the aggregated count of inventory items falling below the minimum threshold (< 5) */
+  /** Tracks the aggregated count of inventory items falling below the minimum threshold (< 5). */
   lowStockCount: number = 0;
 
-  /** Stores the cumulative net profit calculated from all historical orders */
+  /** Stores the cumulative net profit calculated from all historical orders. */
   totalNetProfit: number = 0;
 
-  /** 💡 NEW: Stores the net profit calculated exclusively for today's transactions */
+  /** Stores the net profit calculated exclusively for today's transactions. */
   todayNetProfit: number = 0;
 
+  /** * 💡 NEW: State flag indicating whether the current authenticated user holds 'ADMIN' privileges.
+   * Utilized by the template to conditionally render sensitive financial metrics (e.g., Net Profit).
+   */
+  isAdmin: boolean = false;
+
+  /**
+   * Constructor for dependency injection of required services and routing modules.
+   *
+   * @param router Handles navigation and redirection.
+   * @param orderService Handles backend communications for transactions and inventory metrics.
+   * @param repairService Handles backend communications for repair tracking.
+   */
   constructor(
     private router: Router,
     private orderService: OrderService,
     private repairService: RepairJobService,
   ) {}
 
+  /**
+   * Lifecycle hook initialized upon component mounting.
+   * Resolves the user's RBAC profile and triggers parallel data fetches for analytics and operational alerts.
+   */
   ngOnInit(): void {
-    // Trigger initial data fetches for analytics, financial metrics, and operational alerts
+    // 💡 NEW: Extract the user's role securely stored during the authentication phase
+    const role = localStorage.getItem('userRole');
+
+    // Set the authorization flag explicitly checking for 'ADMIN' authority
+    this.isAdmin = role === 'ADMIN';
+
+    // Trigger initial data fetches
     this.fetchSalesData();
     this.fetchPendingRepairs();
     this.fetchLowStockAlerts();
   }
 
   /**
-   * Securely logs the active user out by clearing the authentication tokens
-   * from the local storage and redirecting the application to the login interface.
+   * Securely terminates the active user session.
+   * Clears all cryptographic tokens and RBAC states from local storage, then redirects to the login portal.
    */
   logout(): void {
     localStorage.removeItem('accessToken');
@@ -59,8 +82,8 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * Retrieves the complete list of repair jobs from the backend API and calculates
-   * the total number of devices currently waiting in the queue (PENDING state).
+   * Retrieves the complete catalog of repair jobs from the backend API.
+   * Calculates the total number of devices currently pending diagnostics or repair.
    */
   fetchPendingRepairs(): void {
     this.repairService.getAllRepairJobs().subscribe({
@@ -73,8 +96,8 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * Retrieves the comprehensive inventory of mobile devices and identifies items
-   * that require immediate restocking (stock quantity strictly less than 5 units).
+   * Retrieves the comprehensive inventory of mobile devices.
+   * Identifies and counts items that require immediate restocking (stock quantity < 5).
    */
   fetchLowStockAlerts(): void {
     this.orderService.getAllMobilePhones().subscribe({
@@ -87,8 +110,8 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * Fetches historical transaction data from the backend to process for business analytics.
-   * Dynamically aggregates daily sales revenue, cumulative net profit, and extracts today's profit margin.
+   * Fetches historical transaction data from the backend to process business analytics.
+   * Dynamically aggregates daily sales revenue, cumulative net profit, and isolates today's profit margin.
    */
   fetchSalesData(): void {
     this.orderService.getAllOrders().subscribe({
@@ -96,28 +119,28 @@ export class Dashboard implements OnInit {
         const orders = res.data || res || [];
         const salesByDate: any = {};
 
-        // 💡 Reset profit accumulators before iteration to ensure accurate recalculation
+        // Reset profit accumulators prior to iteration to guarantee calculation accuracy
         this.totalNetProfit = 0;
         this.todayNetProfit = 0;
 
-        // Capture the current system date string (e.g., "6/27/2026") for chronological comparison
+        // Capture the current system date string for chronological comparison
         const todayDateString = new Date().toLocaleDateString();
 
-        // Iterate through transaction history to aggregate daily totals and calculate net profit
+        // Iterate through transaction history to aggregate metrics
         orders.forEach((order: any) => {
           const date = new Date(order.orderDate).toLocaleDateString();
 
-          // Aggregate Revenue for the bar chart
+          // Aggregate Revenue for the dynamic bar chart representation
           if (salesByDate[date]) {
             salesByDate[date] += order.totalAmount;
           } else {
             salesByDate[date] = order.totalAmount;
           }
 
-          // Accumulate the finalized net profit for ALL historical data
+          // Accumulate the finalized net profit encompassing all historical data
           this.totalNetProfit += order.totalProfit || 0;
 
-          // 💡 NEW: Filter and accumulate the net profit strictly for today's transactions
+          // Isolate and accumulate the net profit strictly mapping to today's transactions
           if (date === todayDateString) {
             this.todayNetProfit += order.totalProfit || 0;
           }
@@ -134,8 +157,9 @@ export class Dashboard implements OnInit {
 
   /**
    * Initializes, configures, and renders a dynamic Bar Chart utilizing the Chart.js library.
-   * Visually displays the financial sales volume metrics across varying chronological dates.
-   * @param labels Array of formatted date strings serving as the X-axis labels.
+   * Visually maps financial sales volume metrics across chronological dates.
+   *
+   * @param labels Array of formatted date strings serving as the X-axis mapping.
    * @param data Array of aggregated financial sales totals corresponding to the Y-axis.
    */
   renderChart(labels: string[], data: any[]): void {
