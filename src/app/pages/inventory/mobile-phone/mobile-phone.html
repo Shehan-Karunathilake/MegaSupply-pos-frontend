@@ -70,7 +70,8 @@
           </td>
           <td class="text-center align-middle">
             <button class="btn btn-sm btn-outline-primary me-2 fw-bold" data-bs-toggle="modal" data-bs-target="#editPhoneModal" (click)="openEditModal(phone)">Edit</button>
-            <button class="btn btn-sm btn-outline-danger fw-bold" (click)="deletePhone(phone.phoneId)">Delete</button>
+
+            <button *ngIf="isAdmin" class="btn btn-sm btn-outline-danger fw-bold" (click)="deletePhone(phone.phoneId)">Delete</button>
           </td>
         </tr>
 

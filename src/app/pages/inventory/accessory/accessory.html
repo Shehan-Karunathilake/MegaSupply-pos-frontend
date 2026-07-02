@@ -87,7 +87,8 @@
           <td class="text-center align-middle" style="white-space: nowrap;">
             <button class="btn btn-sm btn-outline-dark me-2 fw-bold" (click)="printBarcode(acc)" title="Print Barcode Sticker">🖨️ Print</button>
             <button class="btn btn-sm btn-outline-primary me-2 fw-bold" data-bs-toggle="modal" data-bs-target="#editAccModal" (click)="openEditModal(acc)">Edit</button>
-            <button class="btn btn-sm btn-outline-danger fw-bold" (click)="deleteAccessory(acc.accessoryId)">Delete</button>
+
+            <button *ngIf="isAdmin" class="btn btn-sm btn-outline-danger fw-bold" (click)="deleteAccessory(acc.accessoryId)">Delete</button>
           </td>
         </tr>
         </tbody>
