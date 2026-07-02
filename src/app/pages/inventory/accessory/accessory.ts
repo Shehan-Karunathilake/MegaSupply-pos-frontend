@@ -11,7 +11,8 @@ import { ToastService } from '../../../services/toast.service';
 /**
  * Component responsible for managing Accessories within the inventory module.
  * Handles CRUD operations, dynamic search filtering, pagination, system barcode generation,
- * thermal barcode printing, bulk CSV data importation, and financial tracking (buying/selling prices).
+ * thermal barcode printing, bulk CSV data importation, financial tracking, and UI RBAC.
+ *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -22,7 +23,6 @@ import { ToastService } from '../../../services/toast.service';
   styleUrl: './accessory.css',
 })
 export class AccessoryComponent implements OnInit {
-
   accessories: any[] = [];
   categories: any[] = [];
   searchText: string = '';
@@ -33,10 +33,12 @@ export class AccessoryComponent implements OnInit {
   isSaving: boolean = false;
   isUpdating: boolean = false;
 
+  /** 💡 NEW: State flag indicating if the current user has ADMIN privileges, used to conditionally render restricted UI elements. */
+  isAdmin: boolean = false;
+
   newAccBarcode: string = '';
   newAccBrand: string = '';
   newAccName: string = '';
-  // 💡 NEW: Variable to hold the new buying price input from the UI
   newAccBuyingPrice: number | null = null;
   newAccPrice: number | null = null;
   newAccQty: number | null = null;
@@ -46,15 +48,12 @@ export class AccessoryComponent implements OnInit {
   editAccBarcode: string = '';
   editAccBrand: string = '';
   editAccName: string = '';
-  // 💡 NEW: Variable to hold the buying price during edit operations
   editAccBuyingPrice: number | null = null;
   editAccPrice: number | null = null;
   editAccQty: number | null = null;
   editAccCategoryId: number | null = null;
 
   selectedAccessoryForPrint: any = null;
-
-  // State variables to handle the bulk CSV upload process
   selectedFile: File | null = null;
   isUploading: boolean = false;
 
@@ -64,7 +63,14 @@ export class AccessoryComponent implements OnInit {
     private toastService: ToastService,
   ) {}
 
+  /**
+   * Lifecycle hook initialized upon component mounting.
+   * Resolves the user's RBAC profile and triggers data fetch operations.
+   */
   ngOnInit(): void {
+    // 💡 NEW: Extract and validate the user role to enforce UI-level security (e.g., hiding delete buttons)
+    this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
+
     this.loadAccessories();
     this.loadCategoriesForDropdown();
   }
@@ -105,7 +111,6 @@ export class AccessoryComponent implements OnInit {
       barcode: this.newAccBarcode,
       brand: this.newAccBrand,
       itemName: this.newAccName,
-      // 💡 NEW: Attaching the buying price to the payload for backend financial processing
       buyingPrice: this.newAccBuyingPrice || 0,
       sellingPrice: this.newAccPrice || 0,
       stockQuantity: this.newAccQty || 0,
@@ -116,7 +121,9 @@ export class AccessoryComponent implements OnInit {
       next: () => {
         this.resetAddForm();
         this.loadAccessories();
-        this.toastService.showSuccess('Accessory saved successfully! System barcode generated if left blank.');
+        this.toastService.showSuccess(
+          'Accessory saved successfully! System barcode generated if left blank.',
+        );
       },
       error: (err: any) => {
         this.toastService.showError('Failed to save the accessory.');
@@ -131,7 +138,6 @@ export class AccessoryComponent implements OnInit {
     this.editAccBarcode = acc.barcode;
     this.editAccBrand = acc.brand;
     this.editAccName = acc.itemName;
-    // 💡 NEW: Populate the edit modal with the existing buying price from the database
     this.editAccBuyingPrice = acc.buyingPrice || null;
     this.editAccPrice = acc.sellingPrice;
     this.editAccQty = acc.stockQuantity;
@@ -146,7 +152,6 @@ export class AccessoryComponent implements OnInit {
       barcode: this.editAccBarcode,
       brand: this.editAccBrand,
       itemName: this.editAccName,
-      // 💡 NEW: Send the updated buying price to the backend
       buyingPrice: this.editAccBuyingPrice || 0,
       sellingPrice: this.editAccPrice,
       stockQuantity: this.editAccQty,
@@ -167,6 +172,10 @@ export class AccessoryComponent implements OnInit {
     });
   }
 
+  /**
+   * Executes the deletion of an accessory record.
+   * NOTE: The corresponding UI button calling this method is protected via RBAC (isAdmin).
+   */
   deleteAccessory(id: number): void {
     if (confirm('Are you sure you want to permanently delete this accessory from the system?')) {
       this.accessoryService.deleteAccessory(id).subscribe({
@@ -213,9 +222,11 @@ export class AccessoryComponent implements OnInit {
       },
       error: (err: any) => {
         this.isUploading = false;
-        this.toastService.showError('Failed to upload the CSV file. Please ensure it follows the correct format.');
+        this.toastService.showError(
+          'Failed to upload the CSV file. Please ensure it follows the correct format.',
+        );
         console.error('Error uploading CSV file:', err);
-      }
+      },
     });
   }
 
@@ -223,7 +234,6 @@ export class AccessoryComponent implements OnInit {
     this.newAccBarcode = '';
     this.newAccBrand = '';
     this.newAccName = '';
-    // 💡 NEW: Clear the buying price field on form reset to prevent data bleed
     this.newAccBuyingPrice = null;
     this.newAccPrice = null;
     this.newAccQty = null;

@@ -11,7 +11,8 @@ import { ToastService } from '../../../services/toast.service';
 /**
  * Component responsible for managing Mobile Phones in the inventory.
  * Handles CRUD operations, real-time search filtering, pagination, standardized UI notifications,
- * and now financial cost tracking (buying price) for accurate profit analytics.
+ * financial cost tracking (buying price), and UI-level Role-Based Access Control (RBAC).
+ *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -22,7 +23,6 @@ import { ToastService } from '../../../services/toast.service';
   styleUrl: './mobile-phone.css',
 })
 export class MobilePhoneComponent implements OnInit {
-
   mobilePhones: any[] = [];
   categories: any[] = [];
   searchText: string = '';
@@ -33,10 +33,12 @@ export class MobilePhoneComponent implements OnInit {
   isSaving: boolean = false;
   isUpdating: boolean = false;
 
+  /** 💡 NEW: State flag indicating if the current user has ADMIN privileges, used to conditionally render restricted UI elements. */
+  isAdmin: boolean = false;
+
   newPhoneBrand: string = '';
   newPhoneModel: string = '';
   newPhoneImei: string = '';
-  // 💡 NEW: Variable to hold the new buying price input from the UI
   newPhoneBuyingPrice: number | null = null;
   newPhonePrice: number | null = null;
   newPhoneQty: number | null = null;
@@ -46,7 +48,6 @@ export class MobilePhoneComponent implements OnInit {
   editPhoneBrand: string = '';
   editPhoneModel: string = '';
   editPhoneImei: string = '';
-  // 💡 NEW: Variable to hold the buying price during edit operations
   editPhoneBuyingPrice: number | null = null;
   editPhonePrice: number | null = null;
   editPhoneQty: number | null = null;
@@ -55,10 +56,17 @@ export class MobilePhoneComponent implements OnInit {
   constructor(
     private mobilePhoneService: MobilePhoneService,
     private categoryService: CategoryService,
-    private toastService: ToastService
+    private toastService: ToastService,
   ) {}
 
+  /**
+   * Lifecycle hook initialized upon component mounting.
+   * Resolves the user's RBAC profile and triggers data fetch operations.
+   */
   ngOnInit(): void {
+    // 💡 NEW: Extract and validate the user role to enforce UI-level security (e.g., hiding delete buttons)
+    this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
+
     this.loadMobilePhones();
     this.loadCategoriesForDropdown();
   }
@@ -89,7 +97,12 @@ export class MobilePhoneComponent implements OnInit {
   }
 
   saveNewPhone(): void {
-    if (!this.newPhoneBrand || !this.newPhoneModel || !this.newPhoneImei || !this.newPhoneCategoryId) {
+    if (
+      !this.newPhoneBrand ||
+      !this.newPhoneModel ||
+      !this.newPhoneImei ||
+      !this.newPhoneCategoryId
+    ) {
       this.toastService.showWarning('Please fill in all required fields before saving!');
       return;
     }
@@ -100,7 +113,6 @@ export class MobilePhoneComponent implements OnInit {
       brand: this.newPhoneBrand,
       model: this.newPhoneModel,
       imeiNumber: this.newPhoneImei,
-      // 💡 NEW: Attaching the buying price to the payload for backend financial processing
       buyingPrice: this.newPhoneBuyingPrice || 0,
       sellingPrice: this.newPhonePrice || 0,
       stockQuantity: this.newPhoneQty || 0,
@@ -126,7 +138,6 @@ export class MobilePhoneComponent implements OnInit {
     this.editPhoneBrand = phone.brand;
     this.editPhoneModel = phone.model;
     this.editPhoneImei = phone.imeiNumber;
-    // 💡 NEW: Populate the edit modal with the existing buying price from the database
     this.editPhoneBuyingPrice = phone.buyingPrice || null;
     this.editPhonePrice = phone.sellingPrice;
     this.editPhoneQty = phone.stockQuantity;
@@ -141,7 +152,6 @@ export class MobilePhoneComponent implements OnInit {
       brand: this.editPhoneBrand,
       model: this.editPhoneModel,
       imeiNumber: this.editPhoneImei,
-      // 💡 NEW: Send the updated buying price to the backend
       buyingPrice: this.editPhoneBuyingPrice || 0,
       sellingPrice: this.editPhonePrice,
       stockQuantity: this.editPhoneQty,
@@ -162,15 +172,23 @@ export class MobilePhoneComponent implements OnInit {
     });
   }
 
+  /**
+   * Executes the deletion of a mobile phone record.
+   * NOTE: The corresponding UI button calling this method is protected via RBAC (isAdmin).
+   */
   deletePhone(phoneId: number): void {
-    if (confirm('Are you sure you want to permanently delete this mobile phone from the inventory?')) {
+    if (
+      confirm('Are you sure you want to permanently delete this mobile phone from the inventory?')
+    ) {
       this.mobilePhoneService.deleteMobilePhone(phoneId).subscribe({
         next: () => {
           this.loadMobilePhones();
           this.toastService.showSuccess('Mobile phone deleted successfully!');
         },
         error: (err: any) => {
-          this.toastService.showError('Failed to delete. It might be constrained by existing order history logs.');
+          this.toastService.showError(
+            'Failed to delete. It might be constrained by existing order history logs.',
+          );
           console.error('Error deleting mobile phone:', err);
         },
       });
@@ -181,7 +199,6 @@ export class MobilePhoneComponent implements OnInit {
     this.newPhoneBrand = '';
     this.newPhoneModel = '';
     this.newPhoneImei = '';
-    // 💡 NEW: Clear the buying price field on form reset
     this.newPhoneBuyingPrice = null;
     this.newPhonePrice = null;
     this.newPhoneQty = null;
