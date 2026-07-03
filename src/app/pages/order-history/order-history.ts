@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OrderService } from '../../services/order';
 import { AccessoryService } from '../../services/accessory';
+import { ToastService } from '../../services/toast.service'; // 💡 IMPORT THIS for UI notifications
 
 /**
  * Component responsible for displaying transaction history and detailed invoice views.
  * Manages the retrieval of order records, cross-references device/accessory IDs with the inventory,
- * and renders vital financial analytics including per-transaction net profit.
+ * integrates UI Role-Based Access Control (RBAC), and handles secure PDF report downloads.
  *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
@@ -18,9 +19,7 @@ import { AccessoryService } from '../../services/accessory';
   styleUrl: './order-history.css',
 })
 export class OrderHistoryComponent implements OnInit {
-  /** * Holds the list of completed orders retrieved from the backend API.
-   * Now includes the 'totalProfit' metric within each order object.
-   */
+  /** Holds the list of completed orders retrieved from the backend API. */
   ordersList: any[] = [];
 
   /** Stores the inventory of mobile phones for dynamic ID-to-Name resolution. */
@@ -32,22 +31,33 @@ export class OrderHistoryComponent implements OnInit {
   /** Holds the currently selected order object to be displayed within the detailed invoice modal. */
   selectedOrder: any = null;
 
+  /** 💡 NEW: Tracks if the PDF download process is currently active to disable the button and show a loading spinner. */
+  isDownloading: boolean = false;
+
+  /** 💡 NEW: State flag indicating if the current user has ADMIN privileges. */
+  isAdmin: boolean = false;
+
   /**
-   * Injects required services for fetching order history and inventory data.
+   * Constructor for dependency injection of required services.
    *
-   * @param orderService Service to handle orders and mobile phone data.
+   * @param orderService Service to handle orders, mobile phone data, and PDF extraction.
    * @param accessoryService Service to handle accessory inventory data.
+   * @param toastService Service to provide non-intrusive UI alerts.
    */
   constructor(
     private orderService: OrderService,
     private accessoryService: AccessoryService,
+    private toastService: ToastService, // 💡 INJECTED TOAST SERVICE
   ) {}
 
   /**
    * Lifecycle hook that is called after Angular has initialized all data-bound properties.
-   * Triggers the parallel loading of orders, phones, and accessories.
+   * Establishes the RBAC state and triggers the parallel loading of orders, phones, and accessories.
    */
   ngOnInit(): void {
+    // 💡 NEW: Extract and validate the user role to enforce UI-level security constraints
+    this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
+
     this.loadOrders();
     this.loadPhones();
     this.loadAccessories();
@@ -71,7 +81,6 @@ export class OrderHistoryComponent implements OnInit {
 
   /**
    * Fetches the complete list of mobile phones from the inventory database.
-   * Crucial for resolving raw phone IDs into human-readable brand and model names on the invoice.
    */
   loadPhones(): void {
     this.orderService.getAllMobilePhones().subscribe({
@@ -86,7 +95,6 @@ export class OrderHistoryComponent implements OnInit {
 
   /**
    * Fetches the complete list of accessories from the inventory database.
-   * Crucial for resolving raw accessory IDs into human-readable brand and item names on the invoice.
    */
   loadAccessories(): void {
     this.accessoryService.getAllAccessories().subscribe({
@@ -102,7 +110,7 @@ export class OrderHistoryComponent implements OnInit {
   /**
    * Triggers the display of the detailed invoice modal.
    *
-   * @param order The specific transaction record selected by the user from the data table.
+   * @param order The specific transaction record selected by the user.
    */
   viewDetails(order: any): void {
     this.selectedOrder = order;
@@ -123,14 +131,11 @@ export class OrderHistoryComponent implements OnInit {
    * @returns A formatted string containing the resolved brand and model/itemName.
    */
   getItemName(item: any): string {
-    // Check if the item is a Mobile Phone
     if (item.phoneId != null) {
-      const phone = this.mobilePhones.find((p) => p.phoneId === item.phoneId);
+      const phone = this.mobilePhones.find((p: any) => p.phoneId === item.phoneId);
       return phone ? `${phone.brand} ${phone.model}` : `Unknown Phone (ID: ${item.phoneId})`;
-    }
-    // Check if the item is an Accessory
-    else if (item.accessoryId != null) {
-      const acc = this.accessories.find((a) => a.accessoryId === item.accessoryId);
+    } else if (item.accessoryId != null) {
+      const acc = this.accessories.find((a: any) => a.accessoryId === item.accessoryId);
       return acc ? `${acc.brand} ${acc.itemName}` : `Unknown Accessory (ID: ${item.accessoryId})`;
     }
 
@@ -141,7 +146,7 @@ export class OrderHistoryComponent implements OnInit {
    * Formats the raw payment method string into a user-friendly badge label.
    * Provides a fallback to 'Cash' for legacy records lacking explicit payment metadata.
    *
-   * @param method The raw payment method string from the database (e.g., 'CARD', 'BANK_TRANSFER').
+   * @param method The raw payment method string from the database (e.g., 'CARD').
    * @returns A formatted, readable string tailored for UI display.
    */
   getPaymentMethodLabel(method: string): string {
@@ -156,5 +161,51 @@ export class OrderHistoryComponent implements OnInit {
       default:
         return 'Cash';
     }
+  }
+
+  /**
+   * 💡 NEW: Initiates the process to download the comprehensive Sales & Profit PDF report.
+   * Utilizes Blob processing to securely stream and save the file to the client's local machine.
+   * NOTE: The corresponding UI button is strictly protected via RBAC (*ngIf="isAdmin").
+   */
+  downloadPdfReport(): void {
+    this.isDownloading = true;
+
+    this.orderService.exportSalesToPDF().subscribe({
+      next: (blob: Blob) => {
+        // 1. Create a temporary invisible anchor (<a>) element in the DOM
+        const a = document.createElement('a');
+
+        // 2. Create a temporary local URL representing the downloaded Blob data
+        const objectUrl = URL.createObjectURL(blob);
+        a.href = objectUrl;
+
+        // 3. Set a dynamic filename with a timestamp
+        const dateStr = new Date().toISOString().replace(/T/, '_').replace(/:/g, '-').split('.')[0];
+        a.download = `MegaSupply_Sales_Report_${dateStr}.pdf`;
+
+        // 4. Programmatically trigger the browser's download prompt
+        a.click();
+
+        // 5. Revoke the object URL to free up browser memory
+        URL.revokeObjectURL(objectUrl);
+
+        this.isDownloading = false;
+        this.toastService.showSuccess('Report successfully downloaded!');
+      },
+      error: (err: any) => {
+        console.error('Failed to download PDF report:', err);
+        this.isDownloading = false;
+
+        // Handle explicit HTTP 403 Forbidden errors if a non-admin bypasses the UI
+        if (err.status === 403) {
+          this.toastService.showError(
+            'Access Denied: You lack permissions to download financial reports.',
+          );
+        } else {
+          this.toastService.showError('Failed to generate report. Please try again later.');
+        }
+      },
+    });
   }
 }
