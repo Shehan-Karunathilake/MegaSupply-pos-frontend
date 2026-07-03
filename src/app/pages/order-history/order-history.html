@@ -1,5 +1,18 @@
 <div class="container-fluid mt-4 px-4">
-  <h2 class="fw-bold text-primary mb-4"><i class="fs-4">📜</i> Transaction History</h2>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-primary mb-0"><i class="fs-4">📜</i> Transaction History</h2>
+
+    <button *ngIf="isAdmin"
+            class="btn btn-danger fw-bold shadow-sm d-flex align-items-center"
+            (click)="downloadPdfReport()"
+            [disabled]="isDownloading">
+
+      <span *ngIf="isDownloading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+      <i *ngIf="!isDownloading" class="fs-5 me-2">📥</i>
+      {{ isDownloading ? 'Generating Report...' : 'Download Profit Report (PDF)' }}
+    </button>
+  </div>
 
   <div class="card shadow border-0">
     <div class="card-body p-0">
@@ -11,7 +24,9 @@
           <th class="py-3 text-center">Customer ID</th>
           <th class="py-3 text-center">Items Bought</th>
           <th class="py-3 text-center">Payment</th>
-          <th class="py-3 text-end">Profit (Rs.)</th>
+
+          <th *ngIf="isAdmin" class="py-3 text-end">Profit (Rs.)</th>
+
           <th class="py-3 text-end px-3">Total Amount (Rs.)</th>
         </tr>
         </thead>
@@ -45,7 +60,7 @@
             </span>
           </td>
 
-          <td class="text-end fw-bold text-success align-middle">
+          <td *ngIf="isAdmin" class="text-end fw-bold text-success align-middle">
             {{ order.totalProfit || 0 | number:'1.2-2' }}
           </td>
 
@@ -114,7 +129,7 @@
           </div>
           <h4 class="fw-bold text-success mb-2">Net Total: Rs. {{ selectedOrder.totalAmount | number:'1.2-2' }}</h4>
 
-          <h6 class="fw-bold text-primary mb-0 bg-primary bg-opacity-10 d-inline-block p-2 rounded">
+          <h6 *ngIf="isAdmin" class="fw-bold text-primary mb-0 bg-primary bg-opacity-10 d-inline-block p-2 rounded mt-2">
             Net Profit Margin: Rs. {{ selectedOrder.totalProfit || 0 | number:'1.2-2' }}
           </h6>
         </div>
