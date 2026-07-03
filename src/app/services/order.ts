@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 
 /**
  * Service handling Billing & Order operations.
+ * Manages customer data, mobile phone retrieval for checkout, order processing,
+ * and securely fetching financial PDF reports.
+ *
  * @author K.A.S.S. Karunathillake
  */
 @Injectable({
@@ -14,30 +17,45 @@ export class OrderService {
 
   constructor(private http: HttpClient) {}
 
+  /**
+   * Helper method to attach the JWT authorization token securely.
+   */
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('accessToken');
     return new HttpHeaders({ Authorization: `Bearer ${token}` });
   }
 
-  // 💡 කස්ටමර්ලාව ගේන පාර
+  // Retrieve active customers for the billing UI
   getAllCustomers(): Observable<any> {
     return this.http.get(`${this.baseUrl}/customer/get-all`, { headers: this.getHeaders() });
   }
 
-  // 💡 ෆෝන් ටික ගේන පාර
+  // Retrieve available mobile phones for the checkout cart
   getAllMobilePhones(): Observable<any> {
     return this.http.get(`${this.baseUrl}/mobile-phone/get-all`, { headers: this.getHeaders() });
   }
 
-  // 💡 බිල සේව් කරන පාර
+  // Process a new transaction
   placeOrder(orderData: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/order/place-order`, orderData, {
       headers: this.getHeaders(),
     });
   }
 
+  // Retrieve all historical orders for the transaction history table
   getAllOrders(): Observable<any> {
     return this.http.get(`${this.baseUrl}/order/get-all`, { headers: this.getHeaders() });
   }
 
+  /**
+   * 💡 NEW: Calls the backend to generate and download the Sales & Profit PDF Report.
+   * CRITICAL: The 'responseType' must be explicitly set to 'blob' to handle binary file streams correctly.
+   * * @returns Observable containing the raw Blob data of the PDF file.
+   */
+  exportSalesToPDF(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/order/export/pdf`, {
+      headers: this.getHeaders(),
+      responseType: 'blob', // Instructs Angular HTTP Client not to parse the response as JSON
+    });
+  }
 }
