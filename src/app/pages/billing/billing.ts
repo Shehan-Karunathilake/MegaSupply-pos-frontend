@@ -2,16 +2,19 @@ import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-// Importing the data services and UI notification utility
+// Importing the data services, UI notification utility, and network monitor
 import { OrderService } from '../../services/order';
 import { AccessoryService } from '../../services/accessory';
 import { ToastService } from '../../services/toast.service';
+import { NetworkService } from '../../services/network.service'; // 💡 IMPORT THIS for Offline Mode support
 
 /**
  * Interactive POS Billing Component.
  * Manages cart operations, Barcode scanning, checkout processing, suspended transactions,
- * dynamic discounts, payment methods, physical receipt generation, and real-time profit calculations.
- * * @author K.A.S.S. Karunathillake (Reg: 123598878)
+ * dynamic discounts, payment methods, physical receipt generation, real-time profit calculations,
+ * and robust PWA Offline Mode transaction caching.
+ *
+ * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-billing',
@@ -65,7 +68,7 @@ export class BillingComponent implements OnInit {
   netTotal: number = 0;
 
   // ==========================================
-  // PAYMENT & PROCESSING STATE
+  // PAYMENT, PROCESSING & NETWORK STATE
   // ==========================================
 
   /** Stores the currently selected payment method. Defaults to 'CASH' for quick processing. */
@@ -75,16 +78,43 @@ export class BillingComponent implements OnInit {
   currentDate: Date = new Date();
   scannedBarcode: string = '';
 
+  /** 💡 NEW: State variable to visually indicate to the cashier if the system is disconnected from the internet. */
+  isOfflineMode: boolean = false;
+
   @ViewChild('barcodeScanner') barcodeScannerInput!: ElementRef;
 
+  /**
+   * Constructor for dependency injection.
+   *
+   * @param orderService Handles order dispatching and phone inventory.
+   * @param accessoryService Handles accessory inventory.
+   * @param toastService Manages UI alert notifications.
+   * @param networkService 💡 NEW: Monitors real-time internet connectivity status.
+   */
   constructor(
     private orderService: OrderService,
     private accessoryService: AccessoryService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private networkService: NetworkService // 💡 INJECTED
   ) {}
 
+  /**
+   * Lifecycle hook triggered upon component initialization.
+   * Loads initial cache data and establishes a network connectivity listener.
+   */
   ngOnInit(): void {
     this.loadInitialData();
+
+    // 💡 NEW: Subscribe to real-time network changes to immediately update the UI
+    this.networkService.isOnline$.subscribe(isOnline => {
+      // If NOT online, toggle Offline Mode to TRUE
+      this.isOfflineMode = !isOnline;
+
+      // If the connection is restored, immediately attempt to sync any cached offline transactions
+      if (isOnline) {
+        this.syncOfflineOrders();
+      }
+    });
   }
 
   /**
@@ -101,13 +131,11 @@ export class BillingComponent implements OnInit {
    * Excludes items with zero stock to prevent invalid transactions.
    */
   loadInitialData(): void {
-    // Load Customers
     this.orderService.getAllCustomers().subscribe({
       next: (res: any) => (this.customers = res.data || res || []),
       error: (err: any) => console.error('Error loading customers:', err),
     });
 
-    // Load Mobile Phones
     this.orderService.getAllMobilePhones().subscribe({
       next: (res: any) => {
         const phones = res.data || res || [];
@@ -116,7 +144,6 @@ export class BillingComponent implements OnInit {
       error: (err: any) => console.error('Error loading phones:', err),
     });
 
-    // Load Accessories
     this.accessoryService.getAllAccessories().subscribe({
       next: (res: any) => {
         const accs = res.data || res || [];
@@ -136,30 +163,26 @@ export class BillingComponent implements OnInit {
     const scannedCode = this.scannedBarcode.trim();
     let itemFound = false;
 
-    // 1. Search in Mobile Phones (Using IMEI or Barcode)
-    const phone = this.mobilePhones.find(
-      (p) => p.imeiNumber === scannedCode || p.barcode === scannedCode
-    );
+    // Search in Mobile Phones
+    const phone = this.mobilePhones.find(p => p.imeiNumber === scannedCode || p.barcode === scannedCode);
     if (phone) {
       this.processItemIntoCart(phone, 'phone', 1);
       itemFound = true;
     }
 
-    // 2. Search in Accessories (Using Barcode)
+    // Search in Accessories
     if (!itemFound) {
-      const accessory = this.accessories.find((a) => a.barcode === scannedCode);
+      const accessory = this.accessories.find(a => a.barcode === scannedCode);
       if (accessory) {
         this.processItemIntoCart(accessory, 'accessory', 1);
         itemFound = true;
       }
     }
 
-    // 3. Handle Not Found
     if (!itemFound) {
       this.toastService.showError(`Item not found for barcode: ${scannedCode}`);
     }
 
-    // 4. Reset scanner input and auto-focus for continuous scanning
     this.scannedBarcode = '';
     setTimeout(() => {
       if (this.barcodeScannerInput) {
@@ -168,9 +191,6 @@ export class BillingComponent implements OnInit {
     }, 10);
   }
 
-  /**
-   * Manually adds a selected Mobile Phone from the UI dropdown.
-   */
   addManualPhone(): void {
     if (!this.selectedPhoneId) return this.toastService.showWarning('Please select a phone model!');
     if (this.orderQty < 1) return this.toastService.showWarning('Quantity must be at least 1!');
@@ -180,9 +200,6 @@ export class BillingComponent implements OnInit {
     this.orderQty = 1;
   }
 
-  /**
-   * Manually adds a selected Accessory from the UI dropdown.
-   */
   addManualAccessory(): void {
     if (!this.selectedAccessoryId) return this.toastService.showWarning('Please select an accessory!');
     if (this.orderQty < 1) return this.toastService.showWarning('Quantity must be at least 1!');
@@ -202,10 +219,8 @@ export class BillingComponent implements OnInit {
     const stock = item.stockQuantity;
     const price = item.sellingPrice;
 
-    // 💡 UNIFIED COST EXTRACTION: Safely captures the original cost (buying price).
-    // Defaults to 0 if not present to avoid NaN calculation errors during checkout.
+    // Safely captures the original cost (buying price). Defaults to 0 to avoid calculation errors.
     const cost = item.buyingPrice || 0;
-
     const name = isPhone ? `${item.brand} ${item.model}` : `${item.brand} ${item.itemName}`;
 
     if (qty > stock) return this.toastService.showWarning(`Not enough stock! Only ${stock} available.`);
@@ -227,7 +242,7 @@ export class BillingComponent implements OnInit {
         model: isPhone ? item.model : item.itemName,
         orderQty: qty,
         unitPrice: price,
-        buyingPrice: cost, // 💡 Essential payload data for the profit calculation engine
+        buyingPrice: cost,
         subTotal: qty * price,
         deviceName: name,
         quantity: qty,
@@ -237,41 +252,27 @@ export class BillingComponent implements OnInit {
     this.calculateTotal();
   }
 
-  /**
-   * Removes a specific item from the cart array using its index.
-   */
   removeFromCart(index: number): void {
     this.cart.splice(index, 1);
     this.calculateTotal();
   }
 
-  /**
-   * CORE CALCULATION LOGIC FOR DISCOUNTS
-   * Calculates Gross Total, dynamically applies the chosen discount, and computes Net Total.
-   */
   calculateTotal(): void {
-    // 1. Calculate gross total of all items
     this.grandTotal = this.cart.reduce((sum, item) => sum + item.subTotal, 0);
 
-    // 2. Calculate the discount amount based on type
     if (this.discountType === 'PERCENT') {
       this.discountAmount = (this.grandTotal * (this.discountValue || 0)) / 100;
     } else {
       this.discountAmount = this.discountValue || 0;
     }
 
-    // 3. Prevent over-discounting (discount cannot exceed grand total)
     if (this.discountAmount > this.grandTotal) {
       this.discountAmount = this.grandTotal;
     }
 
-    // 4. Calculate final net payable amount
     this.netTotal = this.grandTotal - this.discountAmount;
   }
 
-  /**
-   * Triggered when the user changes the discount value or type in the UI.
-   */
   onDiscountChange(): void {
     this.calculateTotal();
   }
@@ -280,10 +281,6 @@ export class BillingComponent implements OnInit {
   // TRANSACTION HOLD & RESUME LOGIC
   // ==========================================
 
-  /**
-   * Suspends the current transaction by saving the active cart state (items, customer, discount, total)
-   * into the 'heldBills' array and subsequently clearing the active cart.
-   */
   holdCurrentBill(): void {
     if (this.cart.length > 0) {
       this.heldBills.push({
@@ -295,25 +292,15 @@ export class BillingComponent implements OnInit {
         total: this.netTotal
       });
 
-      // Clear the active session
-      this.cart = [];
-      this.selectedCustomerId = null;
-      this.discountValue = 0;
-      this.paymentMethod = 'CASH';
-      this.calculateTotal();
-
+      this.clearActiveCart();
       this.toastService.showSuccess('Bill successfully put on hold!');
     } else {
       this.toastService.showWarning('The cart is empty. Nothing to hold.');
     }
   }
 
-  /**
-   * Resumes a previously suspended transaction, restoring cart items and applied discounts.
-   */
   resumeBill(index: number): void {
     const savedBill = this.heldBills[index];
-
     this.cart = [...savedBill.cartItems];
     this.selectedCustomerId = savedBill.customerId;
     this.discountType = savedBill.discountType || 'FLAT';
@@ -326,12 +313,13 @@ export class BillingComponent implements OnInit {
   }
 
   // ==========================================
-  // CHECKOUT & FINANCIAL PROCESSING LOGIC
+  // CHECKOUT & PWA OFFLINE PROCESSING LOGIC
   // ==========================================
 
   /**
-   * Constructs the payload according to the OrdersDTO specification.
-   * Executes the client-side profit calculation engine and submits the transaction to the backend API.
+   * 💡 UPDATED: Modified placeOrder method to elegantly handle PWA Offline Mode.
+   * If the system is disconnected, the transaction is serialized and cached locally in localStorage.
+   * If online, it proceeds to the backend API as normal.
    */
   placeOrder(): void {
     if (!this.selectedCustomerId) return this.toastService.showWarning('Please select a customer first!');
@@ -339,24 +327,19 @@ export class BillingComponent implements OnInit {
 
     this.isProcessing = true;
 
-    // 💡 UNIFIED PROFIT ENGINE: Dynamically calculates margin for all inventory types
+    // 1. Profit Calculation Logic
     let totalOrderProfit = 0;
-
     this.cart.forEach(item => {
-      // Line Profit = (Unit Selling Price - Unit Buying Price) * Quantity
       const margin = item.unitPrice - (item.buyingPrice || 0);
       totalOrderProfit += (margin * item.orderQty);
     });
 
-    // 💡 Deduct the explicitly given order discount from the total profit
-    // Explicit discounts directly reduce the business's net margin for the transaction
     totalOrderProfit = totalOrderProfit - this.discountAmount;
-
-    // Safety check: Prevent negative profit reporting (business rule enforcement)
     if (totalOrderProfit < 0) {
-      totalOrderProfit = 0;
+      totalOrderProfit = 0; // Enforce minimum zero profit rule
     }
 
+    // 2. Prepare Order Details Payload
     const orderDetailsPayload = this.cart.map((item) => ({
       phoneId: item.phoneId,
       accessoryId: item.accessoryId,
@@ -364,34 +347,109 @@ export class BillingComponent implements OnInit {
       unitPrice: item.unitPrice,
     }));
 
+    // 3. Prepare Final Payload
     const payload = {
       customerId: this.selectedCustomerId,
       totalAmount: this.netTotal,
       discountAmount: this.discountAmount,
       paymentMethod: this.paymentMethod,
-      totalProfit: totalOrderProfit, // Attaching the computed financial metric
+      totalProfit: totalOrderProfit,
       orderDetails: orderDetailsPayload,
+      timestamp: new Date().getTime() // 💡 Critical: Appended to track offline insertion order
     };
 
-    this.orderService.placeOrder(payload).subscribe({
-      next: () => {
-        this.toastService.showSuccess('Order Placed Successfully! Stock has been updated.');
-        // Reset operational state post-checkout
-        this.cart = [];
-        this.selectedCustomerId = null;
-        this.discountValue = 0;
-        this.paymentMethod = 'CASH';
-        this.calculateTotal();
-        this.isProcessing = false;
+    // 4. 💡 THE PWA OFFLINE LOGIC BRANCH
+    if (this.networkService.isOnline) {
 
-        // Refresh inventory to reflect stock deductions
-        this.loadInitialData();
-      },
-      error: (err: any) => {
-        this.toastService.showError('Failed to place order. Please try again.');
-        console.error('Checkout error:', err);
-        this.isProcessing = false;
-      },
+      // -> Normal Online Flow (Internet is active)
+      this.orderService.placeOrder(payload).subscribe({
+        next: () => {
+          this.toastService.showSuccess('Order Placed Successfully! Stock has been updated.');
+          this.clearActiveCart();
+          this.loadInitialData(); // Refresh true inventory from DB
+        },
+        error: (err: any) => {
+          this.toastService.showError('Failed to place order. Please try again.');
+          console.error('Checkout error:', err);
+          this.isProcessing = false;
+        },
+      });
+
+    } else {
+
+      // -> Offline Flow (No Internet)
+      // Extract existing cached orders from LocalStorage, or initialize an empty array
+      const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+
+      // Push the new transaction to the cache
+      offlineOrders.push(payload);
+
+      // Re-save the updated array back to LocalStorage
+      localStorage.setItem('offlineOrders', JSON.stringify(offlineOrders));
+
+      this.toastService.showWarning('System Offline: Order saved locally. It will auto-sync when reconnected.');
+
+      // 💡 Temporarily adjust UI stock locally so the cashier can continue billing without waiting
+      this.updateLocalStockTemporarily();
+      this.clearActiveCart();
+    }
+  }
+
+  /**
+   * 💡 NEW: Background synchronization function triggered immediately when the network reconnects.
+   * Dispatches all locally cached transactions to the backend securely.
+   */
+  private syncOfflineOrders(): void {
+    const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+
+    if (offlineOrders.length > 0) {
+      this.toastService.showWarning(`Syncing ${offlineOrders.length} offline orders to the central database...`);
+
+      // Iterate over the cached orders and post them to the backend
+      offlineOrders.forEach((order: any) => {
+        this.orderService.placeOrder(order).subscribe({
+          next: () => {
+            // Upon success, read the current cache and remove the successfully synced order
+            let currentOffline = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+            currentOffline = currentOffline.filter((o: any) => o.timestamp !== order.timestamp);
+            localStorage.setItem('offlineOrders', JSON.stringify(currentOffline));
+
+            // If the cache array is empty, all records have been synced successfully
+            if (currentOffline.length === 0) {
+              this.toastService.showSuccess('All offline orders synced successfully! Inventory fully updated.');
+              this.loadInitialData(); // Refresh true stock from the backend
+            }
+          }
+        });
+      });
+    }
+  }
+
+  /**
+   * Helper method to reset operational state post-checkout or post-hold.
+   */
+  private clearActiveCart(): void {
+    this.cart = [];
+    this.selectedCustomerId = null;
+    this.discountValue = 0;
+    this.paymentMethod = 'CASH';
+    this.calculateTotal();
+    this.isProcessing = false;
+  }
+
+  /**
+   * 💡 NEW: Helper method to manually decrease displayed stock locally during Offline Mode.
+   * Prevents cashiers from over-selling items before the system can reconnect and sync.
+   */
+  private updateLocalStockTemporarily(): void {
+    this.cart.forEach(cartItem => {
+      if (cartItem.isPhone) {
+        const phone = this.mobilePhones.find(p => p.phoneId === cartItem.phoneId);
+        if (phone) phone.stockQuantity -= cartItem.orderQty;
+      } else {
+        const acc = this.accessories.find(a => a.accessoryId === cartItem.accessoryId);
+        if (acc) acc.stockQuantity -= cartItem.orderQty;
+      }
     });
   }
 
