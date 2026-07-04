@@ -1,4 +1,22 @@
 <div class="container-fluid mt-4 px-4">
+
+  <div *ngIf="isOfflineMode"
+       class="alert alert-danger d-flex align-items-center justify-content-center shadow-sm mb-4 border-danger"
+       role="alert"
+       style="background-color: #fff0f0; border-left: 6px solid #dc3545;">
+
+    <i class="fs-2 me-3">⚠️</i>
+
+    <div>
+      <h5 class="fw-bold text-danger mb-1">NETWORK CONNECTION LOST!</h5>
+      <span class="text-dark fw-medium" style="font-size: 0.95em;">
+        The POS system is currently operating in <strong>Offline Mode</strong>. You can continue billing as usual.
+        All transactions will be securely cached and synced automatically once the internet connection is restored.
+      </span>
+    </div>
+
+  </div>
+
   <h2 class="fw-bold text-primary mb-4"><i class="fs-4">🛒</i> Billing & Orders</h2>
 
   <div class="row">
@@ -214,9 +232,9 @@
 <div id="print-section" class="print-only">
 
   <div class="receipt-header">
-    <h2 class="shop-name">Mega Supply</h2>
+    <h2 class="shop-name">iHaven</h2>
     <p class="shop-tagline">Mobile Phones & Premium Accessories</p>
-    <p class="shop-address">Mega Supply Phone Shop</p>
+    <p class="shop-address">In front of LB Finance, Kantale</p>
     <hr class="receipt-divider">
   </div>
 
