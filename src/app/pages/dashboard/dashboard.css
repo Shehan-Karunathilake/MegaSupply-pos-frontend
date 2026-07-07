@@ -1,0 +1,68 @@
+/* =========================================================
+   DASHBOARD COMPONENT STYLES
+========================================================= */
+
+/* Main wrapper for the dashboard layout */
+.dashboard-container {
+  padding: 2rem;
+  background-color: var(--bg-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Typography for Dashboard Headers */
+.dashboard-header {
+  margin-bottom: 1rem;
+}
+
+.dashboard-title {
+  color: var(--text-primary);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.5px;
+}
+
+.dashboard-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 400;
+  margin: 0;
+}
+
+/*
+ * Base styling for all Dashboard Cards (Metrics, Menus, Charts).
+ * Removes traditional hard borders and utilizes soft backgrounds with rounded corners.
+ */
+.dashboard-card {
+  background-color: var(--bg-card);
+  border: var(--border-subtle);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Deep base shadow */
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smooth animation */
+}
+
+/* Interactive hover effect for cards */
+.dashboard-card:hover {
+  transform: translateY(-4px); /* Lifts the card slightly */
+  box-shadow: var(--glow-shadow-blue); /* Applies neon glow */
+  border-color: rgba(0, 243, 255, 0.4);
+}
+
+/* Metric specific text styling inside cards */
+.metric-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 0.5rem;
+}
+
+.metric-title {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
