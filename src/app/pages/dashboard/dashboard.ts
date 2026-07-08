@@ -159,7 +159,7 @@ export class Dashboard implements OnInit {
   /**
    * Initializes, configures, and renders a dynamic Bar Chart utilizing the Chart.js library.
    * Visually maps financial sales volume metrics across chronological dates.
-   * Enhanced with a custom Canvas API linear gradient for the OLED Dark Theme.
+   * Enhanced with a custom Canvas API linear gradient optimized for the Relaxing Light Theme.
    *
    * @param labels Array of formatted date strings serving as the X-axis mapping.
    * @param data Array of aggregated financial sales totals corresponding to the Y-axis.
@@ -172,13 +172,13 @@ export class Dashboard implements OnInit {
       this.salesChart.destroy();
     }
 
-    // Generate a Neon Blue Gradient using the HTML5 Canvas API
-    let gradientBg = 'rgba(0, 243, 255, 0.6)'; // Fallback color
+    // Generate a gentle, relaxing Ocean Blue Gradient using the HTML5 Canvas API
+    let gradientBg = 'rgba(59, 130, 246, 0.5)'; // Fallback color
     if (ctx) {
       // Create gradient from top (0) to bottom (400)
       gradientBg = ctx.createLinearGradient(0, 0, 0, 400) as unknown as string;
-      (gradientBg as any).addColorStop(0, 'rgba(0, 243, 255, 0.9)'); // Bright neon at the top
-      (gradientBg as any).addColorStop(1, 'rgba(0, 243, 255, 0.1)'); // Fades into dark at the bottom
+      (gradientBg as any).addColorStop(0, 'rgba(59, 130, 246, 0.7)'); // Soft ocean blue at the top
+      (gradientBg as any).addColorStop(1, 'rgba(59, 130, 246, 0.1)'); // Fades cleanly into the light background
     }
 
     this.salesChart = new Chart(canvas, {
@@ -189,11 +189,11 @@ export class Dashboard implements OnInit {
           {
             label: 'Total Sales Revenue (Rs.)',
             data: data,
-            backgroundColor: gradientBg, // Apply the custom gradient
-            borderColor: '#00f3ff', // Solid neon border
+            backgroundColor: gradientBg, // Apply the custom relaxing gradient
+            borderColor: '#3b82f6', // Solid ocean blue border
             borderWidth: 1.5,
             borderRadius: 6, // Smooth rounded tops for the bars
-            hoverBackgroundColor: '#00f3ff', // Brighten completely on mouse hover
+            hoverBackgroundColor: '#3b82f6', // Enhance color on mouse hover
           },
         ],
       },
@@ -202,23 +202,23 @@ export class Dashboard implements OnInit {
         plugins: {
           legend: {
             labels: {
-              color: '#ffffff', // Make legend text white
+              color: '#64748b', // Soft slate grey for readable text on light backgrounds
               font: { family: "'Inter', sans-serif" }
             }
           }
         },
         scales: {
           x: {
-            ticks: { color: '#a0a0a5' }, // Soft grey text for X-axis
+            ticks: { color: '#64748b' }, // Soft slate grey text for X-axis
             grid: {
-              color: 'rgba(255, 255, 255, 0.05)', // Very subtle background grid lines
+              color: 'rgba(100, 116, 139, 0.1)', // Very faint grey background grid lines
             }
           },
           y: {
             beginAtZero: true,
-            ticks: { color: '#a0a0a5' }, // Soft grey text for Y-axis
+            ticks: { color: '#64748b' }, // Soft slate grey text for Y-axis
             grid: {
-              color: 'rgba(255, 255, 255, 0.05)', // Very subtle background grid lines
+              color: 'rgba(100, 116, 139, 0.1)', // Very faint grey background grid lines
             }
           }
         },
