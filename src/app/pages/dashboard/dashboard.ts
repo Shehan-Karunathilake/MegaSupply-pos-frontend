@@ -35,7 +35,8 @@ export class Dashboard implements OnInit {
   /** Stores the net profit calculated exclusively for today's transactions. */
   todayNetProfit: number = 0;
 
-  /** * 💡 NEW: State flag indicating whether the current authenticated user holds 'ADMIN' privileges.
+  /**
+   * State flag indicating whether the current authenticated user holds 'ADMIN' privileges.
    * Utilized by the template to conditionally render sensitive financial metrics (e.g., Net Profit).
    */
   isAdmin: boolean = false;
@@ -58,7 +59,7 @@ export class Dashboard implements OnInit {
    * Resolves the user's RBAC profile and triggers parallel data fetches for analytics and operational alerts.
    */
   ngOnInit(): void {
-    // 💡 NEW: Extract the user's role securely stored during the authentication phase
+    // Extract the user's role securely stored during the authentication phase
     const role = localStorage.getItem('userRole');
 
     // Set the authorization flag explicitly checking for 'ADMIN' authority
@@ -158,15 +159,26 @@ export class Dashboard implements OnInit {
   /**
    * Initializes, configures, and renders a dynamic Bar Chart utilizing the Chart.js library.
    * Visually maps financial sales volume metrics across chronological dates.
+   * Enhanced with a custom Canvas API linear gradient for the OLED Dark Theme.
    *
    * @param labels Array of formatted date strings serving as the X-axis mapping.
    * @param data Array of aggregated financial sales totals corresponding to the Y-axis.
    */
   renderChart(labels: string[], data: any[]): void {
     const canvas = document.getElementById('salesChart') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
 
     if (this.salesChart) {
       this.salesChart.destroy();
+    }
+
+    // Generate a Neon Blue Gradient using the HTML5 Canvas API
+    let gradientBg = 'rgba(0, 243, 255, 0.6)'; // Fallback color
+    if (ctx) {
+      // Create gradient from top (0) to bottom (400)
+      gradientBg = ctx.createLinearGradient(0, 0, 0, 400) as unknown as string;
+      (gradientBg as any).addColorStop(0, 'rgba(0, 243, 255, 0.9)'); // Bright neon at the top
+      (gradientBg as any).addColorStop(1, 'rgba(0, 243, 255, 0.1)'); // Fades into dark at the bottom
     }
 
     this.salesChart = new Chart(canvas, {
@@ -177,16 +189,39 @@ export class Dashboard implements OnInit {
           {
             label: 'Total Sales Revenue (Rs.)',
             data: data,
-            backgroundColor: 'rgba(54, 162, 235, 0.6)',
-            borderColor: 'rgba(54, 162, 235, 1)',
-            borderWidth: 1,
-            borderRadius: 5,
+            backgroundColor: gradientBg, // Apply the custom gradient
+            borderColor: '#00f3ff', // Solid neon border
+            borderWidth: 1.5,
+            borderRadius: 6, // Smooth rounded tops for the bars
+            hoverBackgroundColor: '#00f3ff', // Brighten completely on mouse hover
           },
         ],
       },
       options: {
         responsive: true,
-        scales: { y: { beginAtZero: true } },
+        plugins: {
+          legend: {
+            labels: {
+              color: '#ffffff', // Make legend text white
+              font: { family: "'Inter', sans-serif" }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#a0a0a5' }, // Soft grey text for X-axis
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)', // Very subtle background grid lines
+            }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#a0a0a5' }, // Soft grey text for Y-axis
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)', // Very subtle background grid lines
+            }
+          }
+        },
       },
     });
   }
