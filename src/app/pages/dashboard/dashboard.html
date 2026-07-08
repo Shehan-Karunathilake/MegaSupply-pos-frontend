@@ -1,20 +1,21 @@
 <!--
   ====================================================================
-  MEGA SUPPLY POS - ENTERPRISE DASHBOARD (OLED DARK THEME)
+  MEGA SUPPLY POS - ENTERPRISE DASHBOARD (RELAXING LIGHT THEME)
   ====================================================================
-  Designed for maximum contrast, modern aesthetics, and seamless UX.
+  Designed for maximum readability, reduced eye strain, and a modern,
+  clean user experience with soft pastel backgrounds and vibrant accents.
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
 <div class="dashboard-container">
 
-  <!-- Top Navigation Bar (Transparent & Bordered for Dark Theme) -->
-  <nav class="navbar px-4 mb-3" style="border-bottom: var(--border-subtle);">
+  <!-- Light, Clean Navigation Bar -->
+  <nav class="navbar px-4 mb-3 bg-white shadow-sm rounded-4">
     <a class="navbar-brand font-weight-bold" style="color: var(--text-primary); font-size: 1.5rem;" href="#">
-      MegaSupply <span style="color: var(--neon-blue);">POS</span>
+      MegaSupply <span style="color: var(--accent-blue);">POS</span>
     </a>
     <div class="d-flex align-items-center">
-      <span class="me-4" style="color: var(--text-secondary);">Welcome, User</span>
-      <button class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3" (click)="logout()">Logout</button>
+      <span class="me-4 fw-medium" style="color: var(--text-secondary);">Welcome, User</span>
+      <button class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-4" (click)="logout()">Logout</button>
     </div>
   </nav>
 
@@ -31,53 +32,53 @@
   -->
   <div class="row mb-4 g-4">
 
-    <!-- Today's Profit (Admin Only) - Neon Blue Accent -->
+    <!-- Today's Profit (Admin Only) - Soft Ocean Blue Accent -->
     <div class="col-md-3" *ngIf="isAdmin">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
-          <h6 class="metric-title" style="color: var(--neon-blue);">Today's Profit</h6>
+          <h6 class="metric-title" style="color: var(--accent-blue);">Today's Profit</h6>
           <h3 class="metric-value">Rs. {{ todayNetProfit | number:'1.2-2' }}</h3>
         </div>
-        <div class="fs-1" style="text-shadow: var(--glow-shadow-blue);">
+        <div class="fs-2">
           📅
         </div>
       </div>
     </div>
 
-    <!-- Total Profit (Admin Only) - Neon Green Accent -->
+    <!-- Total Profit (Admin Only) - Soft Emerald Green Accent -->
     <div class="col-md-3" *ngIf="isAdmin">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
-          <h6 class="metric-title" style="color: var(--neon-green);">Total Profit (All Time)</h6>
+          <h6 class="metric-title" style="color: var(--accent-green);">Total Profit (All Time)</h6>
           <h3 class="metric-value">Rs. {{ totalNetProfit | number:'1.2-2' }}</h3>
         </div>
-        <div class="fs-1" style="text-shadow: var(--glow-shadow-green);">
+        <div class="fs-2">
           💰
         </div>
       </div>
     </div>
 
-    <!-- Pending Repairs - Neon Yellow Accent -->
+    <!-- Pending Repairs - Warm Amber Accent -->
     <div class="col-md-3">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
-          <h6 class="metric-title" style="color: var(--neon-yellow);">Pending Repairs</h6>
+          <h6 class="metric-title" style="color: var(--accent-yellow);">Pending Repairs</h6>
           <h3 class="metric-value">{{ pendingRepairsCount }} Devices</h3>
         </div>
-        <div class="fs-1" style="text-shadow: 0 0 15px rgba(255, 222, 0, 0.2);">
+        <div class="fs-2">
           🔧
         </div>
       </div>
     </div>
 
-    <!-- Low Stock Alerts - Neon Red Accent -->
+    <!-- Low Stock Alerts - Soft Rose Red Accent -->
     <div class="col-md-3">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
-          <h6 class="metric-title" style="color: var(--neon-red);">Low Stock Alerts</h6>
+          <h6 class="metric-title" style="color: var(--accent-red);">Low Stock Alerts</h6>
           <h3 class="metric-value">{{ lowStockCount }} Items</h3>
         </div>
-        <div class="fs-1" style="text-shadow: 0 0 15px rgba(255, 0, 60, 0.2);">
+        <div class="fs-2">
           ⚠️
         </div>
       </div>
@@ -94,11 +95,13 @@
     <!-- Billing & Orders Module -->
     <div class="col-md-4">
       <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4">
-        <h5 class="fw-bold mb-3" style="color: var(--neon-blue); letter-spacing: 0.5px;">Billing & Orders</h5>
+        <h5 class="fw-bold mb-3" style="color: var(--accent-blue); letter-spacing: 0.5px;">Billing & Orders</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Manage daily transactions and history</p>
         <div class="d-grid gap-3 px-3 mt-auto">
-          <button class="btn fw-bold rounded-pill shadow-sm" style="background-color: var(--neon-blue); color: #000;" routerLink="/billing">🛒 Open POS</button>
-          <button class="btn btn-outline-light fw-bold rounded-pill shadow-sm" style="border-color: rgba(255,255,255,0.2);" routerLink="/order-history">📜 View History</button>
+          <!-- Primary CTA Button -->
+          <button class="btn text-white fw-bold rounded-pill shadow-sm" style="background-color: var(--accent-blue);" routerLink="/billing">🛒 Open POS</button>
+          <!-- Secondary Outline Button -->
+          <button class="btn fw-bold rounded-pill" style="border: 1px solid var(--accent-blue); color: var(--accent-blue);" routerLink="/order-history">📜 View History</button>
         </div>
       </div>
     </div>
@@ -106,23 +109,23 @@
     <!-- Inventory Management Module -->
     <div class="col-md-4">
       <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4">
-        <h5 class="fw-bold mb-3" style="color: var(--neon-green); letter-spacing: 0.5px;">Inventory</h5>
+        <h5 class="fw-bold mb-3" style="color: var(--accent-green); letter-spacing: 0.5px;">Inventory</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Stock and accessories</p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-auto">
-          <button class="btn btn-outline-light rounded-pill px-3 fw-bold shadow-sm" style="border-color: rgba(255,255,255,0.2);" routerLink="/inventory/categories">Categories</button>
-          <button class="btn fw-bold rounded-pill px-3 shadow-sm" style="background-color: var(--neon-green); color: #000;" routerLink="/inventory/mobile-phones">Mobile Phones</button>
-          <button class="btn btn-outline-light rounded-pill px-3 fw-bold shadow-sm" style="border-color: rgba(255,255,255,0.2);" routerLink="/inventory/accessories">Accessories</button>
+          <button class="btn rounded-pill px-3 fw-bold" style="border: 1px solid var(--accent-green); color: var(--accent-green);" routerLink="/inventory/categories">Categories</button>
+          <button class="btn text-white fw-bold rounded-pill px-3 shadow-sm" style="background-color: var(--accent-green);" routerLink="/inventory/mobile-phones">Mobile Phones</button>
+          <button class="btn rounded-pill px-3 fw-bold" style="border: 1px solid var(--accent-green); color: var(--accent-green);" routerLink="/inventory/accessories">Accessories</button>
         </div>
       </div>
     </div>
 
     <!-- Repairs Tracking Module -->
     <div class="col-md-4">
-      <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4" routerLink="/repairs" style="cursor: pointer; border-left: 4px solid var(--neon-yellow);">
-        <h5 class="fw-bold mb-3" style="color: var(--neon-yellow); letter-spacing: 0.5px;">Repairs</h5>
+      <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4" routerLink="/repairs" style="cursor: pointer; border-left: 5px solid var(--accent-yellow);">
+        <h5 class="fw-bold mb-3" style="color: var(--accent-yellow); letter-spacing: 0.5px;">Repairs</h5>
         <p style="color: var(--text-secondary);">Track mobile repair jobs</p>
         <div class="mt-4 text-center">
-          <span class="badge rounded-pill text-dark px-3 py-2" style="background-color: var(--neon-yellow);">Active Workflows</span>
+          <span class="badge rounded-pill text-white px-3 py-2" style="background-color: var(--accent-yellow);">Active Workflows</span>
         </div>
       </div>
     </div>
@@ -137,11 +140,11 @@
     <div class="col-12">
       <div class="dashboard-card px-4 py-3">
         <div class="d-flex align-items-center mb-4">
-          <i class="fs-4 me-3" style="text-shadow: var(--glow-shadow-blue);">📈</i>
+          <i class="fs-4 me-3">📈</i>
           <h5 class="mb-0 fw-bold" style="color: var(--text-primary);">Daily Sales Volume (Last Transactions)</h5>
         </div>
         <div>
-          <!-- Chart Canvas (Ensure your Chart.js config sets text color to white for contrast) -->
+          <!-- Chart Canvas -->
           <canvas id="salesChart" height="80"></canvas>
         </div>
       </div>
