@@ -1,13 +1,19 @@
-/* High-contrast, OLED-friendly dark themed login UI for MegaSupply POS */
+/* =========================================================
+   MEGASUPPLY POS - LOGIN STYLESHEET
+   High-contrast, OLED-friendly dark themed login UI.
+========================================================= */
 
+/* Main wrapper for the login screen */
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background-color: #0d0d0d; /* Deep dark background */
+  background-color: #0d0d0d; /* Deep true black background */
+  position: relative; /* Crucial for anchoring the absolute positioned footer */
 }
 
+/* Authentication card holding the form */
 .login-card {
   background-color: #1a1a1a;
   padding: 40px;
@@ -19,6 +25,7 @@
   border: 1px solid #333; /* Subtle border for depth */
 }
 
+/* Typography settings */
 h2 {
   color: #ffffff;
   margin-bottom: 10px;
@@ -41,6 +48,7 @@ h2 {
   font-size: 14px;
 }
 
+/* Form input groupings */
 .input-group {
   text-align: left;
   margin-bottom: 20px;
@@ -53,6 +61,7 @@ label {
   font-size: 14px;
 }
 
+/* Input fields styling */
 input {
   width: 100%;
   padding: 12px;
@@ -67,9 +76,10 @@ input {
 
 input:focus {
   outline: none;
-  border-color: #007bff; /* Highlight color on focus */
+  border-color: #007bff; /* Primary accent highlight color on focus */
 }
 
+/* Primary Call-to-Action button */
 .login-btn {
   width: 100%;
   padding: 14px;
@@ -94,4 +104,33 @@ input:focus {
   color: #888888;
   cursor: not-allowed;
   border: 1px solid #444;
+}
+
+
+/* =========================================================
+   DEVELOPER ATTRIBUTION STYLES (Professional Footer)
+========================================================= */
+.developer-attribution {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.35); /* Very subtle transparent white */
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  pointer-events: none; /* Prevents user from accidentally clicking or selecting the text */
+  z-index: 10;
+}
+
+.developer-attribution p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Slightly brightening the developer's name to make it subtly stand out */
+.developer-attribution strong {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 600;
 }
