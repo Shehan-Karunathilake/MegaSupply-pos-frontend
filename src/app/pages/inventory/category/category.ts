@@ -2,11 +2,15 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../../services/category';
+// 💡 IMPORTING TOAST SERVICE: Integrating modern UI feedback mechanisms
+import { ToastService } from '../../../services/toast.service';
 
 /**
  * Component responsible for displaying and managing inventory categories.
- * Handles CRUD operations: fetching, creating, updating, and deleting categories.
- * * @author K.A.S.S. Karunathillake (Reg: 123598878)
+ * Handles CRUD operations with real-time state management and animated
+ * toast notifications for an enhanced enterprise user experience.
+ *
+ * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-category',
@@ -16,7 +20,6 @@ import { CategoryService } from '../../../services/category';
   styleUrl: './category.css',
 })
 export class Category implements OnInit {
-
   // Array to hold the fetched categories for the data table
   categories: any[] = [];
 
@@ -35,8 +38,16 @@ export class Category implements OnInit {
   editCategoryDescription: string = '';
   isUpdating: boolean = false;
 
-  // Inject the CategoryService for backend communication
-  constructor(private categoryService: CategoryService) {}
+  /**
+   * Constructor for dependency injection.
+   *
+   * @param categoryService Handles backend API communications for categories.
+   * @param toastService Handles modern, animated UI feedback notifications.
+   */
+  constructor(
+    private categoryService: CategoryService,
+    private toastService: ToastService, // 💡 INJECTED TOAST SERVICE HERE
+  ) {}
 
   /**
    * Lifecycle hook that runs automatically upon component initialization.
@@ -58,6 +69,7 @@ export class Category implements OnInit {
       },
       error: (err: any) => {
         this.errorMessage = 'Failed to load categories. Please try again.';
+        this.toastService.showError('Unable to load categories from the server.'); // 💡 UI ERROR FEEDBACK
         this.isLoading = false;
         console.error('API Error:', err);
       },
@@ -66,10 +78,11 @@ export class Category implements OnInit {
 
   /**
    * Constructs the payload and triggers the save API call for a NEW category.
+   * Triggers a success animation upon successful database insertion.
    */
   saveNewCategory(): void {
     if (!this.newCategoryName.trim()) {
-      alert('Category Name is required!');
+      this.toastService.showError('Category Name is required!'); // 💡 REPLACED ALERT WITH TOAST
       return;
     }
 
@@ -83,13 +96,14 @@ export class Category implements OnInit {
 
     this.categoryService.saveCategory(payload).subscribe({
       next: (response: any) => {
+        this.toastService.showSuccess('New category added successfully!'); // 💡 SUCCESS ANIMATION TRIGGER
         this.newCategoryName = '';
         this.newCategoryDescription = '';
         this.isSaving = false;
         this.loadCategories(); // Reload table
       },
       error: (err: any) => {
-        alert('Failed to save the category. Please try again.');
+        this.toastService.showError('Failed to save the category. Please try again.'); // 💡 ERROR ANIMATION TRIGGER
         this.isSaving = false;
         console.error('API Error while saving:', err);
       },
@@ -98,6 +112,7 @@ export class Category implements OnInit {
 
   /**
    * Opens the edit modal and populates it with the selected category's current data.
+   *
    * @param category The category object selected from the UI table.
    */
   openEditModal(category: any): void {
@@ -108,10 +123,11 @@ export class Category implements OnInit {
 
   /**
    * Constructs the payload and triggers the update API call for an EXISTING category.
+   * Triggers a success animation upon successful database update.
    */
   saveEditedCategory(): void {
     if (!this.editCategoryName.trim() || this.editCategoryId === null) {
-      alert('Category Name is required!');
+      this.toastService.showError('Category Name is required!'); // 💡 REPLACED ALERT WITH TOAST
       return;
     }
 
@@ -120,24 +136,27 @@ export class Category implements OnInit {
     const payload = {
       categoryName: this.editCategoryName,
       description: this.editCategoryDescription,
-      isActive: true
+      isActive: true,
     };
 
     this.categoryService.updateCategory(this.editCategoryId, payload).subscribe({
       next: (response: any) => {
+        this.toastService.showSuccess('Category updated successfully!'); // 💡 SUCCESS ANIMATION TRIGGER
         this.isUpdating = false;
         this.loadCategories(); // Reload table to reflect changes
       },
       error: (err: any) => {
-        alert('Failed to update the category. Please try again.');
+        this.toastService.showError('Failed to update the category. Please try again.'); // 💡 ERROR ANIMATION TRIGGER
         this.isUpdating = false;
         console.error('API Error while updating:', err);
-      }
+      },
     });
   }
 
   /**
    * Prompts the user for confirmation and deletes the specified category.
+   * Triggers a success animation upon successful deletion.
+   *
    * @param categoryId The ID of the category to delete.
    */
   deleteCategory(categoryId: number): void {
@@ -148,10 +167,13 @@ export class Category implements OnInit {
     if (isConfirmed) {
       this.categoryService.deleteCategory(categoryId).subscribe({
         next: (response: any) => {
+          this.toastService.showSuccess('Category deleted successfully!'); // 💡 SUCCESS ANIMATION TRIGGER
           this.loadCategories(); // Reload table after successful deletion
         },
         error: (err: any) => {
-          alert('Failed to delete the category. It might be linked to existing products.');
+          this.toastService.showError(
+            'Failed to delete category. It might be linked to existing products.',
+          ); // 💡 ERROR ANIMATION TRIGGER
           console.error('API Error while deleting:', err);
         },
       });
