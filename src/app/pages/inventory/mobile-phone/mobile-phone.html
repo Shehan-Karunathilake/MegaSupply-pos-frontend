@@ -1,12 +1,20 @@
-<div class="container mt-5">
+<!--
+  ====================================================================
+  MOBILE PHONE MANAGEMENT UI (ENTERPRISE LIGHT THEME)
+  ====================================================================
+  @author K.A.S.S. Karunathillake (Reg: 123598878)
+-->
+<div class="container-fluid px-4 py-4">
 
+  <!-- Page Header -->
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold">Mobile Phone Management</h2>
-    <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
-      + Add New Phone
+    <h2 class="page-title">Mobile Phone Management</h2>
+    <button class="btn btn-add-new shadow-sm" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
+      <i class="fs-6 me-1">+</i> Add New Phone
     </button>
   </div>
 
+  <!-- Loading State -->
   <div *ngIf="isLoading" class="text-center my-5">
     <div class="spinner-border text-primary" role="status">
       <span class="visually-hidden">Loading...</span>
@@ -14,107 +22,121 @@
     <p class="mt-3 text-muted">Fetching mobile phones from database...</p>
   </div>
 
-  <div *ngIf="errorMessage" class="alert alert-danger shadow-sm">
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-danger shadow-sm border-0" style="border-radius: 12px;">
     {{ errorMessage }}
   </div>
 
-  <div class="card shadow-sm border-0" *ngIf="!isLoading && !errorMessage">
+  <!-- Data Table Card -->
+  <div class="enterprise-card" *ngIf="!isLoading && !errorMessage">
 
-    <div class="card-header bg-white p-3 border-bottom-0 d-flex justify-content-between align-items-center">
-      <h6 class="mb-0 fw-bold text-dark"><i class="fs-5 me-2">🔍</i> Inventory List</h6>
+    <!-- Custom Search Header -->
+    <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-white">
+      <h6 class="mb-0 fw-bold text-primary-dark d-flex align-items-center">
+        <span class="fs-5 me-2">🔍</span> Inventory List
+      </h6>
       <div class="input-group w-50">
-        <input type="text" class="form-control form-control-sm rounded-pill shadow-sm px-4 py-2"
+        <input type="text" class="form-control search-input shadow-sm px-4 py-2"
                placeholder="Search by brand, model, IMEI, or price..."
                [(ngModel)]="searchText" (ngModelChange)="p = 1">
       </div>
     </div>
 
-    <div class="card-body p-0 table-responsive">
-      <table class="table table-hover mb-0">
-        <thead class="table-dark">
+    <!-- Table Content -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 custom-table">
+        <thead class="table-custom-header">
         <tr>
-          <th scope="col" class="px-4 py-3"># ID</th>
-          <th scope="col" class="py-3">Brand</th>
-          <th scope="col" class="py-3">Model</th>
-          <th scope="col" class="py-3">IMEI Number</th>
-          <th scope="col" class="py-3">Cost (Rs.)</th>
-          <th scope="col" class="py-3">Price (Rs.)</th>
-          <th scope="col" class="py-3">Stock</th>
-          <th scope="col" class="py-3">Category</th>
-          <th scope="col" class="text-center py-3">Actions</th>
+          <th scope="col" class="px-4"># ID</th>
+          <th scope="col">Brand</th>
+          <th scope="col">Model</th>
+          <th scope="col">IMEI Number</th>
+          <th scope="col">Cost (Rs.)</th>
+          <th scope="col">Price (Rs.)</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Category</th>
+          <th scope="col" class="text-center">Actions</th>
         </tr>
         </thead>
         <tbody>
 
+        <!-- Empty State -->
         <tr *ngIf="mobilePhones.length === 0">
           <td colspan="9" class="text-center py-5 text-muted">
-            <i class="fs-4 mb-2 d-block">📱</i>
-            No mobile phones found. Click '+ Add New Phone' to begin.
+            <i class="fs-1 mb-3 d-block">📱</i>
+            <h5 class="fw-bold text-secondary">No mobile phones found</h5>
+            <p class="mb-0">Click 'Add New Phone' to begin building your inventory.</p>
           </td>
         </tr>
 
+        <!-- Data Rows -->
         <tr *ngFor="let phone of mobilePhones | search: searchText | paginate: { itemsPerPage: 5, currentPage: p }">
-          <td class="px-4 fw-bold text-secondary align-middle">#{{ phone.phoneId }}</td>
-          <td class="fw-bold align-middle">{{ phone.brand }}</td>
-          <td class="align-middle">{{ phone.model }}</td>
-          <td class="text-muted align-middle">{{ phone.imeiNumber }}</td>
-          <td class="fw-bold text-danger align-middle">{{ phone.buyingPrice }}</td>
-          <td class="fw-bold text-success align-middle">{{ phone.sellingPrice }}</td>
-          <td class="align-middle">
-                <span class="badge" [ngClass]="phone.stockQuantity > 0 ? 'bg-success' : 'bg-danger'">
-                  {{ phone.stockQuantity }}
-                </span>
+          <td class="px-4 fw-bold text-muted">#{{ phone.phoneId }}</td>
+          <td class="fw-bold text-primary-dark">{{ phone.brand }}</td>
+          <td class="fw-medium text-secondary">{{ phone.model }}</td>
+          <td class="text-muted">{{ phone.imeiNumber }}</td>
+          <td class="fw-bold text-danger">{{ phone.buyingPrice | number:'1.2-2' }}</td>
+          <td class="fw-bold text-success">{{ phone.sellingPrice | number:'1.2-2' }}</td>
+          <td>
+            <span class="badge rounded-pill px-3 py-2" [ngClass]="phone.stockQuantity > 0 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'">
+              {{ phone.stockQuantity }} in stock
+            </span>
           </td>
-          <td class="align-middle">
-            <span class="badge bg-secondary">{{ phone.category?.categoryName || 'N/A' }}</span>
+          <td>
+            <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary px-3 py-2">
+              {{ phone.category?.categoryName || 'N/A' }}
+            </span>
           </td>
-          <td class="text-center align-middle">
-            <button class="btn btn-sm btn-outline-primary me-2 fw-bold" data-bs-toggle="modal" data-bs-target="#editPhoneModal" (click)="openEditModal(phone)">Edit</button>
-
-            <button *ngIf="isAdmin" class="btn btn-sm btn-outline-danger fw-bold" (click)="deletePhone(phone.phoneId)">Delete</button>
+          <td class="text-center">
+            <!-- Modern Action Buttons -->
+            <button class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editPhoneModal" (click)="openEditModal(phone)">Edit</button>
+            <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deletePhone(phone.phoneId)">Delete</button>
           </td>
         </tr>
-
         </tbody>
       </table>
     </div>
 
-    <div class="card-footer bg-white border-top-0 d-flex justify-content-end pt-3 pb-2">
+    <!-- Pagination Footer -->
+    <div class="p-3 bg-white d-flex justify-content-end border-top">
       <pagination-controls (pageChange)="p = $event"></pagination-controls>
     </div>
 
   </div>
 </div>
 
+<!-- ==========================================
+     ADD NEW PHONE MODAL
+=========================================== -->
 <div class="modal fade" id="addPhoneModal" tabindex="-1" aria-labelledby="addPhoneModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
+    <div class="modal-content custom-modal shadow-lg">
 
-      <div class="modal-header bg-light">
-        <h5 class="modal-title fw-bold" id="addPhoneModalLabel">Add New Mobile Phone</h5>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-primary-dark" id="addPhoneModalLabel">Add New Mobile Phone</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body p-4">
         <div class="row">
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Brand <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="newPhoneBrand" placeholder="e.g., Apple">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">Brand <span class="text-danger">*</span></label>
+            <input type="text" class="form-control custom-input" [(ngModel)]="newPhoneBrand" placeholder="e.g., Apple">
           </div>
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Model <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="newPhoneModel" placeholder="e.g., iPhone 15 Pro">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">Model <span class="text-danger">*</span></label>
+            <input type="text" class="form-control custom-input" [(ngModel)]="newPhoneModel" placeholder="e.g., iPhone 15 Pro">
           </div>
         </div>
 
         <div class="row">
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">IMEI Number <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="newPhoneImei" placeholder="15-digit unique number">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">IMEI Number <span class="text-danger">*</span></label>
+            <input type="text" class="form-control custom-input" [(ngModel)]="newPhoneImei" placeholder="15-digit unique number">
           </div>
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Category <span class="text-danger">*</span></label>
-            <select class="form-select" [(ngModel)]="newPhoneCategoryId">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">Category <span class="text-danger">*</span></label>
+            <select class="form-select custom-input" [(ngModel)]="newPhoneCategoryId">
               <option [ngValue]="null" disabled selected>Select a Category...</option>
               <option *ngFor="let cat of categories" [value]="cat.categoryId">{{ cat.categoryName }}</option>
             </select>
@@ -123,23 +145,23 @@
 
         <div class="row">
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Buying Price (Cost) <span class="text-danger">*</span></label>
-            <input type="number" class="form-control border-danger" [(ngModel)]="newPhoneBuyingPrice" placeholder="e.g., 85000">
+            <label class="form-label text-muted fw-bold font-sm">Buying Price (Cost) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control custom-input border-danger border-opacity-50" [(ngModel)]="newPhoneBuyingPrice" placeholder="e.g., 85000">
           </div>
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Selling Price (Rs.)</label>
-            <input type="number" class="form-control" [(ngModel)]="newPhonePrice" placeholder="0.00">
+            <label class="form-label text-muted fw-bold font-sm">Selling Price (Rs.)</label>
+            <input type="number" class="form-control custom-input" [(ngModel)]="newPhonePrice" placeholder="0.00">
           </div>
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Stock Quantity</label>
-            <input type="number" class="form-control" [(ngModel)]="newPhoneQty" placeholder="0">
+            <label class="form-label text-muted fw-bold font-sm">Stock Quantity</label>
+            <input type="number" class="form-control custom-input" [(ngModel)]="newPhoneQty" placeholder="0">
           </div>
         </div>
       </div>
 
-      <div class="modal-footer bg-light">
-        <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="saveNewPhone()" [disabled]="isSaving || !newPhoneBrand || !newPhoneModel || !newPhoneImei || !newPhoneCategoryId" data-bs-dismiss="modal">
+      <div class="modal-footer">
+        <button type="button" class="btn action-btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn action-btn btn-submit px-4" (click)="saveNewPhone()" [disabled]="isSaving || !newPhoneBrand || !newPhoneModel || !newPhoneImei || !newPhoneCategoryId" data-bs-dismiss="modal">
           {{ isSaving ? 'Saving...' : 'Save Phone' }}
         </button>
       </div>
@@ -148,35 +170,38 @@
   </div>
 </div>
 
+<!-- ==========================================
+     EDIT PHONE MODAL
+=========================================== -->
 <div class="modal fade" id="editPhoneModal" tabindex="-1" aria-labelledby="editPhoneModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
+    <div class="modal-content custom-modal shadow-lg">
 
-      <div class="modal-header bg-light">
-        <h5 class="modal-title fw-bold" id="editPhoneModalLabel">Edit Mobile Phone</h5>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-primary-dark" id="editPhoneModalLabel">Edit Mobile Phone</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body p-4">
         <div class="row">
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Brand <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="editPhoneBrand">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">Brand <span class="text-danger">*</span></label>
+            <input type="text" class="form-control custom-input" [(ngModel)]="editPhoneBrand">
           </div>
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Model <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="editPhoneModel">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">Model <span class="text-danger">*</span></label>
+            <input type="text" class="form-control custom-input" [(ngModel)]="editPhoneModel">
           </div>
         </div>
 
         <div class="row">
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">IMEI Number <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" [(ngModel)]="editPhoneImei">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">IMEI Number <span class="text-danger">*</span></label>
+            <input type="text" class="form-control custom-input" [(ngModel)]="editPhoneImei">
           </div>
-          <div class="col-md-6 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Category <span class="text-danger">*</span></label>
-            <select class="form-select" [(ngModel)]="editPhoneCategoryId">
+          <div class="col-md-6 mb-4 text-start">
+            <label class="form-label text-muted fw-bold font-sm">Category <span class="text-danger">*</span></label>
+            <select class="form-select custom-input" [(ngModel)]="editPhoneCategoryId">
               <option *ngFor="let cat of categories" [value]="cat.categoryId">{{ cat.categoryName }}</option>
             </select>
           </div>
@@ -184,23 +209,23 @@
 
         <div class="row">
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Buying Price (Cost)</label>
-            <input type="number" class="form-control border-danger" [(ngModel)]="editPhoneBuyingPrice">
+            <label class="form-label text-muted fw-bold font-sm">Buying Price (Cost)</label>
+            <input type="number" class="form-control custom-input border-danger border-opacity-50" [(ngModel)]="editPhoneBuyingPrice">
           </div>
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Selling Price (Rs.)</label>
-            <input type="number" class="form-control" [(ngModel)]="editPhonePrice">
+            <label class="form-label text-muted fw-bold font-sm">Selling Price (Rs.)</label>
+            <input type="number" class="form-control custom-input" [(ngModel)]="editPhonePrice">
           </div>
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold">Stock Quantity</label>
-            <input type="number" class="form-control" [(ngModel)]="editPhoneQty">
+            <label class="form-label text-muted fw-bold font-sm">Stock Quantity</label>
+            <input type="number" class="form-control custom-input" [(ngModel)]="editPhoneQty">
           </div>
         </div>
       </div>
 
-      <div class="modal-footer bg-light">
-        <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary px-4 fw-bold" (click)="saveEditedPhone()" [disabled]="isUpdating || !editPhoneBrand || !editPhoneModel || !editPhoneImei || !editPhoneCategoryId" data-bs-dismiss="modal">
+      <div class="modal-footer">
+        <button type="button" class="btn action-btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn action-btn btn-submit px-4" (click)="saveEditedPhone()" [disabled]="isUpdating || !editPhoneBrand || !editPhoneModel || !editPhoneImei || !editPhoneCategoryId" data-bs-dismiss="modal">
           {{ isUpdating ? 'Updating...' : 'Update Phone' }}
         </button>
       </div>
