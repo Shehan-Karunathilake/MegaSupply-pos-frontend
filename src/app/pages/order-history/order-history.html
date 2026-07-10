@@ -1,70 +1,93 @@
+<!--
+  ====================================================================
+  TRANSACTION HISTORY UI (ENTERPRISE LIGHT THEME)
+  ====================================================================
+  Designed for optimal readability and unified SaaS experience.
+  @author K.A.S.S. Karunathillake (Reg: 123598878)
+-->
 <div class="container-fluid mt-4 px-4">
 
+  <!-- ==========================================
+       PAGE HEADER & PRIMARY ACTIONS
+  =========================================== -->
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold text-primary mb-0"><i class="fs-4">📜</i> Transaction History</h2>
+    <h2 class="page-title"><span class="fs-4 me-2">📜</span> Transaction History</h2>
 
     <button *ngIf="isAdmin"
-            class="btn btn-danger fw-bold shadow-sm d-flex align-items-center"
+            class="btn action-btn btn-download shadow-sm d-flex align-items-center"
             (click)="downloadPdfReport()"
             [disabled]="isDownloading">
-
       <span *ngIf="isDownloading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
       <i *ngIf="!isDownloading" class="fs-5 me-2">📥</i>
       {{ isDownloading ? 'Generating Report...' : 'Download Profit Report (PDF)' }}
     </button>
   </div>
 
-  <div class="card shadow border-0">
-    <div class="card-body p-0">
-      <table class="table table-striped table-hover mb-0">
-        <thead class="table-dark">
+  <!-- ==========================================
+       MAIN DATA TABLE (ENTERPRISE CARD)
+  =========================================== -->
+  <div class="enterprise-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 custom-table">
+        <thead class="table-custom-header">
         <tr>
-          <th class="py-3 px-3">Order ID</th>
-          <th class="py-3">Date & Time</th>
-          <th class="py-3 text-center">Customer ID</th>
-          <th class="py-3 text-center">Items Bought</th>
-          <th class="py-3 text-center">Payment</th>
-
-          <th *ngIf="isAdmin" class="py-3 text-end">Profit (Rs.)</th>
-
-          <th class="py-3 text-end px-3">Total Amount (Rs.)</th>
+          <th class="px-4">Order ID</th>
+          <th>Date & Time</th>
+          <th class="text-center">Customer ID</th>
+          <th class="text-center">Items Bought</th>
+          <th class="text-center">Payment</th>
+          <th *ngIf="isAdmin" class="text-end">Profit (Rs.)</th>
+          <th class="text-end px-4">Total Amount (Rs.)</th>
         </tr>
         </thead>
         <tbody>
 
+        <!-- Empty State UI -->
         <tr *ngIf="ordersList.length === 0">
-          <td colspan="7" class="text-center py-5 text-muted fw-bold">
-            No transactions found in the system.
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="fs-1 mb-3 d-block">🧾</i>
+            <h5 class="fw-bold text-secondary">No transactions found</h5>
+            <p class="mb-0">Completed billing orders will appear here.</p>
           </td>
         </tr>
 
+        <!-- Data Rows Iteration -->
         <tr *ngFor="let order of ordersList">
-          <td class="px-3 align-middle">
-            <button class="btn btn-sm btn-outline-primary fw-bold px-3 rounded-pill shadow-sm" (click)="viewDetails(order)">
-              <i class="me-1">🔍</i> #ORD-{{ order.orderId }}
+          <td class="px-4 align-middle">
+            <button class="btn action-btn btn-view d-flex align-items-center" (click)="viewDetails(order)" title="View Order Details">
+              <i class="fs-6 me-2">🔍</i> #ORD-{{ order.orderId }}
             </button>
           </td>
-          <td class="align-middle">{{ order.orderDate | date:'medium' }}</td>
-          <td class="text-center align-middle">{{ order.customerId }}</td>
+          <td class="align-middle fw-medium text-secondary">{{ order.orderDate | date:'medium' }}</td>
+          <td class="text-center align-middle fw-bold text-muted">{{ order.customerId }}</td>
           <td class="text-center align-middle">
-            <span class="badge bg-secondary">{{ order.orderDetails?.length || 0 }} Items</span>
+            <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary px-3 py-2 border border-secondary border-opacity-25">
+              {{ order.orderDetails?.length || 0 }} Items
+            </span>
           </td>
           <td class="text-center align-middle">
-            <span class="badge"
+            <!-- Dynamic Payment Badges -->
+            <span class="badge rounded-pill px-3 py-2 fw-bold"
                   [ngClass]="{
-                    'bg-success': order.paymentMethod === 'CASH' || !order.paymentMethod,
-                    'bg-info text-dark': order.paymentMethod === 'CARD',
-                    'bg-primary': order.paymentMethod === 'BANK_TRANSFER'
+                    'badge-cash': order.paymentMethod === 'CASH' || !order.paymentMethod,
+                    'badge-card': order.paymentMethod === 'CARD',
+                    'badge-transfer': order.paymentMethod === 'BANK_TRANSFER'
                   }">
               {{ getPaymentMethodLabel(order.paymentMethod) }}
             </span>
           </td>
 
-          <td *ngIf="isAdmin" class="text-end fw-bold text-success align-middle">
-            {{ order.totalProfit || 0 | number:'1.2-2' }}
+          <!-- Dynamic Profit/Loss Indicator -->
+          <td *ngIf="isAdmin" class="text-end fw-bold align-middle"
+              [ngClass]="{
+                'text-success': order.totalProfit > 0,
+                'text-danger': order.totalProfit < 0,
+                'text-muted': !order.totalProfit || order.totalProfit === 0
+              }">
+            {{ order.totalProfit > 0 ? '+' : '' }}{{ order.totalProfit || 0 | number:'1.2-2' }}
           </td>
 
-          <td class="text-end px-3 fw-bold align-middle h5 mb-0">
+          <td class="text-end px-4 fw-bold align-middle text-primary-dark h6 mb-0">
             {{ order.totalAmount | number:'1.2-2' }}
           </td>
         </tr>
@@ -74,69 +97,83 @@
   </div>
 </div>
 
-<div class="modal" tabindex="-1" [ngClass]="{'show d-block': selectedOrder}" *ngIf="selectedOrder" style="background-color: rgba(0,0,0,0.6);">
+<!-- ==========================================
+     ORDER DETAILS INVOICE MODAL
+=========================================== -->
+<div class="modal fade" tabindex="-1" [ngClass]="{'show d-block': selectedOrder}" *ngIf="selectedOrder" style="background-color: rgba(15, 23, 42, 0.6);">
   <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content shadow-lg border-0">
+    <div class="modal-content custom-modal shadow-lg">
 
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title fw-bold">🧾 Invoice Details: #ORD-{{ selectedOrder.orderId }}</h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-primary-dark d-flex align-items-center">
+          <span class="fs-5 me-2">🧾</span> Invoice Details: #ORD-{{ selectedOrder.orderId }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
 
-      <div class="modal-body p-4 bg-light">
-
-        <div class="row mb-4">
+      <div class="modal-body p-4 bg-light bg-opacity-50">
+        <!-- Invoice Metadata -->
+        <div class="row mb-4 bg-white p-3 rounded shadow-sm border border-light">
           <div class="col-md-4">
-            <p class="mb-1 text-muted">Transaction Date</p>
-            <h6 class="fw-bold">{{ selectedOrder.orderDate | date:'medium' }}</h6>
+            <p class="mb-1 text-muted font-sm fw-bold">Transaction Date</p>
+            <h6 class="fw-bold text-primary-dark mb-0">{{ selectedOrder.orderDate | date:'medium' }}</h6>
           </div>
           <div class="col-md-4 text-center border-start border-end">
-            <p class="mb-1 text-muted">Payment Mode</p>
-            <h6 class="fw-bold text-primary">{{ getPaymentMethodLabel(selectedOrder.paymentMethod) }}</h6>
+            <p class="mb-1 text-muted font-sm fw-bold">Payment Mode</p>
+            <h6 class="fw-bold text-primary mb-0">{{ getPaymentMethodLabel(selectedOrder.paymentMethod) }}</h6>
           </div>
           <div class="col-md-4 text-md-end">
-            <p class="mb-1 text-muted">Customer Reference</p>
-            <h6 class="fw-bold">ID: {{ selectedOrder.customerId }}</h6>
+            <p class="mb-1 text-muted font-sm fw-bold">Customer Reference</p>
+            <h6 class="fw-bold text-primary-dark mb-0">ID: {{ selectedOrder.customerId }}</h6>
           </div>
         </div>
 
-        <div class="table-responsive shadow-sm rounded">
-          <table class="table table-bordered table-hover bg-white mb-0">
-            <thead class="table-dark">
-            <tr>
-              <th>Item Description</th>
-              <th class="text-center">Qty</th>
-              <th class="text-end">Unit Price (Rs.)</th>
-              <th class="text-end">Subtotal (Rs.)</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr *ngFor="let item of selectedOrder.orderDetails">
-              <td class="fw-bold text-primary align-middle">{{ getItemName(item) }}</td>
-              <td class="text-center align-middle">{{ item.orderQty }}</td>
-              <td class="text-end align-middle">{{ item.unitPrice | number:'1.2-2' }}</td>
-              <td class="text-end fw-bold align-middle">{{ (item.orderQty * item.unitPrice) | number:'1.2-2' }}</td>
-            </tr>
-            </tbody>
-          </table>
+        <!-- Invoice Items Table -->
+        <div class="enterprise-card mb-4 shadow-sm">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 custom-table bg-white">
+              <thead class="table-custom-header">
+              <tr>
+                <th class="px-4">Item Description</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Unit Price (Rs.)</th>
+                <th class="text-end px-4">Subtotal (Rs.)</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let item of selectedOrder.orderDetails">
+                <td class="px-4 fw-bold text-primary-dark">{{ getItemName(item) }}</td>
+                <td class="text-center fw-medium text-secondary">{{ item.orderQty }}</td>
+                <td class="text-end text-muted">{{ item.unitPrice | number:'1.2-2' }}</td>
+                <td class="text-end px-4 fw-bold text-primary-dark">{{ (item.orderQty * item.unitPrice) | number:'1.2-2' }}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="text-end mt-4">
+        <!-- Invoice Summary -->
+        <div class="text-end mt-2">
           <div *ngIf="selectedOrder.discountAmount > 0">
             <h6 class="text-muted fw-bold mb-1">Sub Total: Rs. {{ (selectedOrder.totalAmount + selectedOrder.discountAmount) | number:'1.2-2' }}</h6>
             <h6 class="text-danger fw-bold mb-3">Discount Applied: - Rs. {{ selectedOrder.discountAmount | number:'1.2-2' }}</h6>
-            <hr class="w-25 ms-auto">
+            <hr class="w-25 ms-auto border-secondary opacity-25">
           </div>
-          <h4 class="fw-bold text-success mb-2">Net Total: Rs. {{ selectedOrder.totalAmount | number:'1.2-2' }}</h4>
+          <h4 class="fw-bold text-primary-dark mb-2">Net Total: <span class="text-success">Rs. {{ selectedOrder.totalAmount | number:'1.2-2' }}</span></h4>
 
-          <h6 *ngIf="isAdmin" class="fw-bold text-primary mb-0 bg-primary bg-opacity-10 d-inline-block p-2 rounded mt-2">
-            Net Profit Margin: Rs. {{ selectedOrder.totalProfit || 0 | number:'1.2-2' }}
+          <h6 *ngIf="isAdmin" class="fw-bold mb-0 mt-3 d-inline-block px-3 py-2 rounded"
+              [ngClass]="{
+                'bg-success bg-opacity-10 text-success': selectedOrder.totalProfit > 0,
+                'bg-danger bg-opacity-10 text-danger': selectedOrder.totalProfit < 0,
+                'bg-secondary bg-opacity-10 text-secondary': !selectedOrder.totalProfit || selectedOrder.totalProfit === 0
+              }">
+            Net Profit Margin: {{ selectedOrder.totalProfit > 0 ? '+' : '' }}{{ selectedOrder.totalProfit || 0 | number:'1.2-2' }}
           </h6>
         </div>
       </div>
 
-      <div class="modal-footer bg-white">
-        <button type="button" class="btn btn-secondary px-4 fw-bold" (click)="closeModal()">Close</button>
+      <div class="modal-footer">
+        <button type="button" class="btn action-btn btn-cancel px-4" (click)="closeModal()">Close Window</button>
       </div>
 
     </div>
