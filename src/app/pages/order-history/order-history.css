@@ -1,0 +1,144 @@
+/* =========================================================
+   TRANSACTION HISTORY STYLES (Professional SaaS Layout)
+   Ensures UI consistency with Inventory and Repair modules.
+   @author K.A.S.S. Karunathillake (Reg: 123598878)
+========================================================= */
+
+/* Main Data Card Styling */
+.enterprise-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+}
+
+/* Typography Enhancements */
+.page-title {
+  color: #0f172a;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.text-primary-dark {
+  color: #1e293b;
+}
+
+.font-sm {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* =========================================================
+   TABLE STYLING
+========================================================= */
+.custom-table {
+  width: 100%;
+  margin: 0;
+}
+
+.table-custom-header th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  border-bottom: 2px solid #e2e8f0;
+  padding-top: 1.2rem;
+  padding-bottom: 1.2rem;
+}
+
+.custom-table td {
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.95rem;
+}
+
+/* =========================================================
+   DYNAMIC PAYMENT BADGES
+========================================================= */
+/* Emerald Green for Cash */
+.badge-cash {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+/* Indigo Blue for Card */
+.badge-card {
+  background-color: rgba(99, 102, 241, 0.1);
+  color: #4f46e5;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+/* Amber for Bank Transfer */
+.badge-transfer {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+/* =========================================================
+   ACTION BUTTONS (Pill-shaped)
+========================================================= */
+.action-btn {
+  border-radius: 50rem;
+  padding: 0.4rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+/* Download PDF Button (Soft Red/Rose) */
+.btn-download {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+.btn-download:hover:not(:disabled) {
+  background-color: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.25);
+}
+
+/* View Details Button (Soft Blue) */
+.btn-view {
+  color: #3b82f6;
+  background-color: rgba(59, 130, 246, 0.1);
+  border: 1px solid transparent;
+}
+.btn-view:hover {
+  background-color: #3b82f6;
+  color: #ffffff;
+}
+
+/* Modal Close Button */
+.btn-cancel {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+.btn-cancel:hover {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+/* =========================================================
+   MODAL & FORM STYLING
+========================================================= */
+.custom-modal {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.modal-header {
+  border-bottom: 1px solid #f1f5f9;
+  background-color: #ffffff;
+  padding: 1.5rem 1.5rem 1rem;
+}
+
+.modal-footer {
+  border-top: 1px solid #f1f5f9;
+  background-color: #ffffff;
+  padding: 1rem 1.5rem;
+}
