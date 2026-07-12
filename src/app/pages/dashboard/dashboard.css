@@ -1,5 +1,6 @@
 /* =========================================================
    DASHBOARD COMPONENT STYLES (RELAXING THEME)
+   Includes custom hover effects for module navigation buttons.
 ========================================================= */
 
 .dashboard-container {
@@ -40,7 +41,7 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Gentle lift effect on hover */
+/* Gentle lift effect on hover for the entire card */
 .dashboard-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 15px 35px rgba(30, 41, 59, 0.1);
@@ -59,4 +60,69 @@
   text-transform: uppercase;
   font-weight: 600;
   letter-spacing: 0.5px;
+}
+
+/* =========================================================
+   CUSTOM BUTTON HOVER EFFECTS (CSS Animations)
+========================================================= */
+
+/* 1. Inventory Module Buttons (Emerald Green Theme) */
+
+/* Solid background button (Mobile Phones) */
+.btn-inventory-nav {
+  background-color: var(--accent-green);
+  transition: all 0.3s ease; /* Makes the color change smooth */
+}
+
+/* When mouse hovers over the solid button */
+.btn-inventory-nav:hover {
+  background-color: #059669; /* A slightly darker green */
+  transform: translateY(-2px); /* Lifts the button up by 2 pixels */
+  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3) !important; /* Adds a glowing shadow */
+  color: #ffffff !important;
+}
+
+/* Outline buttons (Categories, Accessories) */
+.btn-inventory-outline {
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  background-color: transparent;
+  transition: all 0.3s ease; /* Makes the color change smooth */
+}
+
+/* When mouse hovers over the outline button */
+.btn-inventory-outline:hover {
+  background-color: rgba(16, 185, 129, 0.1); /* Adds a very light green background */
+  color: #059669; /* Darkens the text color */
+  transform: translateY(-2px); /* Lifts the button up by 2 pixels */
+}
+
+
+/* 2. Billing & Orders Module Buttons (Ocean Blue Theme) */
+
+/* Primary CTA (Open POS) */
+.btn-billing-primary {
+  background-color: var(--accent-blue);
+  transition: all 0.3s ease;
+}
+
+.btn-billing-primary:hover {
+  background-color: #2563eb; /* Darker blue */
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3) !important;
+  color: #ffffff !important;
+}
+
+/* Secondary CTA (View History) */
+.btn-billing-outline {
+  border: 1px solid var(--accent-blue);
+  color: var(--accent-blue);
+  background-color: transparent;
+  transition: all 0.3s ease;
+}
+
+.btn-billing-outline:hover {
+  background-color: rgba(59, 130, 246, 0.1); /* Light blue background */
+  color: #2563eb;
+  transform: translateY(-2px);
 }
