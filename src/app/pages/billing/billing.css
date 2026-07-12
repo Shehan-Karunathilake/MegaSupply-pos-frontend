@@ -1,6 +1,184 @@
-/* ========================================================= */
-/* PRINT STYLES CONFIGURATION                                */
-/* ========================================================= */
+/* =========================================================
+   BILLING & ORDERS STYLES (Professional SaaS Layout)
+   Ensures UI consistency with Inventory and Repair modules.
+   @author K.A.S.S. Karunathillake (Reg: 123598878)
+========================================================= */
+
+/* Main Data Card Styling */
+.enterprise-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+}
+
+/* Typography Enhancements */
+.page-title {
+  color: #0f172a;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.text-primary-dark {
+  color: #1e293b;
+}
+
+.text-warning-dark {
+  color: #b45309; /* Deep amber for readability */
+}
+
+.font-sm {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Offline Alert Custom Styling */
+.offline-alert {
+  background-color: #fef2f2;
+  border-left: 6px solid #ef4444;
+  border-radius: 8px;
+}
+
+/* =========================================================
+   INPUT & SCANNER STYLING
+========================================================= */
+.custom-input {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  outline: none;
+}
+
+.scanner-container {
+  background-color: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  transition: all 0.3s ease;
+}
+.scanner-container:focus-within {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+.scanner-input {
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  border: 2px solid #3b82f6;
+  border-radius: 50rem;
+  padding: 0.75rem;
+}
+.scanner-input:focus {
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+  outline: none;
+}
+
+/* =========================================================
+   TABLE STYLING (CART)
+========================================================= */
+.custom-table {
+  width: 100%;
+  margin: 0;
+}
+
+.table-custom-header th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  border-bottom: 2px solid #e2e8f0;
+  padding-top: 1.2rem;
+  padding-bottom: 1.2rem;
+}
+
+.custom-table td {
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.95rem;
+}
+
+/* =========================================================
+   ACTION BUTTONS (Billing Context)
+========================================================= */
+.action-btn {
+  border-radius: 50rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+/* Primary Add Button (Ocean Blue) */
+.btn-action-primary {
+  background-color: #3b82f6;
+  color: #ffffff;
+  padding: 0.5rem 1.5rem;
+}
+.btn-action-primary:hover {
+  background-color: #2563eb;
+}
+
+/* Confirm Order Button (Emerald Green) */
+.btn-action-success {
+  background-color: #10b981;
+  color: #ffffff;
+}
+.btn-action-success:hover:not(:disabled) {
+  background-color: #059669;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
+}
+
+/* Suspend/Hold Button (Amber) */
+.btn-action-warning {
+  background-color: #f59e0b;
+  color: #ffffff;
+}
+.btn-action-warning:hover:not(:disabled) {
+  background-color: #d97706;
+}
+
+/* Print Button (Slate) */
+.btn-action-secondary {
+  background-color: #64748b;
+  color: #ffffff;
+}
+.btn-action-secondary:hover:not(:disabled) {
+  background-color: #475569;
+}
+
+/* Remove Item from Cart Button (Soft Red 'X') */
+.btn-remove {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  border: none;
+  transition: all 0.2s;
+}
+.btn-remove:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+
+/* ==========================================================================
+   PRINT STYLES CONFIGURATION (DO NOT MODIFY - CRITICAL FOR RECEIPTS)
+   ========================================================================== */
 
 /* Hide the print section in standard browser view */
 .print-only {
@@ -9,9 +187,11 @@
 
 /* Styles applied exclusively during the printing process */
 @media print {
-
-  /* 💡 ANGULAR MAGIC: Hide everything in the component EXCEPT the print-section */
+  /* Hide standard web UI elements */
   :host > *:not(#print-section) {
+    display: none !important;
+  }
+  .hide-on-print {
     display: none !important;
   }
 
@@ -23,6 +203,7 @@
     top: 0;
     width: 100%;
     color: black;
+    font-family: Arial, sans-serif;
   }
 
   /* Header Typography */
@@ -37,6 +218,13 @@
     text-align: center;
     font-size: 12px;
     margin-top: 0;
+  }
+
+  .shop-address {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 0;
+    margin-bottom: 10px;
   }
 
   /* Data Table Styling for Receipt readability */
