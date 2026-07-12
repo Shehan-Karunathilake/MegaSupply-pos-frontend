@@ -67,62 +67,61 @@
 ========================================================= */
 
 /* 1. Inventory Module Buttons (Emerald Green Theme) */
-
-/* Solid background button (Mobile Phones) */
 .btn-inventory-nav {
   background-color: var(--accent-green);
-  transition: all 0.3s ease; /* Makes the color change smooth */
+  transition: all 0.3s ease;
 }
-
-/* When mouse hovers over the solid button */
 .btn-inventory-nav:hover {
-  background-color: #059669; /* A slightly darker green */
-  transform: translateY(-2px); /* Lifts the button up by 2 pixels */
-  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3) !important; /* Adds a glowing shadow */
+  background-color: #059669;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3) !important;
   color: #ffffff !important;
 }
 
-/* Outline buttons (Categories, Accessories) */
 .btn-inventory-outline {
   border: 1px solid var(--accent-green);
   color: var(--accent-green);
   background-color: transparent;
-  transition: all 0.3s ease; /* Makes the color change smooth */
+  transition: all 0.3s ease;
 }
-
-/* When mouse hovers over the outline button */
 .btn-inventory-outline:hover {
-  background-color: rgba(16, 185, 129, 0.1); /* Adds a very light green background */
-  color: #059669; /* Darkens the text color */
-  transform: translateY(-2px); /* Lifts the button up by 2 pixels */
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  transform: translateY(-2px);
 }
-
 
 /* 2. Billing & Orders Module Buttons (Ocean Blue Theme) */
-
-/* Primary CTA (Open POS) */
 .btn-billing-primary {
   background-color: var(--accent-blue);
   transition: all 0.3s ease;
 }
-
 .btn-billing-primary:hover {
-  background-color: #2563eb; /* Darker blue */
+  background-color: #2563eb;
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3) !important;
   color: #ffffff !important;
 }
 
-/* Secondary CTA (View History) */
 .btn-billing-outline {
   border: 1px solid var(--accent-blue);
   color: var(--accent-blue);
   background-color: transparent;
   transition: all 0.3s ease;
 }
-
 .btn-billing-outline:hover {
-  background-color: rgba(59, 130, 246, 0.1); /* Light blue background */
+  background-color: rgba(59, 130, 246, 0.1);
   color: #2563eb;
   transform: translateY(-2px);
+}
+
+/* 3. Repairs Module Button (Warm Amber Theme) */
+.btn-repairs-nav {
+  background-color: var(--accent-yellow);
+  transition: all 0.3s ease; /* Ensure smooth animation */
+}
+.btn-repairs-nav:hover {
+  background-color: #d97706; /* Darker amber color on hover */
+  transform: translateY(-2px); /* Lifts the button up */
+  box-shadow: 0 6px 15px rgba(245, 158, 11, 0.4) !important; /* Glowing amber shadow */
+  color: #ffffff !important;
 }
