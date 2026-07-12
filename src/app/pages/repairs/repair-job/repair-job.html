@@ -39,7 +39,8 @@
           <th class="px-4"># Job ID</th>
           <th>Customer</th>
           <th>Device</th>
-          <th style="max-width: 250px;">Issue</th>
+          <!-- Modified: Set min-width to ensure the column has enough breathing room while allowing dynamic text expansion -->
+          <th style="min-width: 250px;">Issue</th>
           <th>Est. Cost (Rs.)</th>
           <th class="text-center">Status</th>
           <th class="text-center">Actions</th>
@@ -65,8 +66,8 @@
           </td>
           <td class="fw-bold text-primary">{{ job.deviceModel }}</td>
 
-          <!-- Truncated Issue Description with Tooltip -->
-          <td class="text-muted text-truncate" style="max-width: 250px;" title="{{ job.issueDescription }}">
+          <!-- Modified: Replaced 'text-truncate' with 'text-wrap' and 'max-width' with 'min-width' to display the full issue description across multiple lines -->
+          <td class="text-muted text-wrap" style="min-width: 250px;">
             {{ job.issueDescription }}
           </td>
 
