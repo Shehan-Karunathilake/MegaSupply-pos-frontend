@@ -31,8 +31,7 @@
     ========================================================
   -->
   <div class="row mb-4 g-4">
-
-    <!-- Today's Profit (Admin Only) - Soft Ocean Blue Accent -->
+    <!-- Today's Profit (Admin Only) -->
     <div class="col-md-3" *ngIf="isAdmin">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
@@ -43,7 +42,7 @@
       </div>
     </div>
 
-    <!-- Total Profit (Admin Only) - Soft Emerald Green Accent -->
+    <!-- Total Profit (Admin Only) -->
     <div class="col-md-3" *ngIf="isAdmin">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
@@ -54,7 +53,7 @@
       </div>
     </div>
 
-    <!-- Pending Repairs - Warm Amber Accent -->
+    <!-- Pending Repairs -->
     <div class="col-md-3">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
@@ -65,7 +64,7 @@
       </div>
     </div>
 
-    <!-- Low Stock Alerts - Soft Rose Red Accent -->
+    <!-- Low Stock Alerts -->
     <div class="col-md-3">
       <div class="dashboard-card h-100 d-flex align-items-center justify-content-between">
         <div>
@@ -84,48 +83,42 @@
   -->
   <div class="row mb-4 g-4">
 
-    <!-- Billing & Orders Module -->
+    <!-- 1. Billing & Orders Module -->
     <div class="col-md-4">
       <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4">
         <h5 class="fw-bold mb-3" style="color: var(--accent-blue); letter-spacing: 0.5px;">Billing & Orders</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Manage daily transactions and history</p>
         <div class="d-grid gap-3 px-3 mt-auto">
-          <!-- Primary CTA Button (Hover effect added via CSS) -->
           <button class="btn btn-billing-primary text-white fw-bold rounded-pill shadow-sm" routerLink="/billing">🛒 Open POS</button>
-
-          <!-- Secondary Outline Button (Hover effect added via CSS) -->
           <button class="btn btn-billing-outline fw-bold rounded-pill" routerLink="/order-history">📜 View History</button>
         </div>
       </div>
     </div>
 
-    <!-- Inventory Management Module -->
+    <!-- 2. Inventory Management Module -->
     <div class="col-md-4">
       <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4">
         <h5 class="fw-bold mb-3" style="color: var(--accent-green); letter-spacing: 0.5px;">Inventory</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Stock and accessories</p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-auto">
-
-          <!-- Categories Button: CSS Class 'btn-inventory-outline' added for smooth hover -->
           <button class="btn btn-inventory-outline rounded-pill px-3 fw-bold" routerLink="/inventory/categories">Categories</button>
-
-          <!-- Mobile Phones Button: CSS Class 'btn-inventory-nav' added for solid hover -->
           <button class="btn btn-inventory-nav text-white fw-bold rounded-pill px-3 shadow-sm" routerLink="/inventory/mobile-phones">Mobile Phones</button>
-
-          <!-- Accessories Button: CSS Class 'btn-inventory-outline' added for smooth hover -->
           <button class="btn btn-inventory-outline rounded-pill px-3 fw-bold" routerLink="/inventory/accessories">Accessories</button>
-
         </div>
       </div>
     </div>
 
-    <!-- Repairs Tracking Module -->
+    <!-- 3. Repairs Tracking Module -->
     <div class="col-md-4">
-      <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4" routerLink="/repairs" style="cursor: pointer; border-left: 5px solid var(--accent-yellow);">
+      <!-- Fixed: Removed routerLink from the outer card to match the other modules -->
+      <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4" style="border-left: 5px solid var(--accent-yellow);">
         <h5 class="fw-bold mb-3" style="color: var(--accent-yellow); letter-spacing: 0.5px;">Repairs</h5>
-        <p style="color: var(--text-secondary);">Track mobile repair jobs</p>
-        <div class="mt-4 text-center">
-          <span class="badge rounded-pill text-white px-3 py-2" style="background-color: var(--accent-yellow); box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);">Active Workflows</span>
+        <p class="mb-4" style="color: var(--text-secondary);">Track mobile repair jobs</p>
+        <div class="mt-auto text-center">
+          <!-- Fixed: Converted static badge to a fully interactive button with hover effects -->
+          <button class="btn btn-repairs-nav text-white fw-bold rounded-pill px-4 shadow-sm" routerLink="/repairs">
+            Active Workflows
+          </button>
         </div>
       </div>
     </div>
