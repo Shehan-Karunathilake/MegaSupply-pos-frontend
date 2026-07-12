@@ -39,9 +39,7 @@
           <h6 class="metric-title" style="color: var(--accent-blue);">Today's Profit</h6>
           <h3 class="metric-value">Rs. {{ todayNetProfit | number:'1.2-2' }}</h3>
         </div>
-        <div class="fs-2">
-          📅
-        </div>
+        <div class="fs-2">📅</div>
       </div>
     </div>
 
@@ -52,9 +50,7 @@
           <h6 class="metric-title" style="color: var(--accent-green);">Total Profit (All Time)</h6>
           <h3 class="metric-value">Rs. {{ totalNetProfit | number:'1.2-2' }}</h3>
         </div>
-        <div class="fs-2">
-          💰
-        </div>
+        <div class="fs-2">💰</div>
       </div>
     </div>
 
@@ -65,9 +61,7 @@
           <h6 class="metric-title" style="color: var(--accent-yellow);">Pending Repairs</h6>
           <h3 class="metric-value">{{ pendingRepairsCount }} Devices</h3>
         </div>
-        <div class="fs-2">
-          🔧
-        </div>
+        <div class="fs-2">🔧</div>
       </div>
     </div>
 
@@ -78,9 +72,7 @@
           <h6 class="metric-title" style="color: var(--accent-red);">Low Stock Alerts</h6>
           <h3 class="metric-value">{{ lowStockCount }} Items</h3>
         </div>
-        <div class="fs-2">
-          ⚠️
-        </div>
+        <div class="fs-2">⚠️</div>
       </div>
     </div>
   </div>
@@ -98,10 +90,11 @@
         <h5 class="fw-bold mb-3" style="color: var(--accent-blue); letter-spacing: 0.5px;">Billing & Orders</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Manage daily transactions and history</p>
         <div class="d-grid gap-3 px-3 mt-auto">
-          <!-- Primary CTA Button -->
-          <button class="btn text-white fw-bold rounded-pill shadow-sm" style="background-color: var(--accent-blue);" routerLink="/billing">🛒 Open POS</button>
-          <!-- Secondary Outline Button -->
-          <button class="btn fw-bold rounded-pill" style="border: 1px solid var(--accent-blue); color: var(--accent-blue);" routerLink="/order-history">📜 View History</button>
+          <!-- Primary CTA Button (Hover effect added via CSS) -->
+          <button class="btn btn-billing-primary text-white fw-bold rounded-pill shadow-sm" routerLink="/billing">🛒 Open POS</button>
+
+          <!-- Secondary Outline Button (Hover effect added via CSS) -->
+          <button class="btn btn-billing-outline fw-bold rounded-pill" routerLink="/order-history">📜 View History</button>
         </div>
       </div>
     </div>
@@ -112,9 +105,16 @@
         <h5 class="fw-bold mb-3" style="color: var(--accent-green); letter-spacing: 0.5px;">Inventory</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Stock and accessories</p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-auto">
-          <button class="btn rounded-pill px-3 fw-bold" style="border: 1px solid var(--accent-green); color: var(--accent-green);" routerLink="/inventory/categories">Categories</button>
-          <button class="btn text-white fw-bold rounded-pill px-3 shadow-sm" style="background-color: var(--accent-green);" routerLink="/inventory/mobile-phones">Mobile Phones</button>
-          <button class="btn rounded-pill px-3 fw-bold" style="border: 1px solid var(--accent-green); color: var(--accent-green);" routerLink="/inventory/accessories">Accessories</button>
+
+          <!-- Categories Button: CSS Class 'btn-inventory-outline' added for smooth hover -->
+          <button class="btn btn-inventory-outline rounded-pill px-3 fw-bold" routerLink="/inventory/categories">Categories</button>
+
+          <!-- Mobile Phones Button: CSS Class 'btn-inventory-nav' added for solid hover -->
+          <button class="btn btn-inventory-nav text-white fw-bold rounded-pill px-3 shadow-sm" routerLink="/inventory/mobile-phones">Mobile Phones</button>
+
+          <!-- Accessories Button: CSS Class 'btn-inventory-outline' added for smooth hover -->
+          <button class="btn btn-inventory-outline rounded-pill px-3 fw-bold" routerLink="/inventory/accessories">Accessories</button>
+
         </div>
       </div>
     </div>
@@ -125,7 +125,7 @@
         <h5 class="fw-bold mb-3" style="color: var(--accent-yellow); letter-spacing: 0.5px;">Repairs</h5>
         <p style="color: var(--text-secondary);">Track mobile repair jobs</p>
         <div class="mt-4 text-center">
-          <span class="badge rounded-pill text-white px-3 py-2" style="background-color: var(--accent-yellow);">Active Workflows</span>
+          <span class="badge rounded-pill text-white px-3 py-2" style="background-color: var(--accent-yellow); box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);">Active Workflows</span>
         </div>
       </div>
     </div>
