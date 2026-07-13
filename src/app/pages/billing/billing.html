@@ -9,6 +9,7 @@
 
   <!-- ==========================================
        OFFLINE MODE ALERT (Softened SaaS Style)
+       Displays only when network connectivity is lost.
   =========================================== -->
   <div *ngIf="isOfflineMode" class="offline-alert d-flex align-items-center mb-4 p-3 rounded">
     <i class="fs-2 me-3">⚠️</i>
@@ -20,16 +21,17 @@
     </div>
   </div>
 
-  <!-- Page Header -->
+  <!-- Primary Page Header -->
   <h2 class="page-title mb-4"><span class="fs-4 me-2">🛒</span> Billing & Orders</h2>
 
   <div class="row">
     <!-- ==========================================
          LEFT COLUMN: CUSTOMER & ITEM SELECTION
+         Handles all data input for creating a new bill.
     =========================================== -->
     <div class="col-xl-5 col-lg-6">
 
-      <!-- 1. Customer Selection Card -->
+      <!-- 1. Customer Selection Module -->
       <div class="enterprise-card mb-4">
         <div class="card-header bg-white border-bottom p-3">
           <h6 class="mb-0 fw-bold text-primary-dark">1. Select Customer</h6>
@@ -37,6 +39,7 @@
         <div class="card-body p-3">
           <select class="form-select custom-input" [(ngModel)]="selectedCustomerId">
             <option [ngValue]="null" disabled>-- Choose a Customer (Optional) --</option>
+            <!-- Iterates through registered customers -->
             <option *ngFor="let cus of customers" [value]="cus.customerId">
               {{ cus.customerName }} ({{ cus.phoneNumber }})
             </option>
@@ -44,14 +47,14 @@
         </div>
       </div>
 
-      <!-- 2. Add Items Card -->
+      <!-- 2. Inventory Item Selection Module -->
       <div class="enterprise-card mb-4">
         <div class="card-header bg-white border-bottom p-3">
           <h6 class="mb-0 fw-bold text-primary-dark">2. Add Items to Cart</h6>
         </div>
         <div class="card-body bg-light bg-opacity-50 p-4">
 
-          <!-- Barcode Scanner Input -->
+          <!-- Hardware Integration: Barcode Scanner Input -->
           <div class="scanner-container mb-4 p-4 text-center rounded">
             <label class="form-label text-primary-dark fw-bold mb-2"><i class="fs-5 me-1">📷</i> Barcode / IMEI Scanner</label>
             <input type="text" class="form-control scanner-input text-center fw-bold shadow-sm"
@@ -65,8 +68,10 @@
 
           <hr class="border-secondary opacity-10 mb-4">
 
+          <!-- Manual Entry Fallback Options -->
           <h6 class="fw-bold text-muted font-sm mb-3">Manual Entry Option</h6>
 
+          <!-- Global Quantity Modifier -->
           <div class="row mb-3">
             <div class="col-sm-4">
               <label class="form-label text-muted fw-bold font-sm">Qty</label>
@@ -74,6 +79,7 @@
             </div>
           </div>
 
+          <!-- Mobile Phones Dropdown -->
           <div class="mb-3">
             <label class="form-label text-muted fw-bold font-sm">Mobile Phones</label>
             <div class="input-group">
@@ -87,6 +93,7 @@
             </div>
           </div>
 
+          <!-- Accessories Dropdown -->
           <div class="mb-2">
             <label class="form-label text-muted fw-bold font-sm">Accessories</label>
             <div class="input-group">
@@ -107,10 +114,11 @@
 
     <!-- ==========================================
          RIGHT COLUMN: CART & CHECKOUT
+         Handles active items, billing logic, and payment processing.
     =========================================== -->
     <div class="col-xl-7 col-lg-6">
 
-      <!-- Suspended Bills (Hold) -->
+      <!-- Suspended Transactions (Parked Bills) Queue -->
       <div class="enterprise-card border-warning border-opacity-50 mb-4 shadow-sm" *ngIf="heldBills.length > 0">
         <div class="card-header bg-warning bg-opacity-10 border-bottom-0 p-3 d-flex justify-content-between align-items-center">
           <span class="text-warning-dark fw-bold"><i class="me-2">⏸️</i> Suspended Bills (On Hold)</span>
@@ -135,13 +143,14 @@
         </div>
       </div>
 
-      <!-- 3. Current Bill (Cart) -->
+      <!-- 3. Current Active Bill (Shopping Cart) -->
       <div class="enterprise-card h-100 d-flex flex-column">
         <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
           <h6 class="mb-0 fw-bold text-primary-dark">3. Current Bill (Cart)</h6>
           <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fs-6">Items: {{ cart.length }}</span>
         </div>
 
+        <!-- Dynamic Cart Data Table -->
         <div class="card-body p-0 table-responsive flex-grow-1" style="min-height: 250px;">
           <table class="table table-hover align-middle mb-0 custom-table">
             <thead class="table-custom-header">
@@ -154,7 +163,7 @@
             </tr>
             </thead>
             <tbody>
-            <!-- Empty Cart State -->
+            <!-- Empty Cart Fallback State -->
             <tr *ngIf="cart.length === 0">
               <td colspan="5" class="text-center py-5 text-muted">
                 <i class="fs-1 d-block mb-3 opacity-50">🛒</i>
@@ -163,7 +172,7 @@
               </td>
             </tr>
 
-            <!-- Cart Items -->
+            <!-- Rendered Cart Items -->
             <tr *ngFor="let item of cart; let i = index">
               <td class="px-4 fw-bold text-primary-dark">{{ item.brand }} {{ item.model || item.deviceName }}</td>
               <td class="text-center text-muted">{{ item.unitPrice | number:'1.2-2' }}</td>
@@ -177,10 +186,10 @@
           </table>
         </div>
 
-        <!-- Checkout & Totals Footer -->
+        <!-- Checkout, Discounts & Totals Panel -->
         <div class="card-footer bg-light bg-opacity-50 p-4 border-top">
 
-          <!-- Discount Configuration -->
+          <!-- Discount Application Configuration -->
           <div class="row align-items-center mb-4 p-3 bg-white rounded shadow-sm border border-light" *ngIf="cart.length > 0">
             <div class="col-md-5">
               <label class="form-label text-muted fw-bold font-sm mb-1">Apply Discount Type</label>
@@ -199,13 +208,14 @@
             </div>
           </div>
 
-          <!-- Financial Totals -->
+          <!-- Real-time Financial Totals -->
           <div class="mb-4 bg-white p-3 rounded shadow-sm border border-light">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="text-muted fw-bold font-sm">Sub Total:</span>
               <span class="text-secondary fw-bold h6 mb-0">Rs. {{ grandTotal | number:'1.2-2' }}</span>
             </div>
 
+            <!-- Conditional Discount Display -->
             <div class="d-flex justify-content-between align-items-center mb-2 text-danger" *ngIf="discountAmount > 0">
               <span class="fw-bold font-sm">Discount Applied:</span>
               <span class="fw-bold h6 mb-0">- Rs. {{ discountAmount | number:'1.2-2' }}</span>
@@ -219,7 +229,7 @@
             </div>
           </div>
 
-          <!-- Payment Method -->
+          <!-- Payment Gateway Selection -->
           <div class="mb-4 p-3 bg-white rounded shadow-sm border border-light" *ngIf="cart.length > 0">
             <label class="form-label text-muted fw-bold font-sm mb-2"><i class="fs-5 me-1">💳</i> Select Payment Method</label>
             <select class="form-select custom-input fw-bold text-primary-dark form-select-lg" [(ngModel)]="paymentMethod">
@@ -229,7 +239,7 @@
             </select>
           </div>
 
-          <!-- Action Buttons -->
+          <!-- Terminal Checkout Buttons -->
           <button class="btn action-btn btn-action-warning w-100 btn-lg shadow-sm mb-3"
                   [disabled]="cart.length === 0"
                   (click)="holdCurrentBill()">
@@ -260,23 +270,26 @@
 </div>
 
 <!-- ==========================================================================
-     PRINT SECTION (THERMAL RECEIPT FORMAT - DO NOT MODIFY CLASSES)
+     PRINT SECTION (THERMAL RECEIPT FORMAT)
 =========================================================================== -->
 <div id="print-section" class="print-only">
 
+  <!-- Storefront Header -->
   <div class="receipt-header">
-    <h2 class="shop-name">iHaven</h2>
+    <h2 class="shop-name">Mega Supply</h2>
     <p class="shop-tagline">Mobile Phones & Premium Accessories</p>
-    <p class="shop-address">In front of LB Finance, Kantale</p>
+    <p class="shop-address">NO-16 KURUNEGALA JUNTION, Dambulla</p>
     <hr class="receipt-divider">
   </div>
 
+  <!-- Transaction Metadata -->
   <div class="receipt-details">
     <p><strong>Date:</strong> {{ currentDate | date:'short' }}</p>
     <p><strong>Customer:</strong> {{ selectedCustomerName || 'Cash Customer' }}</p>
     <p><strong>Payment Mode:</strong> {{ paymentMethod === 'CASH' ? 'Cash' : (paymentMethod === 'CARD' ? 'Card' : 'Bank Transfer') }}</p>
   </div>
 
+  <!-- Itemized Invoice Table -->
   <table class="receipt-table">
     <thead>
     <tr>
@@ -298,11 +311,13 @@
 
   <hr class="receipt-divider">
 
+  <!-- Financial Summary & Footer -->
   <div class="receipt-footer">
     <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
       <strong>Sub Total:</strong>
       <strong>Rs. {{ grandTotal | number:'1.2-2' }}</strong>
     </div>
+
     <div *ngIf="discountAmount > 0" style="display: flex; justify-content: space-between; margin-bottom: 10px; color: #555;">
       <strong>Discount:</strong>
       <strong>- Rs. {{ discountAmount | number:'1.2-2' }}</strong>
