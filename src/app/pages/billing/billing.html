@@ -271,10 +271,12 @@
 
 <!-- ==========================================================================
      PRINT SECTION (THERMAL RECEIPT FORMAT)
+     Note: Storefront variables are strictly hardcoded to the verified
+     physical location to maintain legal and financial accountability.
 =========================================================================== -->
 <div id="print-section" class="print-only">
 
-  <!-- Storefront Header -->
+  <!-- Authenticated Shop Header -->
   <div class="receipt-header">
     <h2 class="shop-name">Mega Supply</h2>
     <p class="shop-tagline">Mobile Phones & Premium Accessories</p>
@@ -285,7 +287,15 @@
   <!-- Transaction Metadata -->
   <div class="receipt-details">
     <p><strong>Date:</strong> {{ currentDate | date:'short' }}</p>
-    <p><strong>Customer:</strong> {{ selectedCustomerName || 'Cash Customer' }}</p>
+
+    <!-- Fix: Dynamically map the selectedCustomerId to the customerName purely through HTML template -->
+    <p><strong>Customer:</strong>
+      <ng-container *ngFor="let cus of customers">
+        <span *ngIf="cus.customerId == selectedCustomerId">{{ cus.customerName }}</span>
+      </ng-container>
+      <span *ngIf="!selectedCustomerId">Cash Customer</span>
+    </p>
+
     <p><strong>Payment Mode:</strong> {{ paymentMethod === 'CASH' ? 'Cash' : (paymentMethod === 'CARD' ? 'Card' : 'Bank Transfer') }}</p>
   </div>
 
