@@ -8,7 +8,7 @@ import Chart from 'chart.js/auto';
 /**
  * Dashboard Component representing the main operational hub of the POS system.
  * Integrates data analytics, real-time sales charts, financial profit tracking,
- * operational alerts, and strict Role-Based Access Control (RBAC) UI rendering.
+ * operational alerts, strict Role-Based Access Control (RBAC), and dynamic theme switching.
  *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
@@ -42,6 +42,12 @@ export class Dashboard implements OnInit {
   isAdmin: boolean = false;
 
   /**
+   * State flag to track the active visual theme of the application.
+   * Used to dynamically render the correct UI toggle icons (Sun/Moon).
+   */
+  isDarkMode: boolean = false;
+
+  /**
    * Constructor for dependency injection of required services and routing modules.
    *
    * @param router Handles navigation and redirection.
@@ -56,7 +62,7 @@ export class Dashboard implements OnInit {
 
   /**
    * Lifecycle hook initialized upon component mounting.
-   * Resolves the user's RBAC profile and triggers parallel data fetches for analytics and operational alerts.
+   * Resolves the user's RBAC profile, restores saved theme preferences, and triggers data fetches.
    */
   ngOnInit(): void {
     // Extract the user's role securely stored during the authentication phase
@@ -65,10 +71,40 @@ export class Dashboard implements OnInit {
     // Set the authorization flag explicitly checking for 'ADMIN' authority
     this.isAdmin = role === 'ADMIN';
 
-    // Trigger initial data fetches
+    // -----------------------------------------------------------------
+    // THEME INITIALIZATION LOGIC
+    // -----------------------------------------------------------------
+    // Retrieve the user's previously saved aesthetic preference from local storage
+    const savedTheme = localStorage.getItem('mega-supply-theme');
+
+    if (savedTheme === 'dark') {
+      this.isDarkMode = true;
+      document.body.setAttribute('data-theme', 'dark'); // Apply native dark mode CSS variables
+    } else {
+      this.isDarkMode = false;
+      document.body.setAttribute('data-theme', 'light'); // Default to relaxing light theme
+    }
+
+    // Trigger initial parallel data fetches for analytics and operational alerts
     this.fetchSalesData();
     this.fetchPendingRepairs();
     this.fetchLowStockAlerts();
+  }
+
+  /**
+   * Dynamically toggles the application's visual theme between Light and Dark modes.
+   * Manipulates the DOM's data-theme attribute to shift CSS variables and persists the state.
+   */
+  toggleTheme(): void {
+    this.isDarkMode = !this.isDarkMode;
+
+    if (this.isDarkMode) {
+      document.body.setAttribute('data-theme', 'dark');
+      localStorage.setItem('mega-supply-theme', 'dark'); // Cache preference globally
+    } else {
+      document.body.setAttribute('data-theme', 'light');
+      localStorage.setItem('mega-supply-theme', 'light'); // Cache preference globally
+    }
   }
 
   /**
@@ -159,7 +195,7 @@ export class Dashboard implements OnInit {
   /**
    * Initializes, configures, and renders a dynamic Bar Chart utilizing the Chart.js library.
    * Visually maps financial sales volume metrics across chronological dates.
-   * Enhanced with a custom Canvas API linear gradient optimized for the Relaxing Light Theme.
+   * Enhanced with a custom Canvas API linear gradient.
    *
    * @param labels Array of formatted date strings serving as the X-axis mapping.
    * @param data Array of aggregated financial sales totals corresponding to the Y-axis.
@@ -178,7 +214,7 @@ export class Dashboard implements OnInit {
       // Create gradient from top (0) to bottom (400)
       gradientBg = ctx.createLinearGradient(0, 0, 0, 400) as unknown as string;
       (gradientBg as any).addColorStop(0, 'rgba(59, 130, 246, 0.7)'); // Soft ocean blue at the top
-      (gradientBg as any).addColorStop(1, 'rgba(59, 130, 246, 0.1)'); // Fades cleanly into the light background
+      (gradientBg as any).addColorStop(1, 'rgba(59, 130, 246, 0.1)'); // Fades cleanly into the background
     }
 
     this.salesChart = new Chart(canvas, {
