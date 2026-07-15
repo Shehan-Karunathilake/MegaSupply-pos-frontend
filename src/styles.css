@@ -1,9 +1,16 @@
 /* =========================================================
-   MEGA SUPPLY POS - MIND RELAXING COLORFUL THEME
+   MEGA SUPPLY POS - GLOBAL THEME CONFIGURATION
+   Supports Dynamic Light & Dark (OLED-friendly) Modes
+   @author K.A.S.S. Karunathillake (Reg: 123598878)
 ========================================================= */
 
+/* Import system-wide primary typography */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
+/* =========================================================
+   1. LIGHT THEME (Default / Mind Relaxing Theme)
+   Standard variables loaded by default.
+========================================================= */
 :root {
   /* Soft, Relaxing Backgrounds */
   --bg-main: #f4f7f9;         /* Very soft blue-grey for the main canvas, reduces glare */
@@ -19,11 +26,38 @@
   --text-primary: #1e293b;    /* Deep slate blue (softer on eyes than pure black) */
   --text-secondary: #64748b;  /* Soft grey for secondary text */
 
-  /* Beautiful, Diffused Shadows */
+  /* Beautiful, Diffused Shadows & Borders */
   --shadow-soft: 0 10px 25px rgba(30, 41, 59, 0.05); /* Very light, elegant shadow */
   --border-light: 1px solid rgba(30, 41, 59, 0.05);
 }
 
+/* =========================================================
+   2. DARK THEME (OLED-Friendly & High Contrast)
+   Triggered via the [data-theme="dark"] attribute on the body tag.
+========================================================= */
+[data-theme="dark"] {
+  /* Deep Dark Backgrounds */
+  --bg-main: #09090b;         /* Very deep slate/black for the main canvas */
+  --bg-card: #18181b;         /* Slightly lighter dark shade for UI cards */
+
+  /* Vibrant Neon Accents for Dark Mode Visibility */
+  --accent-blue: #60a5fa;     /* Vibrant Light Blue */
+  --accent-green: #34d399;    /* Bright Mint Green */
+  --accent-yellow: #fbbf24;   /* Bright Amber */
+  --accent-red: #f87171;      /* Bright Rose Red */
+
+  /* High-Contrast Typography */
+  --text-primary: #f8fafc;    /* Crisp white text for optimal readability */
+  --text-secondary: #a1a1aa;  /* Muted gray text for secondary elements */
+
+  /* Adjusted Dark Shadows & Borders */
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.5); /* Stronger shadow for depth in dark mode */
+  --border-light: 1px solid rgba(255, 255, 255, 0.08); /* Subtle translucent white border */
+}
+
+/* =========================================================
+   GLOBAL BODY STYLING & THEME TRANSITION
+========================================================= */
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);
@@ -31,4 +65,7 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+
+  /* Critical: Ensures a smooth visual transition when toggling themes */
+  transition: background-color 0.4s ease, color 0.4s ease;
 }
