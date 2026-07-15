@@ -1,25 +1,46 @@
 <!--
   ====================================================================
-  MEGA SUPPLY POS - ENTERPRISE DASHBOARD (RELAXING LIGHT THEME)
+  MEGA SUPPLY POS - ENTERPRISE DASHBOARD
   ====================================================================
-  Designed for maximum readability, reduced eye strain, and a modern,
-  clean user experience with soft pastel backgrounds and vibrant accents.
+  Features dynamic Light/Dark mode toggling, intuitive navigation,
+  and real-time business analytics.
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
 <div class="dashboard-container">
 
-  <!-- Light, Clean Navigation Bar -->
-  <nav class="navbar px-4 mb-3 bg-white shadow-sm rounded-4">
-    <a class="navbar-brand font-weight-bold" style="color: var(--text-primary); font-size: 1.5rem;" href="#">
+  <!-- ==========================================
+       DYNAMIC NAVIGATION BAR
+       Automatically adapts background and text colors
+       based on the active CSS theme variables.
+  =========================================== -->
+  <nav class="navbar px-4 mb-3 shadow-sm rounded-4" style="background-color: var(--bg-card); transition: background-color 0.4s ease;">
+    <!-- Branding -->
+    <a class="navbar-brand font-weight-bold" style="color: var(--text-primary); font-size: 1.5rem; transition: color 0.4s ease;" href="#">
       MegaSupply <span style="color: var(--accent-blue);">POS</span>
     </a>
+
+    <!-- User Controls & Theme Toggle -->
     <div class="d-flex align-items-center">
-      <span class="me-4 fw-medium" style="color: var(--text-secondary);">Welcome, User</span>
+
+      <!-- Theme Toggle Button -->
+      <button class="btn border-0 me-4 fs-5"
+              (click)="toggleTheme()"
+              title="Toggle Theme"
+              style="background: transparent; color: var(--text-primary); transition: color 0.4s ease;">
+        {{ isDarkMode ? '☀️' : '🌙' }}
+      </button>
+
+      <!-- User Greeting -->
+      <span class="me-4 fw-medium" style="color: var(--text-secondary); transition: color 0.4s ease;">Welcome, User</span>
+
+      <!-- Session Termination -->
       <button class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-4" (click)="logout()">Logout</button>
     </div>
   </nav>
 
-  <!-- Dashboard Header Section -->
+  <!-- ==========================================
+       DASHBOARD HEADER
+  =========================================== -->
   <div class="dashboard-header text-center mt-2 mb-4">
     <h1 class="dashboard-title">Dashboard</h1>
     <p class="dashboard-subtitle">Welcome to the MegaSupply Central Management System.</p>
@@ -110,12 +131,10 @@
 
     <!-- 3. Repairs Tracking Module -->
     <div class="col-md-4">
-      <!-- Fixed: Removed routerLink from the outer card to match the other modules -->
       <div class="dashboard-card h-100 text-center d-flex flex-column justify-content-center py-4" style="border-left: 5px solid var(--accent-yellow);">
         <h5 class="fw-bold mb-3" style="color: var(--accent-yellow); letter-spacing: 0.5px;">Repairs</h5>
         <p class="mb-4" style="color: var(--text-secondary);">Track mobile repair jobs</p>
         <div class="mt-auto text-center">
-          <!-- Fixed: Converted static badge to a fully interactive button with hover effects -->
           <button class="btn btn-repairs-nav text-white fw-bold rounded-pill px-4 shadow-sm" routerLink="/repairs">
             Active Workflows
           </button>
