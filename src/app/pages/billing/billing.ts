@@ -12,7 +12,7 @@ import { NetworkService } from '../../services/network.service'; // 💡 IMPORT 
  * Interactive POS Billing Component.
  * Manages cart operations, Barcode scanning, checkout processing, suspended transactions,
  * dynamic discounts, payment methods, physical receipt generation, real-time profit calculations,
- * and robust PWA Offline Mode transaction caching.
+ * robust PWA Offline Mode transaction caching, and Customer Loyalty Point redemption.
  *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
@@ -78,7 +78,7 @@ export class BillingComponent implements OnInit {
   currentDate: Date = new Date();
   scannedBarcode: string = '';
 
-  /** 💡 NEW: State variable to visually indicate to the cashier if the system is disconnected from the internet. */
+  /** State variable to visually indicate to the cashier if the system is disconnected from the internet. */
   isOfflineMode: boolean = false;
 
   @ViewChild('barcodeScanner') barcodeScannerInput!: ElementRef;
@@ -89,13 +89,13 @@ export class BillingComponent implements OnInit {
    * @param orderService Handles order dispatching and phone inventory.
    * @param accessoryService Handles accessory inventory.
    * @param toastService Manages UI alert notifications.
-   * @param networkService 💡 NEW: Monitors real-time internet connectivity status.
+   * @param networkService Monitors real-time internet connectivity status.
    */
   constructor(
     private orderService: OrderService,
     private accessoryService: AccessoryService,
     private toastService: ToastService,
-    private networkService: NetworkService // 💡 INJECTED
+    private networkService: NetworkService
   ) {}
 
   /**
@@ -105,7 +105,7 @@ export class BillingComponent implements OnInit {
   ngOnInit(): void {
     this.loadInitialData();
 
-    // 💡 NEW: Subscribe to real-time network changes to immediately update the UI
+    // Subscribe to real-time network changes to immediately update the UI
     this.networkService.isOnline$.subscribe(isOnline => {
       // If NOT online, toggle Offline Mode to TRUE
       this.isOfflineMode = !isOnline;
@@ -278,6 +278,35 @@ export class BillingComponent implements OnInit {
   }
 
   // ==========================================
+  // 💡 NEW: LOYALTY PROGRAM REDEMPTION LOGIC
+  // ==========================================
+
+  /**
+   * Applies the selected customer's accumulated loyalty points as a flat discount.
+   * Requires a minimum balance of 100 points to redeem.
+   */
+  applyLoyaltyPoints(): void {
+    if (!this.selectedCustomerId) {
+      this.toastService.showWarning('Please select a customer first to check and apply loyalty points.');
+      return;
+    }
+
+    const customer = this.customers.find((c) => c.customerId === this.selectedCustomerId);
+
+    if (customer && customer.loyaltyPoints >= 100) {
+      // Convert points directly into a flat monetary discount (1 point = Rs. 1 discount)
+      this.discountValue = customer.loyaltyPoints;
+      this.discountType = 'FLAT';
+
+      this.calculateTotal();
+      this.toastService.showSuccess(`Success! ${customer.loyaltyPoints} Loyalty points applied as a flat discount.`);
+    } else {
+      const currentPoints = customer?.loyaltyPoints || 0;
+      this.toastService.showWarning(`Insufficient points. Customer only has ${currentPoints} points (Minimum 100 required to redeem).`);
+    }
+  }
+
+  // ==========================================
   // TRANSACTION HOLD & RESUME LOGIC
   // ==========================================
 
@@ -317,7 +346,7 @@ export class BillingComponent implements OnInit {
   // ==========================================
 
   /**
-   * 💡 UPDATED: Modified placeOrder method to elegantly handle PWA Offline Mode.
+   * Modified placeOrder method to elegantly handle PWA Offline Mode.
    * If the system is disconnected, the transaction is serialized and cached locally in localStorage.
    * If online, it proceeds to the backend API as normal.
    */
@@ -355,10 +384,10 @@ export class BillingComponent implements OnInit {
       paymentMethod: this.paymentMethod,
       totalProfit: totalOrderProfit,
       orderDetails: orderDetailsPayload,
-      timestamp: new Date().getTime() // 💡 Critical: Appended to track offline insertion order
+      timestamp: new Date().getTime() // Critical: Appended to track offline insertion order
     };
 
-    // 4. 💡 THE PWA OFFLINE LOGIC BRANCH
+    // 4. THE PWA OFFLINE LOGIC BRANCH
     if (this.networkService.isOnline) {
 
       // -> Normal Online Flow (Internet is active)
@@ -389,14 +418,14 @@ export class BillingComponent implements OnInit {
 
       this.toastService.showWarning('System Offline: Order saved locally. It will auto-sync when reconnected.');
 
-      // 💡 Temporarily adjust UI stock locally so the cashier can continue billing without waiting
+      // Temporarily adjust UI stock locally so the cashier can continue billing without waiting
       this.updateLocalStockTemporarily();
       this.clearActiveCart();
     }
   }
 
   /**
-   * 💡 NEW: Background synchronization function triggered immediately when the network reconnects.
+   * Background synchronization function triggered immediately when the network reconnects.
    * Dispatches all locally cached transactions to the backend securely.
    */
   private syncOfflineOrders(): void {
@@ -438,7 +467,7 @@ export class BillingComponent implements OnInit {
   }
 
   /**
-   * 💡 NEW: Helper method to manually decrease displayed stock locally during Offline Mode.
+   * Helper method to manually decrease displayed stock locally during Offline Mode.
    * Prevents cashiers from over-selling items before the system can reconnect and sync.
    */
   private updateLocalStockTemporarily(): void {
