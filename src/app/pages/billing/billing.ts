@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../services/order';
 import { AccessoryService } from '../../services/accessory';
 import { ToastService } from '../../services/toast.service';
-import { NetworkService } from '../../services/network.service'; // 💡 IMPORT THIS for Offline Mode support
+import { NetworkService } from '../../services/network.service';
 
 /**
  * Interactive POS Billing Component.
@@ -257,15 +257,25 @@ export class BillingComponent implements OnInit {
     this.calculateTotal();
   }
 
+  /**
+   * Recalculates the financial totals of the cart, applying active discounts.
+   * Includes boundary checks to prevent invalid percentage inputs.
+   */
   calculateTotal(): void {
     this.grandTotal = this.cart.reduce((sum, item) => sum + item.subTotal, 0);
 
     if (this.discountType === 'PERCENT') {
+      // 💡 BUG FIX: Enforce a maximum threshold of 100% to prevent negative billing totals
+      if (this.discountValue > 100) {
+        this.discountValue = 100;
+        this.toastService.showWarning('Maximum discount percentage cannot exceed 100%');
+      }
       this.discountAmount = (this.grandTotal * (this.discountValue || 0)) / 100;
     } else {
       this.discountAmount = this.discountValue || 0;
     }
 
+    // Safety fallback: Ensure a flat discount amount never exceeds the grand total
     if (this.discountAmount > this.grandTotal) {
       this.discountAmount = this.grandTotal;
     }
@@ -278,7 +288,7 @@ export class BillingComponent implements OnInit {
   }
 
   // ==========================================
-  // 💡 NEW: LOYALTY PROGRAM REDEMPTION LOGIC
+  // LOYALTY PROGRAM REDEMPTION LOGIC
   // ==========================================
 
   /**
