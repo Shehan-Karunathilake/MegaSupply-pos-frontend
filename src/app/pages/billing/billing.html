@@ -3,6 +3,7 @@
   BILLING & ORDERS UI (ENTERPRISE LIGHT THEME)
   ====================================================================
   Designed for maximum cashier efficiency with a mind-relaxing SaaS aesthetic.
+  Now integrated with the Customer Loyalty Rewards Program.
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
 <div class="container-fluid mt-4 px-4 hide-on-print">
@@ -188,6 +189,20 @@
 
         <!-- Checkout, Discounts & Totals Panel -->
         <div class="card-footer bg-light bg-opacity-50 p-4 border-top">
+
+          <!-- 💡 NEW: LOYALTY PROGRAM REDEMPTION UI -->
+          <!-- This block only renders if a registered customer is actively selected in the dropdown -->
+          <div class="mb-3 p-3 bg-white rounded shadow-sm border border-info border-opacity-50" *ngIf="selectedCustomerId">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-1 fw-bold text-info"><i class="fs-5 me-1">✨</i> Customer Loyalty Rewards</h6>
+                <small class="text-muted">Redeem accumulated points for instant flat discounts.</small>
+              </div>
+              <button class="btn btn-info text-white fw-bold shadow-sm px-4 rounded-pill" (click)="applyLoyaltyPoints()">
+                Redeem Points
+              </button>
+            </div>
+          </div>
 
           <!-- Discount Application Configuration -->
           <div class="row align-items-center mb-4 p-3 bg-white rounded shadow-sm border border-light" *ngIf="cart.length > 0">
