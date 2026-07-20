@@ -3,9 +3,10 @@
   REPAIR JOBS MANAGEMENT UI (ENTERPRISE LIGHT THEME)
   ====================================================================
   Designed for optimal readability and a unified SaaS experience.
+  Now equipped with interactive QR Code generation for customer tracking.
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
-<div class="container-fluid px-4 py-4">
+<div class="container-fluid px-4 py-4 hide-on-print">
 
   <!-- ==========================================
        PAGE HEADER & PRIMARY ACTIONS
@@ -39,7 +40,6 @@
           <th class="px-4"># Job ID</th>
           <th>Customer</th>
           <th>Device</th>
-          <!-- Modified: Set min-width to ensure the column has enough breathing room while allowing dynamic text expansion -->
           <th style="min-width: 250px;">Issue</th>
           <th>Est. Cost (Rs.)</th>
           <th class="text-center">Status</th>
@@ -66,7 +66,6 @@
           </td>
           <td class="fw-bold text-primary">{{ job.deviceModel }}</td>
 
-          <!-- Modified: Replaced 'text-truncate' with 'text-wrap' and 'max-width' with 'min-width' to display the full issue description across multiple lines -->
           <td class="text-muted text-wrap" style="min-width: 250px;">
             {{ job.issueDescription }}
           </td>
@@ -74,7 +73,6 @@
           <td class="fw-bold text-danger">{{ job.estimatedCost > 0 ? (job.estimatedCost | number:'1.2-2') : 'TBD' }}</td>
 
           <td class="text-center">
-            <!-- Dynamic Status Badges mapping to custom CSS classes -->
             <span class="badge rounded-pill px-3 py-2 fw-bold"
                   [ngClass]="{
                     'badge-pending': job.status === 'PENDING',
@@ -88,7 +86,9 @@
 
           <td class="text-center" style="white-space: nowrap;">
             <!-- Modern Action Buttons -->
-            <button class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editRepairModal" (click)="openEditModal(job)">Update</button>
+            <!-- 💡 NEW: Added the Print Receipt button to generate the QR Code -->
+            <button class="btn action-btn btn-secondary me-1" (click)="printReceipt(job)" title="Print Receipt & QR Code">🖨️ Print</button>
+            <button class="btn action-btn btn-edit me-1" data-bs-toggle="modal" data-bs-target="#editRepairModal" (click)="openEditModal(job)">Update</button>
             <button class="btn action-btn btn-delete" (click)="deleteRepairJob(job.repairId)">Delete</button>
           </td>
         </tr>
@@ -208,4 +208,50 @@
 
     </div>
   </div>
+</div>
+
+<!-- ==========================================================================
+     PRINT SECTION (REPAIR RECEIPT WITH QR CODE)
+     This section remains hidden in the browser UI and only appears when printing.
+=========================================================================== -->
+<div id="print-section" class="print-only" *ngIf="selectedPrintJob">
+
+  <!-- Authenticated Shop Header -->
+  <div class="receipt-header text-center mb-3">
+    <h2 class="shop-name mb-1">Mega Supply</h2>
+    <p class="shop-tagline mb-0">Mobile Phone Repairs & Services</p>
+    <p class="shop-address text-muted">NO-16 KURUNEGALA JUNTION, Dambulla</p>
+    <hr class="receipt-divider mt-2 border-dark">
+  </div>
+
+  <!-- Transaction & Repair Metadata -->
+  <div class="receipt-details">
+    <p class="mb-1"><strong>Job ID:</strong> #{{ selectedPrintJob.repairId }}</p>
+    <p class="mb-1"><strong>Customer:</strong> {{ selectedPrintJob.customerName }}</p>
+    <p class="mb-1"><strong>Contact:</strong> {{ selectedPrintJob.contactNumber }}</p>
+    <p class="mb-1"><strong>Device:</strong> {{ selectedPrintJob.deviceModel }}</p>
+    <p class="mb-1"><strong>Issue:</strong> {{ selectedPrintJob.issueDescription }}</p>
+    <p class="mb-1"><strong>Est. Cost:</strong> Rs. {{ selectedPrintJob.estimatedCost > 0 ? (selectedPrintJob.estimatedCost | number:'1.2-2') : 'TBD' }}</p>
+    <p class="mb-1"><strong>Current Status:</strong> {{ selectedPrintJob.status.replace('_', ' ') }}</p>
+  </div>
+
+  <hr class="receipt-divider border-dark">
+
+  <!-- Customer Engagement & Live Tracking Portal -->
+  <div class="receipt-footer text-center mt-3">
+    <p class="fw-bold mb-2">Scan to track your repair status live!</p>
+
+    <!-- 💡 INTEGRATED QR CODE COMPONENT -->
+    <div class="qr-container d-flex justify-content-center my-3">
+      <qrcode [qrdata]="currentTrackingUrl" [width]="150" [errorCorrectionLevel]="'M'"></qrcode>
+    </div>
+
+    <p class="font-sm text-muted mb-1">Or visit tracking portal at:</p>
+    <p class="font-sm text-dark fw-bold" style="word-break: break-all;">{{ currentTrackingUrl }}</p>
+
+    <br>
+    <p class="thank-you fw-bold mb-1">Thank you for trusting us!</p>
+    <p class="dev-credit text-muted font-sm">System By Shehan Karunathilake 0712862082</p>
+  </div>
+
 </div>
