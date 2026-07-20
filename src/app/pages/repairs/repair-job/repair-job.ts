@@ -1,21 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+// 💡 NEW: Importing the QR Code library component for generating live tracking codes
+import { QRCodeComponent } from 'angularx-qrcode';
+
 import { RepairJobService } from '../../../services/repair-job';
-// 💡 IMPORTING TOAST SERVICE: Adjust the path if your service file is located elsewhere
 import { ToastService } from '../../../services/toast.service';
 
 /**
  * Component responsible for managing Mobile Phone Repair Jobs.
- * Incorporates real-time state management, CRUD operations, and
- * animated toast notifications for an enhanced, professional User Experience (UX).
+ * Incorporates real-time state management, CRUD operations,
+ * animated toast notifications, and PWA-ready interactive QR receipt printing.
  *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
   selector: 'app-repair-job',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  // 💡 NEW: Added QRCodeComponent to the imports array to utilize it in the HTML template
+  imports: [CommonModule, FormsModule, QRCodeComponent],
   templateUrl: './repair-job.html',
   styleUrl: './repair-job.css',
 })
@@ -45,6 +49,10 @@ export class RepairJobComponent implements OnInit {
   editEstimatedCost: number | null = null;
   editStatus: string = '';
 
+  // 💡 NEW: Variables for Receipt Printing & QR Code Generation
+  selectedPrintJob: any = null;
+  currentTrackingUrl: string = '';
+
   /**
    * Constructor for dependency injection.
    *
@@ -53,7 +61,7 @@ export class RepairJobComponent implements OnInit {
    */
   constructor(
     private repairJobService: RepairJobService,
-    private toastService: ToastService, // 💡 INJECTED TOAST SERVICE HERE
+    private toastService: ToastService,
   ) {}
 
   ngOnInit(): void {
@@ -72,7 +80,7 @@ export class RepairJobComponent implements OnInit {
       },
       error: (err: any) => {
         this.errorMessage = 'Failed to load repair jobs.';
-        this.toastService.showError('Unable to load repair records from the server.'); // 💡 UI ERROR FEEDBACK
+        this.toastService.showError('Unable to load repair records from the server.');
         this.isLoading = false;
         console.error(err);
       },
@@ -84,20 +92,18 @@ export class RepairJobComponent implements OnInit {
    * Triggers a success animation upon successful database insertion.
    */
   saveNewRepairJob(): void {
-    // Form Validation
     if (
       !this.newCustomerName ||
       !this.newContactNumber ||
       !this.newDeviceModel ||
       !this.newIssueDescription
     ) {
-      this.toastService.showError('Please fill in all required fields!'); // 💡 REPLACED ALERT WITH TOAST
+      this.toastService.showError('Please fill in all required fields!');
       return;
     }
 
     this.isSaving = true;
 
-    // Notice: We don't send 'status' here, because our Backend automatically sets it to PENDING!
     const payload = {
       customerName: this.newCustomerName,
       contactNumber: this.newContactNumber,
@@ -108,12 +114,12 @@ export class RepairJobComponent implements OnInit {
 
     this.repairJobService.saveRepairJob(payload).subscribe({
       next: () => {
-        this.toastService.showSuccess('New repair job logged successfully!'); // 💡 SUCCESS ANIMATION TRIGGER
+        this.toastService.showSuccess('New repair job logged successfully!');
         this.resetAddForm();
         this.loadRepairJobs();
       },
       error: (err: any) => {
-        this.toastService.showError('Failed to save the repair job.'); // 💡 ERROR ANIMATION TRIGGER
+        this.toastService.showError('Failed to save the repair job.');
         this.isSaving = false;
         console.error(err);
       },
@@ -147,17 +153,17 @@ export class RepairJobComponent implements OnInit {
       deviceModel: this.editDeviceModel,
       issueDescription: this.editIssueDescription,
       estimatedCost: this.editEstimatedCost,
-      status: this.editStatus, // Sends the updated workflow status
+      status: this.editStatus,
     };
 
     this.repairJobService.updateRepairJob(this.editRepairId, payload).subscribe({
       next: () => {
-        this.toastService.showSuccess('Repair job updated successfully!'); // 💡 SUCCESS ANIMATION TRIGGER
+        this.toastService.showSuccess('Repair job updated successfully!');
         this.isUpdating = false;
         this.loadRepairJobs();
       },
       error: (err: any) => {
-        this.toastService.showError('Failed to update the repair job.'); // 💡 ERROR ANIMATION TRIGGER
+        this.toastService.showError('Failed to update the repair job.');
         this.isUpdating = false;
         console.error(err);
       },
@@ -172,15 +178,37 @@ export class RepairJobComponent implements OnInit {
     if (confirm('Are you sure you want to permanently delete this repair record?')) {
       this.repairJobService.deleteRepairJob(id).subscribe({
         next: () => {
-          this.toastService.showSuccess('Repair job deleted successfully!'); // 💡 SUCCESS ANIMATION TRIGGER
+          this.toastService.showSuccess('Repair job deleted successfully!');
           this.loadRepairJobs();
         },
         error: (err: any) => {
-          this.toastService.showError('Failed to delete the repair job.'); // 💡 ERROR ANIMATION TRIGGER
+          this.toastService.showError('Failed to delete the repair job.');
           console.error(err);
         },
       });
     }
+  }
+
+  /**
+   * 💡 NEW: Prepares the repair job details and generates the secure tracking URL
+   * before triggering the browser's native print dialog for the receipt.
+   */
+  printReceipt(job: any): void {
+    if (!job.trackingCode) {
+      this.toastService.showWarning('Tracking code not found for this legacy job.');
+      return;
+    }
+
+    this.selectedPrintJob = job;
+
+    // Construct the absolute tracking URL pointing to the future tracking page component.
+    // Example: http://localhost:4200/track/550e8400-e29b-41d4-a716-446655440000
+    this.currentTrackingUrl = `${window.location.origin}/track/${job.trackingCode}`;
+
+    // Allow Angular a brief moment to render the QR Code DOM element before opening the print dialog
+    setTimeout(() => {
+      window.print();
+    }, 150);
   }
 
   /**
