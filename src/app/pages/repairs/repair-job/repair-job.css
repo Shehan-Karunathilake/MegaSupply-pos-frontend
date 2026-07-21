@@ -1,6 +1,7 @@
 /* =========================================================
    REPAIR JOBS STYLES (Professional SaaS Layout)
    Ensures UI consistency with Inventory and Category modules.
+   Now includes thermal printer media queries for QR receipts.
    @author K.A.S.S. Karunathillake (Reg: 123598878)
 ========================================================= */
 
@@ -120,6 +121,17 @@
   color: #ffffff;
 }
 
+/* Secondary Button (e.g., Print) */
+.btn-secondary {
+  color: #475569;
+  background-color: rgba(100, 116, 139, 0.1);
+  border: 1px solid transparent;
+}
+.btn-secondary:hover {
+  background-color: #475569;
+  color: #ffffff;
+}
+
 /* Delete Button */
 .btn-delete {
   color: #ef4444;
@@ -180,4 +192,51 @@
   border-color: #3b82f6;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
   outline: none;
+}
+
+/* ==========================================================================
+   PRINT MEDIA QUERIES (THERMAL RECEIPT CONFIGURATION)
+   ========================================================================== */
+
+/* 1. Hide the print section on regular desktop screens */
+.print-only {
+  display: none !important;
+}
+
+/* Actions to take ONLY when the browser's Print window is open */
+@media print {
+  /* 2. Hide the main web application UI completely */
+  .hide-on-print {
+    display: none !important;
+  }
+
+  /* 3. Show ONLY the receipt layout */
+  .print-only {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #000; /* Black ink for thermal printers */
+  }
+
+  /* 4. Remove default browser headers, footers, and margins */
+  @page {
+    margin: 0;
+  }
+
+  body {
+    margin: 10px; /* Small margin for the thermal paper edge */
+    background-color: #fff;
+  }
+
+  /* 5. Ensure QR code and text remain centered on the paper */
+  .receipt-header, .receipt-footer, .qr-container {
+    text-align: center !important;
+  }
+
+  .qr-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 }
