@@ -1,0 +1,106 @@
+<!--
+  ==========================================================================
+  PUBLIC REPAIR TRACKING PORTAL (MOBILE-FIRST UI)
+  ==========================================================================
+  This view is specifically designed for mobile devices, allowing customers
+  to track their repair status on-the-go after scanning the receipt QR code.
+  @author K.A.S.S. Karunathillake (Reg: 123598878)
+-->
+<div class="tracking-container">
+
+  <!-- ==========================================
+       BRANDING & HEADER
+  =========================================== -->
+  <div class="header-card text-center">
+    <h1 class="shop-name">Mega Supply</h1>
+    <p class="text-white-50 mb-0">Live Repair Tracking Portal</p>
+  </div>
+
+  <!-- ==========================================
+       LOADING STATE UX
+       Displayed while fetching data from the backend public API.
+  =========================================== -->
+  <div *ngIf="isLoading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-3 text-muted fw-bold">Connecting to tracking server...</p>
+  </div>
+
+  <!-- ==========================================
+       ERROR STATE UX
+       Displayed if the UUID is invalid, manipulated, or expired.
+  =========================================== -->
+  <div *ngIf="errorMessage" class="alert alert-danger shadow-sm text-center mx-3 mt-4" style="border-radius: 12px;">
+    <i class="fs-1 d-block mb-2">⚠️</i>
+    <strong>{{ errorMessage }}</strong><br>
+    <small>Please contact the shop if you believe this is an error.</small>
+  </div>
+
+  <!-- ==========================================
+       MAIN CONTENT: REPAIR JOB DETAILS
+       Rendered only when data is successfully retrieved.
+  =========================================== -->
+  <div *ngIf="!isLoading && jobDetails" class="content-card shadow">
+
+    <!-- Device & Customer Overview -->
+    <div class="job-info mb-4 text-center">
+      <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Job ID: #{{ jobDetails.repairId }}</span>
+      <h3 class="fw-bold text-dark mt-2">{{ jobDetails.deviceModel }}</h3>
+      <p class="text-muted mb-0">Customer: <strong>{{ jobDetails.customerName }}</strong></p>
+    </div>
+
+    <!-- ==========================================
+         INTERACTIVE STATUS TIMELINE
+         Dynamically applies CSS classes based on the backend Enum state.
+    =========================================== -->
+    <div class="timeline-container my-5">
+
+      <!-- Step 1: Pending / Received -->
+      <div class="timeline-step" [ngClass]="getStepStatus('PENDING')">
+        <div class="step-icon">1</div>
+        <p class="step-text">Received<br><small>Pending</small></p>
+      </div>
+
+      <div class="timeline-line" [ngClass]="getStepStatus('IN_PROGRESS')"></div>
+
+      <!-- Step 2: In Progress / Diagnosing -->
+      <div class="timeline-step" [ngClass]="getStepStatus('IN_PROGRESS')">
+        <div class="step-icon">2</div>
+        <p class="step-text">Diagnosing<br><small>In Progress</small></p>
+      </div>
+
+      <div class="timeline-line" [ngClass]="getStepStatus('COMPLETED')"></div>
+
+      <!-- Step 3: Completed / Fixed -->
+      <div class="timeline-step" [ngClass]="getStepStatus('COMPLETED')">
+        <div class="step-icon">3</div>
+        <p class="step-text">Fixed!<br><small>Completed</small></p>
+      </div>
+
+      <div class="timeline-line" [ngClass]="getStepStatus('DELIVERED')"></div>
+
+      <!-- Step 4: Delivered / Collected -->
+      <div class="timeline-step" [ngClass]="getStepStatus('DELIVERED')">
+        <div class="step-icon">4</div>
+        <p class="step-text">Collected<br><small>Delivered</small></p>
+      </div>
+
+    </div>
+
+    <!-- Reported Issue Context -->
+    <div class="issue-box p-3 mt-4">
+      <h6 class="fw-bold text-primary mb-1">Reported Issue</h6>
+      <p class="text-muted font-sm mb-0">{{ jobDetails.issueDescription }}</p>
+    </div>
+
+    <!-- ==========================================
+         CONTEXTUAL CALL TO ACTION
+         Alerts the customer specifically when the device is ready to collect.
+    =========================================== -->
+    <div class="mt-4 text-center" *ngIf="jobDetails.status === 'COMPLETED'">
+      <div class="alert alert-success fw-bold border-0 shadow-sm">
+        🎉 Good News! Your device is ready for collection.
+      </div>
+    </div>
+
+  </div>
+</div>
