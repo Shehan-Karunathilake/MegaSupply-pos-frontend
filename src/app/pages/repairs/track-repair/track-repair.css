@@ -1,0 +1,130 @@
+/* ==========================================================================
+   PUBLIC REPAIR TRACKING PORTAL STYLES (MOBILE-FIRST)
+   ==========================================================================
+   Optimized for smartphone viewing to provide a seamless customer experience
+   when tracking repair jobs via scanned QR codes.
+
+   @author K.A.S.S. Karunathillake (Reg: 123598878)
+   ========================================================================== */
+
+/* --- Global Container & Layout --- */
+.tracking-container {
+  background-color: #f1f5f9; /* Soft slate background for contrast */
+  min-height: 100vh;
+  padding-bottom: 2rem;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* --- Header & Branding --- */
+.header-card {
+  background: linear-gradient(135deg, #1e293b, #334155); /* Deep slate gradient */
+  color: white;
+  padding: 3rem 1rem 4rem 1rem;
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+}
+
+.shop-name {
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+/* --- Main Content Cards --- */
+.content-card {
+  background: white;
+  border-radius: 20px;
+  /* Negative top margin pulls the card up to overlap the header gradient */
+  margin: -40px 1rem 0 1rem;
+  padding: 2rem 1.5rem;
+}
+
+.issue-box {
+  background-color: #f8fafc;
+  border-left: 4px solid #3b82f6; /* Ocean blue accent */
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   INTERACTIVE TIMELINE COMPONENTS
+   ========================================================================== */
+
+/* Container aligning the steps horizontally */
+.timeline-container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* Individual wrapper for each chronological step */
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2; /* Ensures icons sit above the connecting lines */
+  width: 25%;
+}
+
+/* Default (Pending) state for step indicators */
+.step-icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background-color: #e2e8f0;
+  color: #94a3b8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  margin-bottom: 8px;
+  transition: all 0.3s ease;
+  border: 3px solid white; /* Creates a clean cutout effect against lines */
+}
+
+/* Typography for the step labels */
+.step-text {
+  font-size: 0.75rem;
+  text-align: center;
+  color: #94a3b8;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Connecting lines between steps */
+.timeline-line {
+  height: 4px;
+  background-color: #e2e8f0;
+  flex-grow: 1;
+  margin-top: 16px; /* Aligns horizontally with the center of the icons */
+  z-index: 1;
+  transition: background-color 0.3s ease;
+}
+
+/* ==========================================================================
+   TIMELINE STATE MODIFIERS
+   Dynamically applied via Angular [ngClass] based on backend Enum data.
+   ========================================================================== */
+
+/* 1. Completed State (Emerald Green) */
+.completed-step .step-icon {
+  background-color: #10b981;
+  color: white;
+}
+.completed-step .step-text {
+  color: #10b981;
+}
+/* Illuminates the line immediately following a completed step */
+.completed-step + .timeline-line,
+.completed-step.timeline-line {
+  background-color: #10b981;
+}
+
+/* 2. Active/In-Progress State (Ocean Blue) */
+.active-step .step-icon {
+  background-color: #3b82f6;
+  color: white;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); /* Soft blue glow */
+}
+.active-step .step-text {
+  color: #3b82f6;
+}
