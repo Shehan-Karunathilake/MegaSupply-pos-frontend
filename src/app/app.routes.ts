@@ -8,6 +8,9 @@ import { RepairJobComponent } from './pages/repairs/repair-job/repair-job';
 import { BillingComponent } from './pages/billing/billing';
 import { OrderHistoryComponent } from './pages/order-history/order-history';
 
+// Importing the newly created Return component for the refund process
+import { ReturnComponent } from './pages/return/return';
+
 // Importing the public tracking component to render the customer-facing UI
 import { TrackRepairComponent } from './pages/repairs/track-repair/track-repair';
 
@@ -29,10 +32,13 @@ export const routes: Routes = [
   { path: 'inventory/mobile-phones', component: MobilePhoneComponent },
   { path: 'inventory/accessories', component: AccessoryComponent },
 
-  // Core POS & Repair Operations (Protected)
+  // Core POS, Repair & Financial Operations (Protected)
   { path: 'repairs', component: RepairJobComponent },
   { path: 'billing', component: BillingComponent },
   { path: 'order-history', component: OrderHistoryComponent },
+
+  // 💡 NEW: Dedicated route for processing returns and financial refunds
+  { path: 'returns', component: ReturnComponent },
 
   // Public Customer Route: Repair Tracking via QR code UUID.
   // The ':trackingCode' acts as a dynamic URL parameter extracted by the TrackRepairComponent.
