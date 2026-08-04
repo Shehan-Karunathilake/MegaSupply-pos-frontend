@@ -1,0 +1,81 @@
+<!--
+  ====================================================================
+  RETURN & REFUND MANAGEMENT UI (ENTERPRISE LIGHT THEME)
+  ====================================================================
+-->
+<div class="container-fluid px-4 py-4">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><span class="fs-4 me-2">↩️</span> Process Returns & Refunds</h2>
+  </div>
+
+  <!-- Security Warning for Unauthorized Users -->
+  <div *ngIf="!isAdmin" class="alert alert-danger shadow-sm border-0 rounded d-flex align-items-center p-4">
+    <i class="fs-1 me-3">🔒</i>
+    <div>
+      <h5 class="fw-bold mb-1">Access Denied</h5>
+      <p class="mb-0">Only Administrators have the required security clearance to process financial refunds and modify past transactions.</p>
+    </div>
+  </div>
+
+  <!-- Main Return Form (Visible to Admins Only) -->
+  <div class="enterprise-card col-lg-8 mx-auto shadow-sm" *ngIf="isAdmin">
+    <div class="card-header bg-white border-bottom p-4">
+      <h5 class="mb-0 fw-bold text-primary-dark">Digital Credit Note / Refund Form</h5>
+      <small class="text-muted">Process customer returns to adjust inventory and financial ledgers automatically.</small>
+    </div>
+
+    <div class="card-body p-4 bg-light bg-opacity-50">
+
+      <div class="row">
+        <div class="col-md-6 mb-4 text-start">
+          <label class="form-label text-muted fw-bold font-sm">Original Order ID <span class="text-danger">*</span></label>
+          <input type="number" class="form-control custom-input fw-bold text-primary" [(ngModel)]="returnRequest.orderId" placeholder="e.g., 105">
+        </div>
+        <div class="col-md-6 mb-4 text-start">
+          <label class="form-label text-muted fw-bold font-sm">Item Type <span class="text-danger">*</span></label>
+          <select class="form-select custom-input fw-bold" [(ngModel)]="returnRequest.itemType">
+            <option value="MOBILE_PHONE">📱 Mobile Phone</option>
+            <option value="ACCESSORY">🎧 Accessory</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-4 text-start">
+          <label class="form-label text-muted fw-bold font-sm">Returned Item ID <span class="text-danger">*</span></label>
+          <input type="number" class="form-control custom-input" [(ngModel)]="returnRequest.itemId" placeholder="Device or Accessory ID">
+        </div>
+        <div class="col-md-6 mb-4 text-start">
+          <label class="form-label text-muted fw-bold font-sm">Returned Quantity <span class="text-danger">*</span></label>
+          <input type="number" class="form-control custom-input fw-bold" [(ngModel)]="returnRequest.returnedQuantity" min="1">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12 mb-4 text-start">
+          <label class="form-label text-muted fw-bold font-sm">Total Refund Amount (Rs.) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control custom-input border-danger border-opacity-50 text-danger fw-bold fs-5" [(ngModel)]="returnRequest.refundAmount" placeholder="0.00">
+          <small class="text-muted mt-1 d-block">This amount will be deducted from the total revenue.</small>
+        </div>
+      </div>
+
+      <div class="mb-2 text-start">
+        <label class="form-label text-muted fw-bold font-sm">Return Reason / Remarks</label>
+        <textarea class="form-control custom-input" rows="3" [(ngModel)]="returnRequest.returnReason" placeholder="State the reason for return (e.g., Factory Defect, Customer changed mind)..."></textarea>
+      </div>
+
+    </div>
+
+    <!-- Action Footer -->
+    <div class="card-footer bg-white p-4 border-top text-end">
+      <button class="btn action-btn btn-cancel me-2 px-4" (click)="resetForm()">Clear Form</button>
+      <button class="btn action-btn btn-submit px-5"
+              (click)="processReturn()"
+              [disabled]="isProcessing || !returnRequest.orderId || !returnRequest.itemId || !returnRequest.refundAmount">
+        {{ isProcessing ? 'Processing Refund...' : 'Confirm Return & Refund' }}
+      </button>
+    </div>
+  </div>
+</div>
