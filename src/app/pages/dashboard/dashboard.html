@@ -112,6 +112,11 @@
         <div class="d-grid gap-3 px-3 mt-auto">
           <button class="btn btn-billing-primary text-white fw-bold rounded-pill shadow-sm" routerLink="/billing">🛒 Open POS</button>
           <button class="btn btn-billing-outline fw-bold rounded-pill" routerLink="/order-history">📜 View History</button>
+
+          <!-- 💡 NEW: Dedicated action for administrative return processing -->
+          <button *ngIf="isAdmin" class="btn btn-outline-danger fw-bold rounded-pill shadow-sm mt-2" routerLink="/returns">
+            ↩️ Process Returns
+          </button>
         </div>
       </div>
     </div>
