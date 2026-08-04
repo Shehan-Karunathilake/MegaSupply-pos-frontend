@@ -1,0 +1,76 @@
+/* =========================================================
+   RETURN & REFUND STYLES (Professional SaaS Layout)
+========================================================= */
+
+/* Main Data Card Styling */
+.enterprise-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+}
+
+/* Typography Enhancements */
+.page-title {
+  color: #0f172a;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.text-primary-dark {
+  color: #1e293b;
+}
+
+.font-sm {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Form Inputs */
+.custom-input {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-input:focus {
+  border-color: #ef4444; /* Focus turns red to indicate a sensitive financial action */
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+  outline: none;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+.action-btn {
+  border-radius: 50rem;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btn-cancel {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+.btn-cancel:hover {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+/* Submit Button styled in Red to indicate Financial Deduction */
+.btn-submit {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+.btn-submit:hover:not(:disabled) {
+  background-color: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.25);
+}
