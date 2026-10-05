@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 
 /**
@@ -12,7 +13,7 @@ import { Observable } from 'rxjs';
 })
 export class AuthService {
   // Base URL pointing directly to the Spring Boot authentication controller
-  private baseUrl = 'http://localhost:8080/api/v1/auth';
+  private baseUrl = `${environment.apiUrl}/auth`;
 
   // Injecting HttpClient to enable HTTP communication capabilities
   constructor(private http: HttpClient) {}
