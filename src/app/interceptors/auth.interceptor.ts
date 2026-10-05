@@ -55,7 +55,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       // If the backend rejects the token (401/403) AND the request is not related to login/refresh operations
       if (
-        (error.status === 401 || error.status === 403) &&
+        error.status === 401 &&
         !req.url.includes('auth/refresh-token') &&
         !req.url.includes('auth/login')
       ) {
