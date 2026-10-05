@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { environment } from '../../environments/environment';
 /**
  * Service responsible for managing HTTP communications with the Repair Job backend REST API.
  * Handles the retrieval, creation, modification, deletion, and public tracking of mobile repair records.
@@ -13,7 +13,7 @@ import { Observable } from 'rxjs';
 })
 export class RepairJobService {
   /** The base URL for the authenticated repair job API endpoints on the backend */
-  private baseUrl = 'http://localhost:8080/api/v1/repair-job';
+  private baseUrl = `${environment.apiUrl}/repair-job`;
 
   constructor(private http: HttpClient) {}
 
@@ -82,6 +82,6 @@ export class RepairJobService {
    * @returns {Observable<any>} An observable containing the StandardResponse with job details.
    */
   getRepairJobByTrackingCode(trackingCode: string): Observable<any> {
-    return this.http.get(`http://localhost:8081/api/v1/public/track-repair/${trackingCode}`);
+    return this.http.get(`${environment.apiUrl}/public/track-repair/${trackingCode}`);
   }
 }

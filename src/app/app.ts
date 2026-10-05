@@ -9,4 +9,10 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly title = signal('MS-pos-frontend');
+
+  constructor() {
+    // Apply the saved theme on every page, right when the app starts
+    const savedTheme = localStorage.getItem('mega-supply-theme');
+    document.body.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+  }
 }

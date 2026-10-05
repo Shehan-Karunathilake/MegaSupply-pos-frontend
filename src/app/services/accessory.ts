@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 
 /**
@@ -12,7 +13,7 @@ import { Observable } from 'rxjs';
 })
 export class AccessoryService {
   // The base URL for the accessory API endpoints on the backend
-  private baseUrl = 'http://localhost:8080/api/v1/accessory';
+  private baseUrl = `${environment.apiUrl}/accessory`;
 
   constructor(private http: HttpClient) {}
 

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 
 /**
@@ -12,7 +13,7 @@ import { Observable } from 'rxjs';
 })
 export class MobilePhoneService {
   // The base URL for the mobile phone API endpoints on the backend
-  private baseUrl = 'http://localhost:8080/api/v1/mobile-phone';
+  private baseUrl = `${environment.apiUrl}/mobile-phone`;
 
   constructor(private http: HttpClient) {}
 

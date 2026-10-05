@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 
 /**
@@ -12,7 +13,7 @@ import { Observable } from 'rxjs';
 })
 export class CategoryService {
   // Base API URL for category operations
-  private baseUrl = 'http://localhost:8080/api/v1/categories';
+  private baseUrl = `${environment.apiUrl}/categories`;
 
   constructor(private http: HttpClient) {}
 

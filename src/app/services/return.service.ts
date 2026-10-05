@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 /**
  * Data Transfer Object defining the structure of the return request payload.
@@ -35,7 +36,7 @@ export interface StandardResponse {
 })
 export class ReturnService {
   // Base URL for the return processing API endpoint
-  private readonly apiUrl = 'http://localhost:8080/api/v1/returns';
+  private readonly apiUrl = `${environment.apiUrl}/returns`;
 
   /**
    * Constructor-based dependency injection for the Angular HttpClient.
