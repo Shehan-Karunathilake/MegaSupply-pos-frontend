@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2';
 
+
 /**
  * Global Utility Service for rendering elegant, non-intrusive Toast notifications.
  * Wraps the SweetAlert2 library to provide a standardized alert interface across the application.

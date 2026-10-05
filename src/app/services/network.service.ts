@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
+
 /**
  * Core service to monitor the application's real-time network connectivity status.
  * Essential for triggering Progressive Web App (PWA) offline billing workflows.
