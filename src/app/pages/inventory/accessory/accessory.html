@@ -11,6 +11,9 @@
     <h2 class="page-title">Accessory Management</h2>
 
     <div class="d-flex gap-2 align-items-center">
+
+      <ng-container *ngIf="isAdmin">
+
       <!-- Hidden File Input -->
       <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv" style="display: none;">
 
@@ -18,7 +21,7 @@
       <button class="btn action-btn btn-csv-select shadow-sm d-flex align-items-center"
               (click)="fileInput.click()"
               [disabled]="isUploading"
-              title="Select a CSV file to import accessories in bulk">
+              title="CSV columns: Brand, ItemName, CategoryID, SellingPrice, Stock, BuyingPrice (first row = header)">
         <span class="me-2 fs-6">📁</span>
         {{ selectedFile ? selectedFile.name : 'Select CSV' }}
       </button>
@@ -29,9 +32,10 @@
               [disabled]="isUploading">
         {{ isUploading ? 'Uploading...' : '📤 Upload Data' }}
       </button>
+      </ng-container>
 
       <!-- Add New Accessory Button -->
-      <button class="btn btn-add-new shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#addAccModal">
+      <button *ngIf="isAdmin" class="btn btn-add-new shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#addAccModal">
         <i class="fs-6 me-1">+</i> Add New Accessory
       </button>
     </div>
@@ -72,7 +76,7 @@
           <th>Barcode</th>
           <th>Brand</th>
           <th>Item Name</th>
-          <th>Cost (Rs.)</th>
+          <th *ngIf="isAdmin">Cost (Rs.)</th>
           <th>Price (Rs.)</th>
           <th>Stock</th>
           <th>Category</th>
@@ -96,7 +100,7 @@
           <td class="text-primary fw-bold">{{ acc.barcode }}</td>
           <td class="fw-bold text-primary-dark">{{ acc.brand }}</td>
           <td class="fw-medium text-secondary">{{ acc.itemName }}</td>
-          <td class="fw-bold text-danger">{{ acc.buyingPrice | number:'1.2-2' }}</td>
+          <td *ngIf="isAdmin" class="fw-bold text-danger">{{ acc.buyingPrice | number:'1.2-2' }}</td>
           <td class="fw-bold text-success">{{ acc.sellingPrice | number:'1.2-2' }}</td>
           <td>
             <span class="badge rounded-pill px-3 py-2" [ngClass]="acc.stockQuantity > 0 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'">
@@ -111,7 +115,7 @@
           <td class="text-center" style="white-space: nowrap;">
             <!-- Modern Action Buttons -->
             <button class="btn action-btn btn-print me-2" (click)="printBarcode(acc)" title="Print Barcode Sticker">🖨️ Print</button>
-            <button class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editAccModal" (click)="openEditModal(acc)">Edit</button>
+            <button *ngIf="isAdmin" class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editAccModal" (click)="openEditModal(acc)">Edit</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deleteAccessory(acc.accessoryId)">Delete</button>
           </td>
         </tr>

@@ -222,8 +222,10 @@ export class AccessoryComponent implements OnInit {
       },
       error: (err: any) => {
         this.isUploading = false;
+        // Show the server's reason, e.g. "Line 4: CategoryID, SellingPrice, Stock and BuyingPrice must be valid numbers."
         this.toastService.showError(
-          'Failed to upload the CSV file. Please ensure it follows the correct format.',
+          err.error?.message ||
+            'Failed to upload the CSV file. Please ensure it follows the correct format.',
         );
         console.error('Error uploading CSV file:', err);
       },
