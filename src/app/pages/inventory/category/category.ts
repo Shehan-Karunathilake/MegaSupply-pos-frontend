@@ -25,6 +25,9 @@ export class Category implements OnInit {
 
   // UI state management variables
   isLoading: boolean = true;
+
+  /** True only for administrators; controls who sees the Add / Edit / Delete buttons. */
+  isAdmin: boolean = false;
   errorMessage: string = '';
 
   // Form state variables for adding a NEW category
@@ -53,6 +56,7 @@ export class Category implements OnInit {
    * Lifecycle hook that runs automatically upon component initialization.
    */
   ngOnInit(): void {
+    this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
     this.loadCategories();
   }
 

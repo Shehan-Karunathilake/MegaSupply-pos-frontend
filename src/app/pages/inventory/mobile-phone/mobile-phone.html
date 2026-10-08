@@ -9,7 +9,7 @@
   <!-- Page Header -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="page-title">Mobile Phone Management</h2>
-    <button class="btn btn-add-new shadow-sm" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
+    <button *ngIf="isAdmin" class="btn btn-add-new shadow-sm" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
       <i class="fs-6 me-1">+</i> Add New Phone
     </button>
   </div>
@@ -51,7 +51,7 @@
           <th scope="col">Brand</th>
           <th scope="col">Model</th>
           <th scope="col">IMEI Number</th>
-          <th scope="col">Cost (Rs.)</th>
+          <th scope="col" *ngIf="isAdmin">Cost (Rs.)</th>
           <th scope="col">Price (Rs.)</th>
           <th scope="col">Stock</th>
           <th scope="col">Category</th>
@@ -75,7 +75,7 @@
           <td class="fw-bold text-primary-dark">{{ phone.brand }}</td>
           <td class="fw-medium text-secondary">{{ phone.model }}</td>
           <td class="text-muted">{{ phone.imeiNumber }}</td>
-          <td class="fw-bold text-danger">{{ phone.buyingPrice | number:'1.2-2' }}</td>
+          <td *ngIf="isAdmin" class="fw-bold text-danger">{{ phone.buyingPrice | number:'1.2-2' }}</td>
           <td class="fw-bold text-success">{{ phone.sellingPrice | number:'1.2-2' }}</td>
           <td>
             <span class="badge rounded-pill px-3 py-2" [ngClass]="phone.stockQuantity > 0 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'">
@@ -89,7 +89,7 @@
           </td>
           <td class="text-center">
             <!-- Modern Action Buttons -->
-            <button class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editPhoneModal" (click)="openEditModal(phone)">Edit</button>
+            <button *ngIf="isAdmin" class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editPhoneModal" (click)="openEditModal(phone)">Edit</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deletePhone(phone.phoneId)">Delete</button>
           </td>
         </tr>

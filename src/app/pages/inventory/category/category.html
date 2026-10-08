@@ -9,7 +9,7 @@
   <!-- Page Header -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="page-title">Category Management</h2>
-    <button class="btn btn-add-new shadow-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+    <button *ngIf="isAdmin" class="btn btn-add-new shadow-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
       <i class="fs-6 me-1">+</i> Add New Category
     </button>
   </div>
@@ -56,8 +56,8 @@
           <td class="text-muted">{{ cat.description || 'No description provided' }}</td>
           <td class="text-center">
             <!-- Modern Action Buttons -->
-            <button class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editCategoryModal" (click)="openEditModal(cat)">Edit</button>
-            <button class="btn action-btn btn-delete" (click)="deleteCategory(cat.categoryId || cat.id)">Delete</button>
+            <button *ngIf="isAdmin" class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editCategoryModal" (click)="openEditModal(cat)">Edit</button>
+            <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deleteCategory(cat.categoryId || cat.id)">Delete</button>
           </td>
         </tr>
         </tbody>
