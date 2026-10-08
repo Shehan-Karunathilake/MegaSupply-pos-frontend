@@ -1,6 +1,8 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { from, of } from 'rxjs';
+import { concatMap, catchError, tap } from 'rxjs/operators';
 
 // Importing the data services, UI notification utility, and network monitor
 import { OrderService } from '../../services/order';
@@ -24,7 +26,6 @@ import { NetworkService } from '../../services/network.service';
   styleUrl: './billing.css',
 })
 export class BillingComponent implements OnInit {
-
   // ==========================================
   // INVENTORY & CART STATE
   // ==========================================
@@ -67,6 +68,10 @@ export class BillingComponent implements OnInit {
   /** The final payable amount after all deductions. */
   netTotal: number = 0;
 
+  /** Loyalty points the cashier applied as a discount, and which customer they belong to. */
+  loyaltyRedeemPoints: number = 0;
+  loyaltyCustomerId: number | null = null;
+
   // ==========================================
   // PAYMENT, PROCESSING & NETWORK STATE
   // ==========================================
@@ -95,7 +100,7 @@ export class BillingComponent implements OnInit {
     private orderService: OrderService,
     private accessoryService: AccessoryService,
     private toastService: ToastService,
-    private networkService: NetworkService
+    private networkService: NetworkService,
   ) {}
 
   /**
@@ -106,7 +111,7 @@ export class BillingComponent implements OnInit {
     this.loadInitialData();
 
     // Subscribe to real-time network changes to immediately update the UI
-    this.networkService.isOnline$.subscribe(isOnline => {
+    this.networkService.isOnline$.subscribe((isOnline) => {
       // If NOT online, toggle Offline Mode to TRUE
       this.isOfflineMode = !isOnline;
 
@@ -164,7 +169,9 @@ export class BillingComponent implements OnInit {
     let itemFound = false;
 
     // Search in Mobile Phones
-    const phone = this.mobilePhones.find(p => p.imeiNumber === scannedCode || p.barcode === scannedCode);
+    const phone = this.mobilePhones.find(
+      (p) => p.imeiNumber === scannedCode || p.barcode === scannedCode,
+    );
     if (phone) {
       this.processItemIntoCart(phone, 'phone', 1);
       itemFound = true;
@@ -172,7 +179,7 @@ export class BillingComponent implements OnInit {
 
     // Search in Accessories
     if (!itemFound) {
-      const accessory = this.accessories.find(a => a.barcode === scannedCode);
+      const accessory = this.accessories.find((a) => a.barcode === scannedCode);
       if (accessory) {
         this.processItemIntoCart(accessory, 'accessory', 1);
         itemFound = true;
@@ -201,7 +208,8 @@ export class BillingComponent implements OnInit {
   }
 
   addManualAccessory(): void {
-    if (!this.selectedAccessoryId) return this.toastService.showWarning('Please select an accessory!');
+    if (!this.selectedAccessoryId)
+      return this.toastService.showWarning('Please select an accessory!');
     if (this.orderQty < 1) return this.toastService.showWarning('Quantity must be at least 1!');
     const accessory = this.accessories.find((a) => a.accessoryId == this.selectedAccessoryId);
     if (accessory) this.processItemIntoCart(accessory, 'accessory', this.orderQty);
@@ -223,12 +231,16 @@ export class BillingComponent implements OnInit {
     const cost = item.buyingPrice || 0;
     const name = isPhone ? `${item.brand} ${item.model}` : `${item.brand} ${item.itemName}`;
 
-    if (qty > stock) return this.toastService.showWarning(`Not enough stock! Only ${stock} available.`);
+    if (qty > stock)
+      return this.toastService.showWarning(`Not enough stock! Only ${stock} available.`);
 
-    const existingItem = this.cart.find((c) => isPhone ? c.phoneId === itemId : c.accessoryId === itemId);
+    const existingItem = this.cart.find((c) =>
+      isPhone ? c.phoneId === itemId : c.accessoryId === itemId,
+    );
 
     if (existingItem) {
-      if (existingItem.orderQty + qty > stock) return this.toastService.showWarning(`Cannot add more. Exceeds stock!`);
+      if (existingItem.orderQty + qty > stock)
+        return this.toastService.showWarning(`Cannot add more. Exceeds stock!`);
       existingItem.orderQty += qty;
       existingItem.quantity = existingItem.orderQty;
       existingItem.subTotal = existingItem.orderQty * existingItem.unitPrice;
@@ -297,7 +309,9 @@ export class BillingComponent implements OnInit {
    */
   applyLoyaltyPoints(): void {
     if (!this.selectedCustomerId) {
-      this.toastService.showWarning('Please select a customer first to check and apply loyalty points.');
+      this.toastService.showWarning(
+        'Please select a customer first to check and apply loyalty points.',
+      );
       return;
     }
 
@@ -308,11 +322,19 @@ export class BillingComponent implements OnInit {
       this.discountValue = customer.loyaltyPoints;
       this.discountType = 'FLAT';
 
+      // Remember what was redeemed so the server can verify and deduct the points
+      this.loyaltyRedeemPoints = customer.loyaltyPoints;
+      this.loyaltyCustomerId = customer.customerId;
+
       this.calculateTotal();
-      this.toastService.showSuccess(`Success! ${customer.loyaltyPoints} Loyalty points applied as a flat discount.`);
+      this.toastService.showSuccess(
+        `Success! ${customer.loyaltyPoints} Loyalty points applied as a flat discount.`,
+      );
     } else {
       const currentPoints = customer?.loyaltyPoints || 0;
-      this.toastService.showWarning(`Insufficient points. Customer only has ${currentPoints} points (Minimum 100 required to redeem).`);
+      this.toastService.showWarning(
+        `Insufficient points. Customer only has ${currentPoints} points (Minimum 100 required to redeem).`,
+      );
     }
   }
 
@@ -327,8 +349,10 @@ export class BillingComponent implements OnInit {
         cartItems: [...this.cart],
         discountType: this.discountType,
         discountValue: this.discountValue,
+        loyaltyRedeemPoints: this.loyaltyRedeemPoints,
+        loyaltyCustomerId: this.loyaltyCustomerId,
         paymentMethod: this.paymentMethod,
-        total: this.netTotal
+        total: this.netTotal,
       });
 
       this.clearActiveCart();
@@ -344,6 +368,8 @@ export class BillingComponent implements OnInit {
     this.selectedCustomerId = savedBill.customerId;
     this.discountType = savedBill.discountType || 'FLAT';
     this.discountValue = savedBill.discountValue || 0;
+    this.loyaltyRedeemPoints = savedBill.loyaltyRedeemPoints || 0;
+    this.loyaltyCustomerId = savedBill.loyaltyCustomerId ?? null;
     this.paymentMethod = savedBill.paymentMethod || 'CASH';
 
     this.calculateTotal();
@@ -361,16 +387,17 @@ export class BillingComponent implements OnInit {
    * If online, it proceeds to the backend API as normal.
    */
   placeOrder(): void {
-    if (!this.selectedCustomerId) return this.toastService.showWarning('Please select a customer first!');
+    if (!this.selectedCustomerId)
+      return this.toastService.showWarning('Please select a customer first!');
     if (this.cart.length === 0) return this.toastService.showWarning('Your cart is empty!');
 
     this.isProcessing = true;
 
     // 1. Profit Calculation Logic
     let totalOrderProfit = 0;
-    this.cart.forEach(item => {
+    this.cart.forEach((item) => {
       const margin = item.unitPrice - (item.buyingPrice || 0);
-      totalOrderProfit += (margin * item.orderQty);
+      totalOrderProfit += margin * item.orderQty;
     });
 
     totalOrderProfit = totalOrderProfit - this.discountAmount;
@@ -388,18 +415,22 @@ export class BillingComponent implements OnInit {
 
     // 3. Prepare Final Payload
     const payload = {
+      clientOrderId: crypto.randomUUID(),
       customerId: this.selectedCustomerId,
       totalAmount: this.netTotal,
       discountAmount: this.discountAmount,
+      // Points only count for the customer they were applied to, and never more than the discount covers
+      loyaltyPointsRedeemed:
+        this.loyaltyCustomerId === this.selectedCustomerId
+          ? Math.min(this.loyaltyRedeemPoints, Math.floor(this.discountAmount))
+          : 0,
       paymentMethod: this.paymentMethod,
       totalProfit: totalOrderProfit,
       orderDetails: orderDetailsPayload,
-      timestamp: new Date().getTime() // Critical: Appended to track offline insertion order
+      timestamp: new Date().getTime(),
     };
-
     // 4. THE PWA OFFLINE LOGIC BRANCH
     if (this.networkService.isOnline) {
-
       // -> Normal Online Flow (Internet is active)
       this.orderService.placeOrder(payload).subscribe({
         next: () => {
@@ -408,14 +439,15 @@ export class BillingComponent implements OnInit {
           this.loadInitialData(); // Refresh true inventory from DB
         },
         error: (err: any) => {
-          this.toastService.showError('Failed to place order. Please try again.');
+          // Show the server's own reason (stock, discount limit, loyalty points...) when it gave one
+          const reason =
+            err.status === 400 ? err.error?.message : err.status === 404 ? err.error?.data : null;
+          this.toastService.showError(reason || 'Failed to place order. Please try again.');
           console.error('Checkout error:', err);
           this.isProcessing = false;
         },
       });
-
     } else {
-
       // -> Offline Flow (No Internet)
       // Extract existing cached orders from LocalStorage, or initialize an empty array
       const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
@@ -426,12 +458,36 @@ export class BillingComponent implements OnInit {
       // Re-save the updated array back to LocalStorage
       localStorage.setItem('offlineOrders', JSON.stringify(offlineOrders));
 
-      this.toastService.showWarning('System Offline: Order saved locally. It will auto-sync when reconnected.');
+      this.toastService.showWarning(
+        'System Offline: Order saved locally. It will auto-sync when reconnected.',
+      );
 
       // Temporarily adjust UI stock locally so the cashier can continue billing without waiting
       this.updateLocalStockTemporarily();
       this.clearActiveCart();
     }
+  }
+
+  /** Removes one order from the offline cache. */
+  private removeFromOfflineCache(order: any): void {
+    const current = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+    const remaining = current.filter((o: any) => o.timestamp !== order.timestamp);
+    localStorage.setItem('offlineOrders', JSON.stringify(remaining));
+  }
+
+  /**
+   * Moves an order the server rejected into a separate list ('rejectedOfflineOrders'),
+   * so it stops being retried but is not lost either. A manager should review these.
+   */
+  private parkRejectedOrder(order: any, err: any): void {
+    this.removeFromOfflineCache(order);
+
+    const reason = err.error?.message || err.error?.data || 'Rejected by the server';
+    const rejected = JSON.parse(localStorage.getItem('rejectedOfflineOrders') || '[]');
+    rejected.push({ order, reason, rejectedAt: new Date().toISOString() });
+    localStorage.setItem('rejectedOfflineOrders', JSON.stringify(rejected));
+
+    this.toastService.showError(`An offline order was rejected by the server: ${reason}`);
   }
 
   /**
@@ -440,28 +496,53 @@ export class BillingComponent implements OnInit {
    */
   private syncOfflineOrders(): void {
     const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+    if (offlineOrders.length === 0) return;
 
-    if (offlineOrders.length > 0) {
-      this.toastService.showWarning(`Syncing ${offlineOrders.length} offline orders to the central database...`);
+    this.toastService.showWarning(
+      `Syncing ${offlineOrders.length} offline orders to the central database...`,
+    );
 
-      // Iterate over the cached orders and post them to the backend
-      offlineOrders.forEach((order: any) => {
-        this.orderService.placeOrder(order).subscribe({
-          next: () => {
-            // Upon success, read the current cache and remove the successfully synced order
-            let currentOffline = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
-            currentOffline = currentOffline.filter((o: any) => o.timestamp !== order.timestamp);
-            localStorage.setItem('offlineOrders', JSON.stringify(currentOffline));
+    // Send orders ONE BY ONE, in order
+    from(offlineOrders)
+      .pipe(
+        concatMap((order: any) =>
+          this.orderService.placeOrder(order).pipe(
+            // Success: remove only this order from the cache
+            tap(() => {
+              const current = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+              const remaining = current.filter((o: any) => o.timestamp !== order.timestamp);
+              localStorage.setItem('offlineOrders', JSON.stringify(remaining));
+            }),
+            // Failure: decide what to do depending on WHY it failed, then continue with the next order
+            catchError((err) => {
+              console.error('Offline order failed to sync:', err);
 
-            // If the cache array is empty, all records have been synced successfully
-            if (currentOffline.length === 0) {
-              this.toastService.showSuccess('All offline orders synced successfully! Inventory fully updated.');
-              this.loadInitialData(); // Refresh true stock from the backend
-            }
+              if (err.status === 409) {
+                // 409 = the server already has this order (same clientOrderId) -> safe to forget it
+                this.removeFromOfflineCache(order);
+              } else if (err.status === 400 || err.status === 404 || err.status === 422) {
+                // The server will NEVER accept this order -> park it so it is not retried forever
+                this.parkRejectedOrder(order, err);
+              }
+              // Anything else (no network, server down, 5xx) is temporary -> keep it and retry later
+              return of(null);
+            }),
+          ),
+        ),
+      )
+      .subscribe({
+        complete: () => {
+          const left = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
+          if (left.length === 0) {
+            this.toastService.showSuccess('All offline orders synced successfully!');
+            this.loadInitialData();
+          } else {
+            this.toastService.showWarning(
+              `${left.length} order(s) could not sync. Will retry later.`,
+            );
           }
-        });
+        },
       });
-    }
   }
 
   /**
@@ -471,6 +552,8 @@ export class BillingComponent implements OnInit {
     this.cart = [];
     this.selectedCustomerId = null;
     this.discountValue = 0;
+    this.loyaltyRedeemPoints = 0;
+    this.loyaltyCustomerId = null;
     this.paymentMethod = 'CASH';
     this.calculateTotal();
     this.isProcessing = false;
@@ -481,12 +564,12 @@ export class BillingComponent implements OnInit {
    * Prevents cashiers from over-selling items before the system can reconnect and sync.
    */
   private updateLocalStockTemporarily(): void {
-    this.cart.forEach(cartItem => {
+    this.cart.forEach((cartItem) => {
       if (cartItem.isPhone) {
-        const phone = this.mobilePhones.find(p => p.phoneId === cartItem.phoneId);
+        const phone = this.mobilePhones.find((p) => p.phoneId === cartItem.phoneId);
         if (phone) phone.stockQuantity -= cartItem.orderQty;
       } else {
-        const acc = this.accessories.find(a => a.accessoryId === cartItem.accessoryId);
+        const acc = this.accessories.find((a) => a.accessoryId === cartItem.accessoryId);
         if (acc) acc.stockQuantity -= cartItem.orderQty;
       }
     });
