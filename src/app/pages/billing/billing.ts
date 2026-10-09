@@ -16,6 +16,12 @@ import { NetworkService } from '../../services/network.service';
  * dynamic discounts, payment methods, physical receipt generation, real-time profit calculations,
  * robust PWA Offline Mode transaction caching, and Customer Loyalty Point redemption.
  *
+ * Security notes:
+ *  - The browser only SENDS the items, discount and payment method. The server recalculates prices,
+ *    totals and profit from its own database, and re-checks loyalty points and the cashier discount limit.
+ *  - Every order carries a unique 'clientOrderId', so an order that is sent twice (for example when the
+ *    offline queue is replayed) is saved only once by the server.
+ *
  * @author K.A.S.S. Karunathillake (Reg: 123598878)
  */
 @Component({
@@ -68,7 +74,10 @@ export class BillingComponent implements OnInit {
   /** The final payable amount after all deductions. */
   netTotal: number = 0;
 
-  /** Loyalty points the cashier applied as a discount, and which customer they belong to. */
+  /**
+   * Loyalty points the cashier turned into a discount (1 point = Rs. 1), and the customer they belong to.
+   * The server uses these to verify the real balance and to deduct the points after the sale.
+   */
   loyaltyRedeemPoints: number = 0;
   loyaltyCustomerId: number | null = null;
 
@@ -80,6 +89,13 @@ export class BillingComponent implements OnInit {
   paymentMethod: string = 'CASH';
 
   isProcessing: boolean = false;
+
+  /**
+   * The id of the order that is being sent. It stays the SAME while the same bill is sent again
+   * (for example after a lost network answer), so the server recognises it and never saves it twice.
+   * It is reset when the bill is cleared, or when the server definitively refuses the order.
+   */
+  private currentClientOrderId: string | null = null;
   currentDate: Date = new Date();
   scannedBarcode: string = '';
 
@@ -342,6 +358,10 @@ export class BillingComponent implements OnInit {
   // TRANSACTION HOLD & RESUME LOGIC
   // ==========================================
 
+  /**
+   * Suspends the current bill so another customer can be served.
+   * The loyalty redemption is stored with the bill, so it is restored together with the discount on resume.
+   */
   holdCurrentBill(): void {
     if (this.cart.length > 0) {
       this.heldBills.push({
@@ -362,6 +382,11 @@ export class BillingComponent implements OnInit {
     }
   }
 
+  /**
+   * Restores a suspended bill (cart, customer, discount, loyalty redemption and payment method).
+   *
+   * @param index Position of the bill in the 'heldBills' list.
+   */
   resumeBill(index: number): void {
     const savedBill = this.heldBills[index];
     this.cart = [...savedBill.cartItems];
@@ -387,6 +412,9 @@ export class BillingComponent implements OnInit {
    * If online, it proceeds to the backend API as normal.
    */
   placeOrder(): void {
+    // Ignore extra clicks while an order is already being sent (prevents accidental double orders)
+    if (this.isProcessing) return;
+
     if (!this.selectedCustomerId)
       return this.toastService.showWarning('Please select a customer first!');
     if (this.cart.length === 0) return this.toastService.showWarning('Your cart is empty!');
@@ -406,6 +434,7 @@ export class BillingComponent implements OnInit {
     }
 
     // 2. Prepare Order Details Payload
+    // Note: the server ignores 'unitPrice' and uses the price from its own database, so a tampered price has no effect.
     const orderDetailsPayload = this.cart.map((item) => ({
       phoneId: item.phoneId,
       accessoryId: item.accessoryId,
@@ -414,10 +443,18 @@ export class BillingComponent implements OnInit {
     }));
 
     // 3. Prepare Final Payload
+    // Create the order id once per bill, and keep it if the same bill is sent again
+    if (!this.currentClientOrderId) {
+      this.currentClientOrderId = crypto.randomUUID();
+    }
+
     const payload = {
-      clientOrderId: crypto.randomUUID(),
+      // Unique id for THIS order. If the same order reaches the server twice, the server saves it only once.
+      clientOrderId: this.currentClientOrderId,
       customerId: this.selectedCustomerId,
+      // 'totalAmount' and 'totalProfit' are for display only; the server recalculates both itself.
       totalAmount: this.netTotal,
+      // Cashiers can only give a limited discount (default 10%). Larger discounts are refused by the server.
       discountAmount: this.discountAmount,
       // Points only count for the customer they were applied to, and never more than the discount covers
       loyaltyPointsRedeemed:
@@ -427,13 +464,16 @@ export class BillingComponent implements OnInit {
       paymentMethod: this.paymentMethod,
       totalProfit: totalOrderProfit,
       orderDetails: orderDetailsPayload,
+      // Used locally to tell cached offline orders apart (the server ignores it).
       timestamp: new Date().getTime(),
     };
+
     // 4. THE PWA OFFLINE LOGIC BRANCH
     if (this.networkService.isOnline) {
       // -> Normal Online Flow (Internet is active)
       this.orderService.placeOrder(payload).subscribe({
         next: () => {
+          // Success: the order is saved, stock has been deducted and loyalty points have been updated on the server
           this.toastService.showSuccess('Order Placed Successfully! Stock has been updated.');
           this.clearActiveCart();
           this.loadInitialData(); // Refresh true inventory from DB
@@ -444,6 +484,11 @@ export class BillingComponent implements OnInit {
             err.status === 400 ? err.error?.message : err.status === 404 ? err.error?.data : null;
           this.toastService.showError(reason || 'Failed to place order. Please try again.');
           console.error('Checkout error:', err);
+
+          // The server definitively refused this order, so a corrected retry must be a NEW order
+          if (err.status === 400 || err.status === 404 || err.status === 422) {
+            this.currentClientOrderId = null;
+          }
           this.isProcessing = false;
         },
       });
@@ -468,7 +513,12 @@ export class BillingComponent implements OnInit {
     }
   }
 
-  /** Removes one order from the offline cache. */
+  /**
+   * Removes one order from the offline cache.
+   * Orders are matched by their 'timestamp', which is unique per order.
+   *
+   * @param order The cached order to forget.
+   */
   private removeFromOfflineCache(order: any): void {
     const current = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
     const remaining = current.filter((o: any) => o.timestamp !== order.timestamp);
@@ -477,7 +527,11 @@ export class BillingComponent implements OnInit {
 
   /**
    * Moves an order the server rejected into a separate list ('rejectedOfflineOrders'),
-   * so it stops being retried but is not lost either. A manager should review these.
+   * so it stops being retried but is not lost either. A manager reviews these on the
+   * "Offline Order Review" page (dashboard).
+   *
+   * @param order The order the server refused.
+   * @param err   The HTTP error returned by the server (its message explains why).
    */
   private parkRejectedOrder(order: any, err: any): void {
     this.removeFromOfflineCache(order);
@@ -487,12 +541,20 @@ export class BillingComponent implements OnInit {
     rejected.push({ order, reason, rejectedAt: new Date().toISOString() });
     localStorage.setItem('rejectedOfflineOrders', JSON.stringify(rejected));
 
-    this.toastService.showError(`An offline order was rejected by the server: ${reason}`);
+    this.toastService.showError(
+      `An offline order was rejected by the server: ${reason}. Open "Offline Order Review" on the dashboard.`,
+    );
   }
 
   /**
    * Background synchronization function triggered immediately when the network reconnects.
-   * Dispatches all locally cached transactions to the backend securely.
+   * Dispatches all locally cached transactions to the backend securely, one at a time and in order.
+   *
+   * What happens to each order depends on the server's answer:
+   *  - success        -> removed from the cache
+   *  - 409 (duplicate)-> the server already has it, so it is removed from the cache
+   *  - 400/404/422    -> the server will never accept it, so it is parked for manual review
+   *  - anything else  -> (no network, server down) kept in the cache and retried later
    */
   private syncOfflineOrders(): void {
     const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
@@ -508,11 +570,7 @@ export class BillingComponent implements OnInit {
         concatMap((order: any) =>
           this.orderService.placeOrder(order).pipe(
             // Success: remove only this order from the cache
-            tap(() => {
-              const current = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
-              const remaining = current.filter((o: any) => o.timestamp !== order.timestamp);
-              localStorage.setItem('offlineOrders', JSON.stringify(remaining));
-            }),
+            tap(() => this.removeFromOfflineCache(order)),
             // Failure: decide what to do depending on WHY it failed, then continue with the next order
             catchError((err) => {
               console.error('Offline order failed to sync:', err);
@@ -547,6 +605,7 @@ export class BillingComponent implements OnInit {
 
   /**
    * Helper method to reset operational state post-checkout or post-hold.
+   * Also forgets any applied loyalty redemption, so it can never leak into the next customer's bill.
    */
   private clearActiveCart(): void {
     this.cart = [];
@@ -554,6 +613,7 @@ export class BillingComponent implements OnInit {
     this.discountValue = 0;
     this.loyaltyRedeemPoints = 0;
     this.loyaltyCustomerId = null;
+    this.currentClientOrderId = null; // the next bill gets a brand new order id
     this.paymentMethod = 'CASH';
     this.calculateTotal();
     this.isProcessing = false;
