@@ -10,6 +10,8 @@ import { OrderHistoryComponent } from './pages/order-history/order-history';
 import { TrackRepairComponent } from './pages/repairs/track-repair/track-repair';
 import { ReturnComponent } from './pages/return/return';
 import { authGuard } from './guards/auth.guard';
+import { OfflineReviewComponent } from './pages/offline-review/offline-review';
+import { CustomersComponent } from './pages/customers/customers';
 
 export const routes: Routes = [
   // Public pages
@@ -25,6 +27,8 @@ export const routes: Routes = [
   { path: 'billing', component: BillingComponent, canActivate: [authGuard] },
   { path: 'order-history', component: OrderHistoryComponent, canActivate: [authGuard] },
   { path: 'returns', component: ReturnComponent, canActivate: [authGuard] },
+  { path: 'offline-review', component: OfflineReviewComponent, canActivate: [authGuard] },
+  { path: 'customers', component: CustomersComponent, canActivate: [authGuard] },
 
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' },

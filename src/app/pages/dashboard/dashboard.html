@@ -117,6 +117,16 @@
           <button *ngIf="isAdmin" class="btn btn-outline-danger fw-bold rounded-pill shadow-sm mt-2" routerLink="/returns">
             ↩️ Process Returns
           </button>
+
+          <!-- Offline orders the server refused (open to everyone; only admins can dismiss them) -->
+          <button class="btn btn-outline-warning fw-bold rounded-pill shadow-sm mt-2" routerLink="/offline-review">
+            📥 Offline Order Review
+          </button>
+
+          <!-- Customer list and registration (open to everyone) -->
+          <button class="btn btn-outline-info fw-bold rounded-pill shadow-sm mt-2" routerLink="/customers">
+            👥 Customers
+          </button>
         </div>
       </div>
     </div>
