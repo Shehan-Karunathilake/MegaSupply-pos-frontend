@@ -1,0 +1,21 @@
+.review-page {
+  padding: 24px;
+}
+
+.page-title {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.review-card {
+  background: var(--bg-card);
+  border: var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.reason-cell {
+  max-width: 320px;
+  white-space: normal;
+}
