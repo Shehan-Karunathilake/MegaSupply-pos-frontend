@@ -46,6 +46,18 @@ export class AccessoryService {
   }
 
   /**
+   * Records that new units of an accessory have arrived (adds to the current stock).
+   * Allowed for every logged-in user. Mapped to POST /api/v1/stock/accessory/{id}/receive
+   */
+  receiveStock(accessoryId: number, quantity: number): Observable<any> {
+    return this.http.post(
+      `${environment.apiUrl}/stock/accessory/${accessoryId}/receive`,
+      { quantity },
+      { headers: this.getHeaders() },
+    );
+  }
+
+  /**
    * 💡 NEW: Uploads a CSV file for bulk accessory importation.
    * Utilizes FormData to securely transmit the multipart file payload to the backend endpoint.
    * * @param file The physical CSV file selected by the user.

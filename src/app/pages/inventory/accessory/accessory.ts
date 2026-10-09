@@ -7,6 +7,7 @@ import { AccessoryService } from '../../../services/accessory';
 import { CategoryService } from '../../../services/category';
 import { SearchPipe } from '../../../pipes/search.pipe';
 import { ToastService } from '../../../services/toast.service';
+import Swal from 'sweetalert2';
 
 /**
  * Component responsible for managing Accessories within the inventory module.
@@ -229,6 +230,43 @@ export class AccessoryComponent implements OnInit {
         );
         console.error('Error uploading CSV file:', err);
       },
+    });
+  }
+
+  /**
+   * Asks how many units arrived and adds them to the stock.
+   * Available to everyone (cashiers too), because it can only ADD units.
+   */
+  receiveStock(acc: any): void {
+    Swal.fire({
+      title: 'Receive stock',
+      text: `${acc.brand} ${acc.itemName}`,
+      input: 'number',
+      inputLabel: 'How many units arrived?',
+      inputAttributes: { min: '1', step: '1' },
+      showCancelButton: true,
+      confirmButtonText: 'Add to stock',
+      inputValidator: (value) => {
+        const quantity = Number(value);
+        return Number.isInteger(quantity) && quantity >= 1
+          ? null
+          : 'Enter a whole number of 1 or more';
+      },
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      this.accessoryService.receiveStock(acc.accessoryId, Number(result.value)).subscribe({
+        next: (res: any) => {
+          this.toastService.showSuccess(res?.data || 'Stock updated.');
+          this.loadAccessories();
+        },
+        error: (err: any) => {
+          const reason =
+            err.status === 400 ? err.error?.message : err.status === 404 ? err.error?.data : null;
+          this.toastService.showError(reason || 'Failed to update the stock.');
+          console.error('Error receiving stock:', err);
+        },
+      });
     });
   }
 

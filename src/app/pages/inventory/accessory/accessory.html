@@ -115,6 +115,7 @@
           <td class="text-center" style="white-space: nowrap;">
             <!-- Modern Action Buttons -->
             <button class="btn action-btn btn-print me-2" (click)="printBarcode(acc)" title="Print Barcode Sticker">🖨️ Print</button>
+            <button class="btn action-btn btn-edit me-2" (click)="receiveStock(acc)">+ Stock</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editAccModal" (click)="openEditModal(acc)">Edit</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deleteAccessory(acc.accessoryId)">Delete</button>
           </td>
