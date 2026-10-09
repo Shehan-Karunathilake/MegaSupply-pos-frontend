@@ -66,4 +66,16 @@ export class MobilePhoneService {
   deleteMobilePhone(phoneId: number): Observable<any> {
     return this.http.delete(`${this.baseUrl}/delete/${phoneId}`, { headers: this.getHeaders() });
   }
+
+  /**
+   * Records that new units of a phone have arrived (adds to the current stock).
+   * Allowed for every logged-in user. Mapped to POST /api/v1/stock/mobile-phone/{id}/receive
+   */
+  receiveStock(phoneId: number, quantity: number): Observable<any> {
+    return this.http.post(
+      `${environment.apiUrl}/stock/mobile-phone/${phoneId}/receive`,
+      { quantity },
+      { headers: this.getHeaders() },
+    );
+  }
 }

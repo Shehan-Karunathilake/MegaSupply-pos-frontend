@@ -7,6 +7,7 @@ import { MobilePhoneService } from '../../../services/mobile-phone';
 import { CategoryService } from '../../../services/category';
 import { SearchPipe } from '../../../pipes/search.pipe';
 import { ToastService } from '../../../services/toast.service';
+import Swal from 'sweetalert2';
 
 /**
  * Component responsible for managing Mobile Phones in the inventory.
@@ -193,6 +194,43 @@ export class MobilePhoneComponent implements OnInit {
         },
       });
     }
+  }
+
+  /**
+   * Asks how many units arrived and adds them to the stock.
+   * Available to everyone (cashiers too), because it can only ADD units.
+   */
+  receiveStock(phone: any): void {
+    Swal.fire({
+      title: 'Receive stock',
+      text: `${phone.brand} ${phone.model}`,
+      input: 'number',
+      inputLabel: 'How many units arrived?',
+      inputAttributes: { min: '1', step: '1' },
+      showCancelButton: true,
+      confirmButtonText: 'Add to stock',
+      inputValidator: (value) => {
+        const quantity = Number(value);
+        return Number.isInteger(quantity) && quantity >= 1
+          ? null
+          : 'Enter a whole number of 1 or more';
+      },
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      this.mobilePhoneService.receiveStock(phone.phoneId, Number(result.value)).subscribe({
+        next: (res: any) => {
+          this.toastService.showSuccess(res?.data || 'Stock updated.');
+          this.loadMobilePhones();
+        },
+        error: (err: any) => {
+          const reason =
+            err.status === 400 ? err.error?.message : err.status === 404 ? err.error?.data : null;
+          this.toastService.showError(reason || 'Failed to update the stock.');
+          console.error('Error receiving stock:', err);
+        },
+      });
+    });
   }
 
   private resetAddForm(): void {

@@ -89,6 +89,7 @@
           </td>
           <td class="text-center">
             <!-- Modern Action Buttons -->
+            <button class="btn action-btn btn-edit me-2" (click)="receiveStock(phone)">+ Stock</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editPhoneModal" (click)="openEditModal(phone)">Edit</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deletePhone(phone.phoneId)">Delete</button>
           </td>
