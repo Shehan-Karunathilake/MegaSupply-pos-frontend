@@ -1,0 +1,75 @@
+<div class="customers-page">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="page-title m-0">👥 Customers</h2>
+    <div class="d-flex gap-2">
+      <a routerLink="/dashboard" class="btn btn-outline-secondary rounded-pill fw-bold">← Dashboard</a>
+      <button class="btn btn-primary rounded-pill fw-bold" (click)="toggleForm()">
+        {{ showForm ? 'Close' : '+ Add Customer' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Add customer form -->
+  <div class="customers-card p-4 mb-4" *ngIf="showForm">
+    <h5 class="fw-bold mb-3">New customer</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" maxlength="100" [(ngModel)]="form.customerName" placeholder="e.g., Kasun Perera">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Phone number <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" maxlength="15" [(ngModel)]="form.phoneNumber" placeholder="e.g., 0771234567">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Email (optional)</label>
+        <input type="email" class="form-control" maxlength="100" [(ngModel)]="form.email" placeholder="e.g., kasun@example.com">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Address (optional)</label>
+        <input type="text" class="form-control" maxlength="255" [(ngModel)]="form.address" placeholder="e.g., Negombo">
+      </div>
+    </div>
+    <div class="text-end mt-3">
+      <button class="btn btn-success rounded-pill fw-bold px-4" (click)="saveCustomer()" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Save customer' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Customer list -->
+  <div class="customers-card">
+    <div class="p-3">
+      <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="Search by name, phone or email...">
+    </div>
+
+    <div class="text-center p-5 text-muted" *ngIf="isLoading">Loading customers...</div>
+
+    <div class="text-center p-5 text-muted" *ngIf="!isLoading && filteredCustomers.length === 0">
+      No customers found.
+    </div>
+
+    <div class="table-responsive" *ngIf="!isLoading && filteredCustomers.length > 0">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th class="text-end">Loyalty points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let customer of filteredCustomers">
+            <td>#{{ customer.customerId }}</td>
+            <td class="fw-bold">{{ customer.customerName }}</td>
+            <td>{{ customer.phoneNumber }}</td>
+            <td>{{ customer.email || '-' }}</td>
+            <td class="text-end">{{ customer.loyaltyPoints | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
