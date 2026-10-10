@@ -1,0 +1,16 @@
+.customers-page {
+  padding: 24px;
+}
+
+.page-title {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.customers-card {
+  background: var(--bg-card);
+  border: var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
