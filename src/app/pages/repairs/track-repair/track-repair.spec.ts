@@ -1,17 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
-import { TrackRepair } from './track-repair';
+import { TrackRepairComponent } from './track-repair';
 
-describe('TrackRepair', () => {
-  let component: TrackRepair;
-  let fixture: ComponentFixture<TrackRepair>;
+describe('TrackRepairComponent', () => {
+  let component: TrackRepairComponent;
+  let fixture: ComponentFixture<TrackRepairComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TrackRepair],
+      imports: [TrackRepairComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TrackRepair);
+    fixture = TestBed.createComponent(TrackRepairComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,17 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
-import { RepairJob } from './repair-job';
+import { RepairJobComponent } from './repair-job';
 
-describe('RepairJob', () => {
-  let component: RepairJob;
-  let fixture: ComponentFixture<RepairJob>;
+describe('RepairJobComponent', () => {
+  let component: RepairJobComponent;
+  let fixture: ComponentFixture<RepairJobComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RepairJob],
+      imports: [RepairJobComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RepairJob);
+    fixture = TestBed.createComponent(RepairJobComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
