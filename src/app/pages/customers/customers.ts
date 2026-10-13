@@ -26,6 +26,12 @@ export class CustomersComponent implements OnInit {
   showForm: boolean = false;
   isSaving: boolean = false;
 
+  /** The id of the customer being edited, or null when the form is adding a NEW customer. */
+  editingId: number | null = null;
+
+  /** Only administrators may delete customers. */
+  isAdmin: boolean = false;
+
   /** The values typed into the "Add customer" form. */
   form = { customerName: '', phoneNumber: '', email: '', address: '' };
 
@@ -35,6 +41,7 @@ export class CustomersComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
     this.loadCustomers();
   }
 
@@ -68,7 +75,21 @@ export class CustomersComponent implements OnInit {
 
   toggleForm(): void {
     this.showForm = !this.showForm;
-    if (!this.showForm) this.resetForm();
+    // Opening the form from the top button always means "add a NEW customer"
+    this.resetForm();
+  }
+
+  /** Opens the form filled with an existing customer's details, so they can be changed. */
+  startEdit(customer: any): void {
+    this.editingId = customer.customerId;
+    this.form = {
+      customerName: customer.customerName || '',
+      phoneNumber: customer.phoneNumber || '',
+      email: customer.email || '',
+      address: customer.address || '',
+    };
+    this.showForm = true;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /**
@@ -107,10 +128,18 @@ export class CustomersComponent implements OnInit {
       address: this.form.address.trim(),
     };
 
-    this.customerService.saveCustomer(payload).subscribe({
+    // Create a new customer, or update the one being edited
+    const wasEditing = this.editingId !== null;
+    const request$ = wasEditing
+      ? this.customerService.updateCustomer(this.editingId as number, payload)
+      : this.customerService.saveCustomer(payload);
+
+    request$.subscribe({
       next: () => {
         this.isSaving = false;
-        this.toastService.showSuccess('Customer added successfully!');
+        this.toastService.showSuccess(
+          wasEditing ? 'Customer updated successfully!' : 'Customer added successfully!',
+        );
         this.resetForm();
         this.showForm = false;
         this.loadCustomers();
@@ -122,14 +151,36 @@ export class CustomersComponent implements OnInit {
             ? err.error?.message
             : err.status === 409
               ? 'A customer with this phone number already exists.'
-              : null;
+              : err.status === 404
+                ? 'This customer no longer exists.'
+                : null;
         this.toastService.showError(reason || 'Failed to save the customer.');
         console.error('Error saving customer:', err);
       },
     });
   }
 
+  /** Deletes a customer (administrators only). The server refuses customers who already have orders. */
+  deleteCustomer(customer: any): void {
+    if (!this.isAdmin) return;
+    if (!confirm(`Delete customer "${customer.customerName}"? This cannot be undone.`)) return;
+
+    this.customerService.deleteCustomer(customer.customerId).subscribe({
+      next: () => {
+        this.toastService.showSuccess('Customer deleted successfully!');
+        this.loadCustomers();
+      },
+      error: (err: any) => {
+        const reason = err.status === 400 ? err.error?.message : null;
+        this.toastService.showError(reason || 'Failed to delete the customer.');
+        console.error('Error deleting customer:', err);
+      },
+    });
+  }
+
+  /** Clears the form and goes back to "add a NEW customer" mode. */
   private resetForm(): void {
+    this.editingId = null;
     this.form = { customerName: '', phoneNumber: '', email: '', address: '' };
   }
 }

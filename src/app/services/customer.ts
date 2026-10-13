@@ -41,4 +41,20 @@ export class CustomerService {
   saveCustomer(customer: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/save`, customer, { headers: this.getHeaders() });
   }
+
+  /**
+   * Changes a customer's contact details (the loyalty points are never changed).
+   * Mapped to PUT /api/v1/customer/update/{id}
+   */
+  updateCustomer(customerId: number, customer: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/update/${customerId}`, customer, { headers: this.getHeaders() });
+  }
+
+  /**
+   * Deletes a customer who has no orders (administrators only).
+   * Mapped to DELETE /api/v1/customer/delete/{id}
+   */
+  deleteCustomer(customerId: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/delete/${customerId}`, { headers: this.getHeaders() });
+  }
 }
