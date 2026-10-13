@@ -28,7 +28,6 @@ export class ReturnComponent implements OnInit {
     itemId: null,
     itemType: 'MOBILE_PHONE',
     returnedQuantity: 1,
-    refundAmount: null,
     returnReason: '',
   };
 
@@ -64,14 +63,8 @@ export class ReturnComponent implements OnInit {
    */
   processReturn(): void {
     // 1. Pre-flight validation for mandatory fields
-    if (
-      !this.returnRequest.orderId ||
-      !this.returnRequest.itemId ||
-      !this.returnRequest.refundAmount
-    ) {
-      this.toastService.showWarning(
-        'Please fill all mandatory fields (Order ID, Item ID, Refund Amount).',
-      );
+    if (!this.returnRequest.orderId || !this.returnRequest.itemId) {
+      this.toastService.showWarning('Please fill all mandatory fields (Order ID and Item ID).');
       return;
     }
 
@@ -86,15 +79,19 @@ export class ReturnComponent implements OnInit {
       // 3. Dispatch the payload to the backend API
       this.returnService.processReturn(this.returnRequest).subscribe({
         next: (res: any) => {
+          // The server calculates the refund and tells us how much it was
           this.toastService.showSuccess(
-            'Return processed successfully! Financial ledgers updated.',
+            res?.data || 'Return processed successfully! Financial ledgers updated.',
           );
+
           this.resetForm();
           this.isProcessing = false;
         },
         error: (err: any) => {
           this.toastService.showError(
-            err.error?.message || 'Failed to process return. Check Order ID and Item details.',
+            err.error?.data ||
+              err.error?.message ||
+              'Failed to process return. Check Order ID and Item details.',
           );
           this.isProcessing = false;
           console.error('Return Processing Error:', err);
@@ -112,7 +109,6 @@ export class ReturnComponent implements OnInit {
       itemId: null,
       itemType: 'MOBILE_PHONE',
       returnedQuantity: 1,
-      refundAmount: null,
       returnReason: '',
     };
   }

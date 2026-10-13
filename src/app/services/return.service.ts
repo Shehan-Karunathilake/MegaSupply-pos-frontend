@@ -12,7 +12,6 @@ export interface ReturnRequestDTO {
   itemId: number | null;
   itemType: string;
   returnedQuantity: number | null;
-  refundAmount: number | null;
   returnReason: string;
 }
 

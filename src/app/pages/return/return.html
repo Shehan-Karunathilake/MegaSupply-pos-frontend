@@ -55,9 +55,9 @@
 
       <div class="row">
         <div class="col-md-12 mb-4 text-start">
-          <label class="form-label text-muted fw-bold font-sm">Total Refund Amount (Rs.) <span class="text-danger">*</span></label>
-          <input type="number" class="form-control custom-input border-danger border-opacity-50 text-danger fw-bold fs-5" [(ngModel)]="returnRequest.refundAmount" placeholder="0.00">
-          <small class="text-muted mt-1 d-block">This amount will be deducted from the total revenue.</small>
+          <label class="form-label text-muted fw-bold font-sm">Refund Amount</label>
+          <div class="form-control custom-input fw-bold text-muted">Calculated automatically by the system</div>
+          <small class="text-muted mt-1 d-block">The refund equals the price paid on the original order (minus this item's share of any order discount) and is deducted from the total revenue.</small>
         </div>
       </div>
 
@@ -73,7 +73,7 @@
       <button class="btn action-btn btn-cancel me-2 px-4" (click)="resetForm()">Clear Form</button>
       <button class="btn action-btn btn-submit px-5"
               (click)="processReturn()"
-              [disabled]="isProcessing || !returnRequest.orderId || !returnRequest.itemId || !returnRequest.refundAmount">
+              [disabled]="isProcessing || !returnRequest.orderId || !returnRequest.itemId">
         {{ isProcessing ? 'Processing Refund...' : 'Confirm Return & Refund' }}
       </button>
     </div>
