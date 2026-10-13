@@ -80,7 +80,7 @@ export class Login {
       },
       error: (err: any) => {
         // 5. On Error: Gracefully handle unauthorized access and display backend error messages
-        this.errorMessage = err.error?.message || 'Invalid credentials or server error!';
+        this.errorMessage = err.error?.data || err.error?.message || 'Invalid credentials or server error!';
         this.isLoading = false;
         console.error('Authentication error:', err);
       },

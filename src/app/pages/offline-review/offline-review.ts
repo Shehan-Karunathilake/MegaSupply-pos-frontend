@@ -92,6 +92,21 @@ export class OfflineReviewComponent implements OnInit {
     });
   }
 
+  /** Saves the refused orders as a JSON file, so a manager keeps a copy before dismissing anything. */
+  exportList(): void {
+    if (this.rejectedOrders.length === 0) return;
+
+    const blob = new Blob([JSON.stringify(this.rejectedOrders, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `rejected-offline-orders-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+
   /** Removes an order from the review list for good (administrators only). */
   dismiss(entry: RejectedEntry): void {
     if (!this.isAdmin) return;

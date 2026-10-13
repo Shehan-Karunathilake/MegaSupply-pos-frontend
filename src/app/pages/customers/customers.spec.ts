@@ -40,6 +40,25 @@ describe('CustomersComponent', () => {
     expect(component.filteredCustomers.length).toBe(2);
   });
 
+  it('should fill the form when a customer is edited, and go back to "add" mode when the form is closed', () => {
+    component.startEdit({
+      customerId: 5,
+      customerName: 'Nimali Silva',
+      phoneNumber: '0712223334',
+      email: null,
+      address: 'Colombo',
+    });
+
+    expect(component.editingId).toBe(5);
+    expect(component.showForm).toBe(true);
+    expect(component.form.customerName).toBe('Nimali Silva');
+    expect(component.form.email).toBe('');
+
+    component.toggleForm(); // close the form
+    expect(component.editingId).toBeNull();
+    expect(component.form.customerName).toBe('');
+  });
+
   it('should validate the form with the same rules as the server', () => {
     component.form = { customerName: '', phoneNumber: '0771234567', email: '', address: '' };
     expect(component.validateForm()).toContain('name');
