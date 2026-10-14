@@ -10,6 +10,7 @@ import { throwError, BehaviorSubject } from 'rxjs';
 import { catchError, filter, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../services/auth';
 import { ToastService } from '../services/toast.service';
+import { clearSession } from '../services/session';
 
 /**
  * State flag to prevent multiple concurrent refresh token API calls.
@@ -116,7 +117,7 @@ function handle401Error(
         catchError((err) => {
           // Catastrophic Failure: Refresh token is also expired or tampered with
           isRefreshing = false;
-          localStorage.clear();
+          clearSession(); // keep offline orders and other shop data
           toastService.showError('Security session expired. Please log in again to continue.');
           router.navigate(['/login']);
           return throwError(() => err);
@@ -125,7 +126,7 @@ function handle401Error(
     } else {
       // Fallback: No refresh token exists in the browser storage
       isRefreshing = false;
-      localStorage.clear();
+      clearSession(); // keep offline orders and other shop data
       router.navigate(['/login']);
       return throwError(() => new Error('Refresh token is missing from local storage.'));
     }
