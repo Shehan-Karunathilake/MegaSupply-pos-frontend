@@ -118,6 +118,11 @@
             ↩️ Process Returns
           </button>
 
+          <!-- Sales report (administrators only, because it shows profit) -->
+          <button *ngIf="isAdmin" class="btn btn-outline-success fw-bold rounded-pill shadow-sm mt-2" routerLink="/reports">
+            📊 Reports
+          </button>
+
           <!-- Offline orders the server refused (open to everyone; only admins can dismiss them) -->
           <button class="btn btn-outline-warning fw-bold rounded-pill shadow-sm mt-2" routerLink="/offline-review">
             📥 Offline Order Review

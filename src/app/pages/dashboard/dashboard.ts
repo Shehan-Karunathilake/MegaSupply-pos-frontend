@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { OrderService } from '../../services/order';
 import { RepairJobService } from '../../services/repair-job';
+import { AuthService } from '../../services/auth';
+import { clearSession } from '../../services/session';
 import Chart from 'chart.js/auto';
 
 /**
@@ -58,6 +60,7 @@ export class Dashboard implements OnInit {
     private router: Router,
     private orderService: OrderService,
     private repairService: RepairJobService,
+    private authService: AuthService,
   ) {}
 
   /**
@@ -112,8 +115,17 @@ export class Dashboard implements OnInit {
    * Clears all cryptographic tokens and RBAC states from local storage, then redirects to the login portal.
    */
   logout(): void {
-    localStorage.removeItem('accessToken');
-    localStorage.clear();
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    // Ask the server to cancel the refresh token. We do not wait for the answer:
+    // the user is logged out on this computer even if the server cannot be reached.
+    if (refreshToken) {
+      this.authService.logout({ refreshToken }).subscribe({ error: () => {} });
+    }
+
+    // Remove only the login session. localStorage.clear() would also delete offline orders
+    // that have not been sent to the server yet.
+    clearSession();
 
     this.router.navigate(['/login']);
   }

@@ -36,4 +36,14 @@ export class AuthService {
   refreshToken(refreshRequest: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/refresh-token`, refreshRequest);
   }
+
+  /**
+   * Cancels the refresh token on the server, so it can never be used again.
+   * Mapped to POST /api/v1/auth/logout
+   *
+   * @param logoutRequest { refreshToken }
+   */
+  logout(logoutRequest: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/logout`, logoutRequest);
+  }
 }
