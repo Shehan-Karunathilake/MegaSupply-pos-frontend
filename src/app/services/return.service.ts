@@ -68,4 +68,12 @@ export class ReturnService {
       headers: this.getHeaders(),
     });
   }
+
+  /**
+   * The 500 most recent returns, newest first (administrators only).
+   * Mapped to GET /api/v1/returns/history
+   */
+  getHistory(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/history`, { headers: this.getHeaders() });
+  }
 }

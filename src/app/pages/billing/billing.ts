@@ -9,6 +9,7 @@ import { OrderService } from '../../services/order';
 import { AccessoryService } from '../../services/accessory';
 import { ToastService } from '../../services/toast.service';
 import { NetworkService } from '../../services/network.service';
+import { RejectedOrderService } from '../../services/rejected-order';
 
 /**
  * Interactive POS Billing Component.
@@ -117,6 +118,7 @@ export class BillingComponent implements OnInit {
     private accessoryService: AccessoryService,
     private toastService: ToastService,
     private networkService: NetworkService,
+    private rejectedOrderService: RejectedOrderService,
   ) {}
 
   /**
@@ -525,6 +527,13 @@ export class BillingComponent implements OnInit {
     localStorage.setItem('offlineOrders', JSON.stringify(remaining));
   }
 
+  /** Removes one order from this browser's list of refused orders (it is now safe on the server). */
+  private removeFromRejectedList(order: any): void {
+    const current = JSON.parse(localStorage.getItem('rejectedOfflineOrders') || '[]');
+    const remaining = current.filter((e: any) => e.order?.timestamp !== order.timestamp);
+    localStorage.setItem('rejectedOfflineOrders', JSON.stringify(remaining));
+  }
+
   /**
    * Moves an order the server rejected into a separate list ('rejectedOfflineOrders'),
    * so it stops being retried but is not lost either. A manager reviews these on the
@@ -540,6 +549,13 @@ export class BillingComponent implements OnInit {
     const rejected = JSON.parse(localStorage.getItem('rejectedOfflineOrders') || '[]');
     rejected.push({ order, reason, rejectedAt: new Date().toISOString() });
     localStorage.setItem('rejectedOfflineOrders', JSON.stringify(rejected));
+
+    // Also report it to the server, so a manager on ANY computer can review it. If the server cannot be
+    // reached right now, the order stays in this browser's list and is uploaded later (when the review page opens).
+    this.rejectedOrderService.record({ order, reason }).subscribe({
+      next: () => this.removeFromRejectedList(order),
+      error: () => {},
+    });
 
     this.toastService.showError(
       `An offline order was rejected by the server: ${reason}. Open "Offline Order Review" on the dashboard.`,
