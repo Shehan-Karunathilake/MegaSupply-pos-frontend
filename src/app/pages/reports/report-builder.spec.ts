@@ -1,4 +1,4 @@
-import { buildReport, emptyReport, toDateKey } from './report-builder';
+import { buildReport, emptyReport, sumRefunds, toDateKey } from './report-builder';
 
 describe('buildReport', () => {
   const phones = [{ phoneId: 1, brand: 'Apple', model: 'iPhone 15' }];
@@ -63,6 +63,17 @@ describe('buildReport', () => {
 
   it('returns an empty report when no order falls in the dates', () => {
     expect(buildReport(orders, phones, accessories, '2027-01-01', '2027-01-31')).toEqual(emptyReport());
+  });
+
+  it('adds up the refunds processed inside the chosen dates', () => {
+    const returns = [
+      { returnDate: '2026-10-05T10:00:00', refundAmount: 1500 },
+      { returnDate: '2026-10-20T09:30:00', refundAmount: 250.5 },
+      { returnDate: '2026-09-30T09:30:00', refundAmount: 99999 },
+    ];
+
+    expect(sumRefunds(returns, '2026-10-01', '2026-10-31')).toEqual({ count: 2, amount: 1750.5 });
+    expect(sumRefunds([], '2026-10-01', '2026-10-31')).toEqual({ count: 0, amount: 0 });
   });
 
   it('turns a date into a sortable YYYY-MM-DD key', () => {

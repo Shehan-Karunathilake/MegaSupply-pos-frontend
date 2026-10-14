@@ -155,3 +155,29 @@ export function buildReport(
       .map((r) => ({ ...r, revenue: round2(r.revenue) })),
   };
 }
+
+/** Total refunded in a period. */
+export interface RefundSummary {
+  count: number;
+  amount: number;
+}
+
+/**
+ * Adds up the returns that were processed between two dates (both included).
+ * These refunds are ALREADY deducted from the sales figures; they are shown for information.
+ *
+ * @param returns Every return from the server (return history).
+ * @param from    First day, "YYYY-MM-DD".
+ * @param to      Last day, "YYYY-MM-DD".
+ */
+export function sumRefunds(returns: any[], from: string, to: string): RefundSummary {
+  const selected = (returns || []).filter((entry) => {
+    const day = toDateKey(entry.returnDate);
+    return day >= from && day <= to;
+  });
+
+  return {
+    count: selected.length,
+    amount: round2(selected.reduce((sum, entry) => sum + (entry.refundAmount || 0), 0)),
+  };
+}
