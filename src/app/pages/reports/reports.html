@@ -1,0 +1,131 @@
+<div class="reports-page">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="page-title m-0">📊 Sales Report</h2>
+    <a routerLink="/dashboard" class="btn btn-outline-secondary rounded-pill fw-bold">← Dashboard</a>
+  </div>
+
+  <!-- Date range -->
+  <div class="reports-card p-3 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3 col-6">
+        <label class="form-label fw-bold">From</label>
+        <input type="date" class="form-control" [(ngModel)]="from" (change)="refresh()">
+      </div>
+      <div class="col-md-3 col-6">
+        <label class="form-label fw-bold">To</label>
+        <input type="date" class="form-control" [(ngModel)]="to" (change)="refresh()">
+      </div>
+      <div class="col-md-6 d-flex gap-2 flex-wrap">
+        <button class="btn btn-outline-primary rounded-pill fw-bold" (click)="setToday()">Today</button>
+        <button class="btn btn-outline-primary rounded-pill fw-bold" (click)="setThisMonth()">This month</button>
+        <button class="btn btn-success rounded-pill fw-bold" (click)="exportCsv()" [disabled]="report.daily.length === 0">
+          ⬇ Download CSV
+        </button>
+      </div>
+    </div>
+    <div class="text-danger fw-bold mt-2" *ngIf="!rangeIsValid">
+      Please choose a valid range: the first day cannot be after the last day.
+    </div>
+  </div>
+
+  <div class="text-center p-5 text-muted" *ngIf="isLoading">Loading the report...</div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- Totals -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="reports-card p-3 h-100">
+          <div class="text-muted fw-bold small">ORDERS</div>
+          <div class="fs-3 fw-bold">{{ report.summary.orderCount | number }}</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="reports-card p-3 h-100">
+          <div class="text-muted fw-bold small">SALES (RS.)</div>
+          <div class="fs-3 fw-bold">{{ report.summary.sales | number: '1.2-2' }}</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="reports-card p-3 h-100">
+          <div class="text-muted fw-bold small">PROFIT (RS.)</div>
+          <div class="fs-3 fw-bold" [class.text-danger]="report.summary.profit < 0">{{ report.summary.profit | number: '1.2-2' }}</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="reports-card p-3 h-100">
+          <div class="text-muted fw-bold small">AVERAGE ORDER (RS.)</div>
+          <div class="fs-3 fw-bold">{{ report.summary.averageOrder | number: '1.2-2' }}</div>
+          <div class="text-muted small">Discounts given: {{ report.summary.discounts | number: '1.2-2' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center p-4 text-muted reports-card mb-4" *ngIf="report.summary.orderCount === 0">
+      No orders were found for these dates.
+    </div>
+
+    <div class="row g-4" *ngIf="report.summary.orderCount > 0">
+      <!-- Per day -->
+      <div class="col-lg-7">
+        <div class="reports-card">
+          <h5 class="fw-bold p-3 m-0">Sales per day</h5>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr><th>Date</th><th class="text-end">Orders</th><th class="text-end">Sales (Rs.)</th><th class="text-end">Profit (Rs.)</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of report.daily">
+                  <td>{{ row.date }}</td>
+                  <td class="text-end">{{ row.orders }}</td>
+                  <td class="text-end">{{ row.sales | number: '1.2-2' }}</td>
+                  <td class="text-end">{{ row.profit | number: '1.2-2' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <!-- Payment methods -->
+        <div class="reports-card mb-4">
+          <h5 class="fw-bold p-3 m-0">Payment methods</h5>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Method</th><th class="text-end">Orders</th><th class="text-end">Amount (Rs.)</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let row of report.payments">
+                  <td>{{ row.method }}</td>
+                  <td class="text-end">{{ row.orders }}</td>
+                  <td class="text-end">{{ row.amount | number: '1.2-2' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Best sellers -->
+        <div class="reports-card">
+          <h5 class="fw-bold p-3 m-0">Best-selling items</h5>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Item</th><th class="text-end">Units</th><th class="text-end">Revenue (Rs.)</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let item of report.topItems">
+                  <td>{{ item.name }}</td>
+                  <td class="text-end">{{ item.quantity }}</td>
+                  <td class="text-end">{{ item.revenue | number: '1.2-2' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-muted small mt-3">
+      Sales and profit are already reduced by returned items. Item revenue is the price before any order discount.
+    </p>
+  </ng-container>
+</div>
