@@ -118,6 +118,11 @@
             ↩️ Process Returns
           </button>
 
+          <!-- Every refund with the item, amount, reason and staff member (administrators only) -->
+          <button *ngIf="isAdmin" class="btn btn-outline-secondary fw-bold rounded-pill shadow-sm mt-2" routerLink="/return-history">
+            🧾 Return History
+          </button>
+
           <!-- Sales report (administrators only, because it shows profit) -->
           <button *ngIf="isAdmin" class="btn btn-outline-success fw-bold rounded-pill shadow-sm mt-2" routerLink="/reports">
             📊 Reports
