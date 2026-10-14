@@ -43,6 +43,7 @@
         <div class="reports-card p-3 h-100">
           <div class="text-muted fw-bold small">SALES (RS.)</div>
           <div class="fs-3 fw-bold">{{ report.summary.sales | number: '1.2-2' }}</div>
+          <div class="text-muted small">Refunds already deducted: {{ refunds.amount | number: '1.2-2' }} ({{ refunds.count }})</div>
         </div>
       </div>
       <div class="col-md-3 col-6">

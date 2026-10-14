@@ -14,6 +14,7 @@ import { OfflineReviewComponent } from './pages/offline-review/offline-review';
 import { CustomersComponent } from './pages/customers/customers';
 import { adminGuard } from './guards/admin.guard';
 import { ReportsComponent } from './pages/reports/reports';
+import { ReturnHistoryComponent } from './pages/return-history/return-history';
 
 export const routes: Routes = [
   // Public pages
@@ -32,6 +33,7 @@ export const routes: Routes = [
   { path: 'offline-review', component: OfflineReviewComponent, canActivate: [authGuard] },
   { path: 'customers', component: CustomersComponent, canActivate: [authGuard] },
   { path: 'reports', component: ReportsComponent, canActivate: [adminGuard] },
+  { path: 'return-history', component: ReturnHistoryComponent, canActivate: [adminGuard] },
 
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' },

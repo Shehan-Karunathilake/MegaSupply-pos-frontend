@@ -2,13 +2,15 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { OrderService } from '../../services/order';
+import { ReturnService } from '../../services/return.service';
 import { MobilePhoneService } from '../../services/mobile-phone';
 import { AccessoryService } from '../../services/accessory';
 import { ToastService } from '../../services/toast.service';
-import { Report, buildReport, emptyReport, toDateKey } from './report-builder';
+import { RefundSummary, Report, buildReport, emptyReport, sumRefunds, toDateKey } from './report-builder';
 
 /**
  * Sales report for administrators: totals, profit, sales per day, payment methods and best sellers
@@ -30,12 +32,17 @@ export class ReportsComponent implements OnInit {
   isLoading: boolean = true;
   report: Report = emptyReport();
 
+  /** Refunds processed in the chosen dates (already deducted from the sales figures). */
+  refunds: RefundSummary = { count: 0, amount: 0 };
+
   private orders: any[] = [];
   private phones: any[] = [];
   private accessories: any[] = [];
+  private returns: any[] = [];
 
   constructor(
     private orderService: OrderService,
+    private returnService: ReturnService,
     private mobilePhoneService: MobilePhoneService,
     private accessoryService: AccessoryService,
     private toastService: ToastService,
@@ -54,11 +61,14 @@ export class ReportsComponent implements OnInit {
       orders: this.orderService.getAllOrders(),
       phones: this.mobilePhoneService.getAllMobilePhones(),
       accessories: this.accessoryService.getAllAccessories(),
+      // The refunds are extra information, so a failure here must not hide the report
+      returns: this.returnService.getHistory().pipe(catchError(() => of({ data: [] }))),
     }).subscribe({
       next: (result: any) => {
         this.orders = result.orders.data || result.orders || [];
         this.phones = result.phones.data || result.phones || [];
         this.accessories = result.accessories.data || result.accessories || [];
+        this.returns = result.returns.data || [];
         this.isLoading = false;
         this.refresh();
       },
@@ -80,6 +90,8 @@ export class ReportsComponent implements OnInit {
     this.report = this.rangeIsValid
       ? buildReport(this.orders, this.phones, this.accessories, this.from, this.to)
       : emptyReport();
+
+    this.refunds = this.rangeIsValid ? sumRefunds(this.returns, this.from, this.to) : { count: 0, amount: 0 };
   }
 
   setToday(): void {
