@@ -28,9 +28,9 @@
     </div>
   </div>
 
-  <div class="text-center p-5 text-muted" *ngIf="isLoading">Loading the report...</div>
+  <div class="text-center p-5 text-muted" *ngIf="isLoading || isLoadingOrders">Loading the report...</div>
 
-  <ng-container *ngIf="!isLoading">
+  <ng-container *ngIf="!isLoading && !isLoadingOrders">
     <!-- Totals -->
     <div class="row g-3 mb-4">
       <div class="col-md-3 col-6">

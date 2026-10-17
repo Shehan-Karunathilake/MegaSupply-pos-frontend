@@ -29,7 +29,15 @@ export class ReportsComponent implements OnInit {
   from: string = '';
   to: string = '';
 
+  /** True until the item names and refunds have been loaded. */
   isLoading: boolean = true;
+
+  /** True while the orders for the chosen dates are being loaded. */
+  isLoadingOrders: boolean = false;
+
+  /** Counts requests, so an old answer that arrives late can never overwrite a newer one. */
+  private requestCounter: number = 0;
+
   report: Report = emptyReport();
 
   /** Refunds processed in the chosen dates (already deducted from the sales figures). */
@@ -49,23 +57,21 @@ export class ReportsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.setThisMonth();
+    this.setThisMonthDates();
     this.loadData();
   }
 
-  /** Fetches the orders and the item names from the server, then builds the report. */
+  /** Loads the item names and the refunds, then the orders for the chosen dates. */
   loadData(): void {
     this.isLoading = true;
 
     forkJoin({
-      orders: this.orderService.getAllOrders(),
       phones: this.mobilePhoneService.getAllMobilePhones(),
       accessories: this.accessoryService.getAllAccessories(),
       // The refunds are extra information, so a failure here must not hide the report
       returns: this.returnService.getHistory().pipe(catchError(() => of({ data: [] }))),
     }).subscribe({
       next: (result: any) => {
-        this.orders = result.orders.data || result.orders || [];
         this.phones = result.phones.data || result.phones || [];
         this.accessories = result.accessories.data || result.accessories || [];
         this.returns = result.returns.data || [];
@@ -87,11 +93,39 @@ export class ReportsComponent implements OnInit {
 
   /** Rebuilds the report for the chosen dates. */
   refresh(): void {
-    this.report = this.rangeIsValid
-      ? buildReport(this.orders, this.phones, this.accessories, this.from, this.to)
-      : emptyReport();
+    if (!this.rangeIsValid) {
+      this.requestCounter++; // forget any request that is still on its way
+      this.isLoadingOrders = false;
+      this.orders = [];
+      this.report = emptyReport();
+      this.refunds = { count: 0, amount: 0 };
+      return;
+    }
 
-    this.refunds = this.rangeIsValid ? sumRefunds(this.returns, this.from, this.to) : { count: 0, amount: 0 };
+    // Only the newest request may update the screen
+    const requestId = ++this.requestCounter;
+    this.isLoadingOrders = true;
+
+    this.orderService.searchOrders(this.from, this.to).subscribe({
+      next: (res: any) => {
+        if (requestId !== this.requestCounter) return;
+        this.orders = res.data || res || [];
+        this.isLoadingOrders = false;
+        this.rebuild();
+      },
+      error: (err: any) => {
+        if (requestId !== this.requestCounter) return;
+        this.isLoadingOrders = false;
+        this.toastService.showError(err.error?.message || 'Failed to load the orders for these dates.');
+        console.error('Error loading orders:', err);
+      },
+    });
+  }
+
+  /** Builds the report from the orders and refunds that are already loaded. */
+  private rebuild(): void {
+    this.report = buildReport(this.orders, this.phones, this.accessories, this.from, this.to);
+    this.refunds = sumRefunds(this.returns, this.from, this.to);
   }
 
   setToday(): void {
@@ -100,10 +134,15 @@ export class ReportsComponent implements OnInit {
   }
 
   setThisMonth(): void {
+    this.setThisMonthDates();
+    this.refresh();
+  }
+
+  /** Sets the dates to "the 1st of this month ... today" without contacting the server. */
+  private setThisMonthDates(): void {
     const now = new Date();
     this.from = toDateKey(new Date(now.getFullYear(), now.getMonth(), 1));
     this.to = toDateKey(now);
-    this.refresh();
   }
 
   /** Downloads the day-by-day table as a CSV file (opens in Excel). */

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -53,6 +53,19 @@ export class OrderService {
    * CRITICAL: The 'responseType' must be explicitly set to 'blob' to handle binary file streams correctly.
    * * @returns Observable containing the raw Blob data of the PDF file.
    */
+  /**
+   * Retrieves ONLY the orders placed between two dates (both included), newest first.
+   * Lighter than getAllOrders() once the shop has thousands of orders.
+   * Mapped to GET /api/v1/order/search?from=YYYY-MM-DD&to=YYYY-MM-DD
+   *
+   * @param from The first day, "YYYY-MM-DD".
+   * @param to   The last day, "YYYY-MM-DD".
+   */
+  searchOrders(from: string, to: string): Observable<any> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return this.http.get(`${this.baseUrl}/order/search`, { headers: this.getHeaders(), params });
+  }
+
   exportSalesToPDF(): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/order/export/pdf`, {
       headers: this.getHeaders(),
