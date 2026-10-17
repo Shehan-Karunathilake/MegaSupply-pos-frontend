@@ -1,59 +1,67 @@
-# MSPosFrontend
+# MegaSupply POS: Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.11.
+Angular single-page app (standalone components, Bootstrap 5) for the shop counter. It works offline (PWA): orders taken
+without internet are kept in the browser and sent when the connection returns.
 
-## Development server
+## 1. Requirements
 
-To start a local development server, run:
+- A current Node.js LTS (see the Angular version requirements) and npm
+- The backend running on `http://localhost:8080`
 
-```bash
+## 2. Run
+
+```
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200`.
 
-## Code scaffolding
+## 3. Configuration
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The API address is in `src/environments/`:
 
-```bash
-ng generate component component-name
+| File | Used for |
+|---|---|
+| `environment.development.ts` | `ng serve` |
+| `environment.ts` | production builds (`ng build`) |
+
+For production, set `apiUrl` to your HTTPS address (for example `'/api/v1'` when a reverse proxy serves both the site and the API).
+
+## 4. Tests and build
+
+```
+ng test            # unit tests (Vitest)
+ng build           # production build into dist/
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## 5. Pages
 
-```bash
-ng generate --help
-```
+| Route | Page | Who |
+|---|---|---|
+| `/login` | Sign in | everyone |
+| `/track/:code` | Customer repair tracking | public |
+| `/dashboard` | Summary, shortcuts | logged in |
+| `/billing` | Checkout, hold/resume, loyalty, offline queue | logged in |
+| `/order-history` | Orders for a chosen date range (default 30 days) | logged in (profit and refunds: admin) |
+| `/customers` | List, add, edit (delete: admin) | logged in |
+| `/inventory/*` | Phones, accessories, categories (change: admin; "+ Stock": everyone) | logged in |
+| `/repairs` | Repair jobs | logged in |
+| `/offline-review` | Offline orders the server refused (retry; dismiss: admin) | logged in |
+| `/returns`, `/return-history` | Process and review returns | admin |
+| `/reports` | Sales report for a date range, CSV | admin |
 
-## Building
+Hiding a page in the browser is only a convenience; the server checks the role for every request.
 
-To build the project run:
+## 6. Offline mode
 
-```bash
-ng build
-```
+- Orders taken offline are stored in the browser (`offlineOrders`) and sent one by one when the network returns.
+- If the server refuses an order (for example the discount is too large), it is reported to the server and appears on
+  **Offline Order Review**, where a manager can retry or dismiss it.
+- Logging out removes only the login session; offline orders are kept.
+- Offline mode needs HTTPS or `localhost`.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## 7. Known limitations
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- The dashboard chart still loads every order.
+- A refused offline order that could not be reported (no connection) waits in this browser until the review page is opened.
