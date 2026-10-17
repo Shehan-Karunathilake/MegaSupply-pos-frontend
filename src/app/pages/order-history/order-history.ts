@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../services/order';
 import { AccessoryService } from '../../services/accessory';
+import { ReturnService } from '../../services/return.service';
+import { toDateKey } from '../reports/report-builder';
 import { ToastService } from '../../services/toast.service'; // 💡 IMPORT THIS for UI notifications
 
 /**
@@ -14,7 +17,7 @@ import { ToastService } from '../../services/toast.service'; // 💡 IMPORT THIS
 @Component({
   selector: 'app-order-history',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './order-history.html',
   styleUrl: './order-history.css',
 })
@@ -37,6 +40,14 @@ export class OrderHistoryComponent implements OnInit {
   /** 💡 NEW: State flag indicating if the current user has ADMIN privileges. */
   isAdmin: boolean = false;
 
+  /** The chosen first and last day ("YYYY-MM-DD"). Only the orders in these dates are loaded. */
+  from: string = '';
+  to: string = '';
+  isLoading: boolean = false;
+
+  /** For administrators: how much was refunded for each order number. */
+  private refundedByOrder = new Map<number, number>();
+
   /**
    * Constructor for dependency injection of required services.
    *
@@ -48,6 +59,7 @@ export class OrderHistoryComponent implements OnInit {
     private orderService: OrderService,
     private accessoryService: AccessoryService,
     private toastService: ToastService, // 💡 INJECTED TOAST SERVICE
+    private returnService: ReturnService,
   ) {}
 
   /**
@@ -58,7 +70,16 @@ export class OrderHistoryComponent implements OnInit {
     // 💡 NEW: Extract and validate the user role to enforce UI-level security constraints
     this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
 
+
+    // Show the last 30 days by default (the user can change the dates)
+    const today = new Date();
+    this.to = toDateKey(today);
+    this.from = toDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29));
+
     this.loadOrders();
+    if (this.isAdmin) {
+      this.loadReturns();
+    }
     this.loadPhones();
     this.loadAccessories();
   }
@@ -67,16 +88,53 @@ export class OrderHistoryComponent implements OnInit {
    * Subscribes to the OrderService to fetch all historical transaction records.
    * The retrieved list is automatically reversed to chronologically display the most recent transactions first.
    */
+  /** Loads ONLY the orders in the chosen dates (newest first), not every order ever made. */
   loadOrders(): void {
-    this.orderService.getAllOrders().subscribe({
+    if (!this.from || !this.to || this.from > this.to) {
+      this.ordersList = [];
+      this.toastService.showWarning('Please choose a valid range: the first day cannot be after the last day.');
+      return;
+    }
+
+    this.isLoading = true;
+    this.orderService.searchOrders(this.from, this.to).subscribe({
       next: (res: any) => {
         this.ordersList = res.data || res || [];
-        this.ordersList.reverse();
+        this.isLoading = false;
       },
       error: (err: any) => {
+        this.isLoading = false;
+        this.toastService.showError(err.error?.message || 'Failed to load the orders for these dates.');
         console.error('Failed to retrieve order history from the server:', err);
       },
     });
+  }
+
+  /** Called when the user changes a date. */
+  onRangeChange(): void {
+    this.loadOrders();
+  }
+
+  /** Administrators only: loads the refunds, so each order can show how much of it was returned. */
+  loadReturns(): void {
+    this.returnService.getHistory().subscribe({
+      next: (res: any) => {
+        this.refundedByOrder.clear();
+        for (const entry of res.data || []) {
+          const total = this.refundedByOrder.get(entry.orderId) || 0;
+          this.refundedByOrder.set(entry.orderId, total + (entry.refundAmount || 0));
+        }
+      },
+      error: (err: any) => {
+        // The refund column is extra information, so a failure must not break the page
+        console.error('Failed to retrieve the return history:', err);
+      },
+    });
+  }
+
+  /** The total refunded for one order (0 when nothing was returned). */
+  returnedAmount(order: any): number {
+    return this.refundedByOrder.get(order.orderId) || 0;
   }
 
   /**

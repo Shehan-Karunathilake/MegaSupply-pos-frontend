@@ -26,6 +26,23 @@
   <!-- ==========================================
        MAIN DATA TABLE (ENTERPRISE CARD)
   =========================================== -->
+  <!-- Date range: only the orders in these dates are loaded from the server -->
+  <div class="enterprise-card p-3 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3 col-6">
+        <label class="form-label fw-bold">From</label>
+        <input type="date" class="form-control" [(ngModel)]="from" (change)="onRangeChange()">
+      </div>
+      <div class="col-md-3 col-6">
+        <label class="form-label fw-bold">To</label>
+        <input type="date" class="form-control" [(ngModel)]="to" (change)="onRangeChange()">
+      </div>
+      <div class="col-md-6 text-muted small">
+        Showing {{ ordersList.length }} order(s). At most 5,000 orders, and a range of up to 366 days, are loaded at a time.
+      </div>
+    </div>
+  </div>
+
   <div class="enterprise-card">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0 custom-table">
@@ -36,6 +53,7 @@
           <th class="text-center">Customer ID</th>
           <th class="text-center">Items Bought</th>
           <th class="text-center">Payment</th>
+          <th *ngIf="isAdmin" class="text-end">Returned (Rs.)</th>
           <th *ngIf="isAdmin" class="text-end">Profit (Rs.)</th>
           <th class="text-end px-4">Total Amount (Rs.)</th>
         </tr>
@@ -43,11 +61,15 @@
         <tbody>
 
         <!-- Empty State UI -->
-        <tr *ngIf="ordersList.length === 0">
-          <td colspan="7" class="text-center py-5 text-muted">
+        <tr *ngIf="isLoading">
+          <td colspan="8" class="text-center py-5 text-muted">Loading orders...</td>
+        </tr>
+
+        <tr *ngIf="!isLoading && ordersList.length === 0">
+          <td colspan="8" class="text-center py-5 text-muted">
             <i class="fs-1 mb-3 d-block">🧾</i>
             <h5 class="fw-bold text-secondary">No transactions found</h5>
-            <p class="mb-0">Completed billing orders will appear here.</p>
+            <p class="mb-0">There are no orders in these dates.</p>
           </td>
         </tr>
 
@@ -75,6 +97,11 @@
                   }">
               {{ getPaymentMethodLabel(order.paymentMethod) }}
             </span>
+          </td>
+
+          <!-- Refunded amount for this order (administrators only) -->
+          <td *ngIf="isAdmin" class="text-end align-middle" [class.text-danger]="returnedAmount(order) > 0">
+            {{ returnedAmount(order) > 0 ? '-' + (returnedAmount(order) | number:'1.2-2') : '—' }}
           </td>
 
           <!-- Dynamic Profit/Loss Indicator -->
