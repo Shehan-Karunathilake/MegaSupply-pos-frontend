@@ -41,7 +41,7 @@
           <select class="form-select custom-input" [(ngModel)]="selectedCustomerId">
             <option [ngValue]="null" disabled>-- Choose a Customer (Optional) --</option>
             <!-- Iterates through registered customers -->
-            <option *ngFor="let cus of customers" [value]="cus.customerId">
+            <option *ngFor="let cus of customers" [ngValue]="cus.customerId">
               {{ cus.customerName }} ({{ cus.phoneNumber }})
             </option>
           </select>
