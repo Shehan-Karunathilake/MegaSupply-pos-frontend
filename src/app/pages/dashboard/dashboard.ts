@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { OrderService } from '../../services/order';
 import { RepairJobService } from '../../services/repair-job';
 import { AuthService } from '../../services/auth';
+import { DashboardService } from '../../services/dashboard';
 import { clearSession } from '../../services/session';
 import Chart from 'chart.js/auto';
 
@@ -61,6 +62,7 @@ export class Dashboard implements OnInit {
     private orderService: OrderService,
     private repairService: RepairJobService,
     private authService: AuthService,
+    private dashboardService: DashboardService,
   ) {}
 
   /**
@@ -163,44 +165,22 @@ export class Dashboard implements OnInit {
    * Dynamically aggregates daily sales revenue, cumulative net profit, and isolates today's profit margin.
    */
   fetchSalesData(): void {
-    this.orderService.getAllOrders().subscribe({
+    this.dashboardService.getSummary().subscribe({
       next: (res: any) => {
-        const orders = res.data || res || [];
-        const salesByDate: any = {};
+        const summary = res.data || res;
 
-        // Reset profit accumulators prior to iteration to guarantee calculation accuracy
-        this.totalNetProfit = 0;
-        this.todayNetProfit = 0;
+        // Profit figures are sent only to administrators (the server leaves them out for cashiers)
+        this.totalNetProfit = summary.totalProfit ?? 0;
+        this.todayNetProfit = summary.todayProfit ?? 0;
 
-        // Capture the current system date string for chronological comparison
-        const todayDateString = new Date().toLocaleDateString();
-
-        // Iterate through transaction history to aggregate metrics
-        orders.forEach((order: any) => {
-          const date = new Date(order.orderDate).toLocaleDateString();
-
-          // Aggregate Revenue for the dynamic bar chart representation
-          if (salesByDate[date]) {
-            salesByDate[date] += order.totalAmount;
-          } else {
-            salesByDate[date] = order.totalAmount;
-          }
-
-          // Accumulate the finalized net profit encompassing all historical data
-          this.totalNetProfit += order.totalProfit || 0;
-
-          // Isolate and accumulate the net profit strictly mapping to today's transactions
-          if (date === todayDateString) {
-            this.todayNetProfit += order.totalProfit || 0;
-          }
-        });
-
-        const chartLabels = Object.keys(salesByDate);
-        const chartData = Object.values(salesByDate);
-
-        this.renderChart(chartLabels, chartData);
+        // One bar per day for the last 30 days. Days without sales are 0, so the chart has no gaps.
+        const daily: any[] = summary.daily || [];
+        this.renderChart(
+          daily.map((day) => day.date.slice(5)), // "2026-10-14" -> "10-14"
+          daily.map((day) => day.sales),
+        );
       },
-      error: (err) => console.error('Failed to retrieve historical sales data for analytics:', err),
+      error: (err) => console.error('Failed to retrieve the dashboard sales summary:', err),
     });
   }
 
