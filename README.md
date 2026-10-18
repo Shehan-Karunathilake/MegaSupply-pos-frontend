@@ -41,7 +41,7 @@ ng build           # production build into dist/
 |---|---|---|
 | `/login` | Sign in | everyone |
 | `/track/:code` | Customer repair tracking | public |
-| `/dashboard` | Summary, shortcuts | logged in |
+| `/dashboard` | Summary and 30-day sales chart (calculated by the server), shortcuts | logged in |
 | `/billing` | Checkout, hold/resume, loyalty, offline queue | logged in |
 | `/order-history` | Orders for a chosen date range (default 30 days) | logged in (profit and refunds: admin) |
 | `/customers` | List, add, edit (delete: admin) | logged in |
@@ -63,5 +63,5 @@ Hiding a page in the browser is only a convenience; the server checks the role f
 
 ## 7. Known limitations
 
-- The dashboard chart still loads every order.
+- The sales PDF (administrators) still covers every order.
 - A refused offline order that could not be reported (no connection) waits in this browser until the review page is opened.
