@@ -9,7 +9,7 @@
 
 /* --- Global Container & Layout --- */
 .tracking-container {
-  background-color: #f1f5f9; /* Soft slate background for contrast */
+  background-color: var(--bg-subtle); /* Soft slate background for contrast */
   min-height: 100vh;
   padding-bottom: 2rem;
   font-family: 'Segoe UI', system-ui, sans-serif;
@@ -31,7 +31,7 @@
 
 /* --- Main Content Cards --- */
 .content-card {
-  background: white;
+  background: var(--bg-card);
   border-radius: 20px;
   /* Negative top margin pulls the card up to overlap the header gradient */
   margin: -40px 1rem 0 1rem;
@@ -39,7 +39,7 @@
 }
 
 .issue-box {
-  background-color: #f8fafc;
+  background-color: var(--bg-subtle);
   border-left: 4px solid #3b82f6; /* Ocean blue accent */
   border-radius: 8px;
 }
@@ -70,22 +70,22 @@
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  background-color: #e2e8f0;
-  color: #94a3b8;
+  background-color: var(--bg-hover);
+  color: var(--text-secondary);
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: bold;
   margin-bottom: 8px;
   transition: all 0.3s ease;
-  border: 3px solid white; /* Creates a clean cutout effect against lines */
+  border: 3px solid var(--bg-card); /* Creates a clean cutout effect against lines */
 }
 
 /* Typography for the step labels */
 .step-text {
   font-size: 0.75rem;
   text-align: center;
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -93,7 +93,7 @@
 /* Connecting lines between steps */
 .timeline-line {
   height: 4px;
-  background-color: #e2e8f0;
+  background-color: var(--bg-hover);
   flex-grow: 1;
   margin-top: 16px; /* Aligns horizontally with the center of the icons */
   z-index: 1;
@@ -107,24 +107,24 @@
 
 /* 1. Completed State (Emerald Green) */
 .completed-step .step-icon {
-  background-color: #10b981;
+  background-color: #047857;
   color: white;
 }
 .completed-step .step-text {
-  color: #10b981;
+  color: var(--text-success);
 }
 /* Illuminates the line immediately following a completed step */
 .completed-step + .timeline-line,
 .completed-step.timeline-line {
-  background-color: #10b981;
+  background-color: #047857;
 }
 
 /* 2. Active/In-Progress State (Ocean Blue) */
 .active-step .step-icon {
-  background-color: #3b82f6;
+  background-color: #2563eb;
   color: white;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); /* Soft blue glow */
 }
 .active-step .step-text {
-  color: #3b82f6;
+  color: var(--text-link);
 }
