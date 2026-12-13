@@ -6,7 +6,7 @@
   Now integrated with the Customer Loyalty Rewards Program.
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
-<div class="container-fluid mt-4 px-4 hide-on-print">
+<div class="checkout hide-on-print">
 
   <!-- ==========================================
        OFFLINE MODE ALERT (Softened SaaS Style)
@@ -17,29 +17,29 @@
     <div>
       <h6 class="fw-bold text-danger mb-1">NETWORK CONNECTION LOST!</h6>
       <span class="text-danger opacity-75" style="font-size: 0.9em;">
-        The POS system is operating in <strong>Offline Mode</strong>. Transactions are securely cached and will sync automatically once restored.
+        The POS system is operating in <strong>Offline Mode</strong>. Transactions are cached locally and will sync automatically once restored.
       </span>
     </div>
   </div>
 
   <!-- Primary Page Header -->
-  <h2 class="page-title mb-4"><span class="fs-4 me-2">🛒</span> Billing & Orders</h2>
+  <header class="checkout-heading"><div><div class="eyebrow">RETAIL CHECKOUT</div><h2 class="page-title">New sale</h2><p class="text-muted mb-0">Scan products, build an order and complete payment.</p></div><span class="connection" [class.offline]="isOfflineMode">{{ isOfflineMode ? 'Offline mode' : 'Network online' }}</span></header>
 
-  <div class="row">
+  <fieldset class="row g-3 checkout-grid" [disabled]="isProcessing">
     <!-- ==========================================
          LEFT COLUMN: CUSTOMER & ITEM SELECTION
          Handles all data input for creating a new bill.
     =========================================== -->
-    <div class="col-xl-5 col-lg-6">
+    <div class="col-xl-6">
 
       <!-- 1. Customer Selection Module -->
       <div class="enterprise-card mb-4">
         <div class="card-header bg-white border-bottom p-3">
-          <h6 class="mb-0 fw-bold text-primary-dark">1. Select Customer</h6>
+          <h6 class="mb-0 fw-bold text-primary-dark">Customer (required)</h6>
         </div>
         <div class="card-body p-3">
-          <select class="form-select custom-input" [(ngModel)]="selectedCustomerId">
-            <option [ngValue]="null" disabled>-- Choose a Customer (Optional) --</option>
+          <select aria-label="Customer" class="form-select custom-input" [(ngModel)]="selectedCustomerId" (ngModelChange)="onCustomerChanged()">
+            <option [ngValue]="null" disabled>Select a customer</option>
             <!-- Iterates through registered customers -->
             <option *ngFor="let cus of customers" [ngValue]="cus.customerId">
               {{ cus.customerName }} ({{ cus.phoneNumber }})
@@ -51,32 +51,56 @@
       <!-- 2. Inventory Item Selection Module -->
       <div class="enterprise-card mb-4">
         <div class="card-header bg-white border-bottom p-3">
-          <h6 class="mb-0 fw-bold text-primary-dark">2. Add Items to Cart</h6>
+          <h6 class="mb-0 fw-bold text-primary-dark">Product catalog</h6>
         </div>
         <div class="card-body bg-light bg-opacity-50 p-4">
 
           <!-- Hardware Integration: Barcode Scanner Input -->
-          <div class="scanner-container mb-4 p-4 text-center rounded">
-            <label class="form-label text-primary-dark fw-bold mb-2"><i class="fs-5 me-1">📷</i> Barcode / IMEI Scanner</label>
-            <input type="text" class="form-control scanner-input text-center fw-bold shadow-sm"
-                   #barcodeScanner
+          <div class="scanner-container mb-3 p-3 rounded">
+            <label for="barcode-scan" class="form-label text-primary-dark fw-bold mb-2"><i class="fs-5 me-1">📷</i> Barcode / IMEI Scanner</label>
+            <input type="text" class="form-control scanner-input"
+                   id="barcode-scan" #barcodeScanner
                    [(ngModel)]="scannedBarcode"
                    (keyup.enter)="onBarcodeScanned()"
                    placeholder="Click here & scan barcode..."
                    autofocus>
-            <small class="text-muted d-block mt-2">Item will auto-add to cart upon successful scan</small>
+            <small class="text-muted d-block mt-2">Scan a code or type it and press Enter.</small>
           </div>
 
-          <hr class="border-secondary opacity-10 mb-4">
+          <div class="catalog-tools">
+            <label for="product-search" class="form-label fw-bold">Search products</label>
+            <input id="product-search" class="form-control" type="search" [(ngModel)]="productSearch" (ngModelChange)="catalogLimit = 24" placeholder="Product, brand, barcode or IMEI">
+            <div class="catalog-filters" role="group" aria-label="Product type">
+              <button type="button" [class.selected]="productFilter === 'all'" [attr.aria-pressed]="productFilter === 'all'" (click)="productFilter = 'all'; catalogLimit = 24">All</button>
+              <button type="button" [class.selected]="productFilter === 'phone'" [attr.aria-pressed]="productFilter === 'phone'" (click)="productFilter = 'phone'; catalogLimit = 24">Mobile phones</button>
+              <button type="button" [class.selected]="productFilter === 'accessory'" [attr.aria-pressed]="productFilter === 'accessory'" (click)="productFilter = 'accessory'; catalogLimit = 24">Accessories</button>
+            </div>
+            <small class="text-muted">{{ catalogProducts.length }} matching products</small>
+          </div>
+          <div class="product-grid">
+            <button *ngFor="let p of catalogProducts | slice:0:catalogLimit; trackBy: trackCatalogProduct" type="button" class="product-card" [disabled]="availableStock(p.item, p.type) < 1" (click)="addCatalogItem(p.item, p.type)">
+              <span class="product-icon" aria-hidden="true">
+                <svg *ngIf="p.type === 'phone'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
+                <svg *ngIf="p.type === 'accessory'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/></svg>
+              </span>
+              <small class="text-muted">{{ p.type === 'phone' ? 'Mobile phone' : 'Accessory' }}</small>
+              <strong class="product-name">{{ p.name }}</strong>
+              <strong>Rs. {{ p.item.sellingPrice | number:'1.2-2' }}</strong>
+              <span class="product-bottom"><span [class.low-stock]="availableStock(p.item, p.type) < 5" class="stock">{{ availableStock(p.item, p.type) }} available</span><span class="add-label">+ Add</span></span>
+            </button>
+          </div>
+          <p *ngIf="catalogProducts.length === 0" class="catalog-empty text-muted">No matching products. Check inventory or change the search.</p>
+          <button type="button" *ngIf="catalogProducts.length > catalogLimit" class="btn btn-outline-primary w-100 mt-2" (click)="catalogLimit = catalogLimit + 24">Show more products</button>
+          <details class="manual-entry mt-3"><summary>Manual quantity entry</summary>
 
           <!-- Manual Entry Fallback Options -->
-          <h6 class="fw-bold text-muted font-sm mb-3">Manual Entry Option</h6>
+          
 
           <!-- Global Quantity Modifier -->
           <div class="row mb-3">
             <div class="col-sm-4">
               <label class="form-label text-muted fw-bold font-sm">Qty</label>
-              <input type="number" class="form-control custom-input text-center fw-bold text-dark" [(ngModel)]="orderQty" min="1">
+              <input type="number" class="form-control custom-input text-center fw-bold text-dark" [(ngModel)]="orderQty" min="1" step="1">
             </div>
           </div>
 
@@ -86,7 +110,7 @@
             <div class="input-group">
               <select class="form-select custom-input border-end-0" [(ngModel)]="selectedPhoneId">
                 <option [ngValue]="null" disabled>-- Select Mobile Phone --</option>
-                <option *ngFor="let phone of mobilePhones" [value]="phone.phoneId">
+                <option *ngFor="let phone of mobilePhones" [ngValue]="phone.phoneId">
                   {{ phone.brand }} {{ phone.model }} (Stock: {{ phone.stockQuantity }})
                 </option>
               </select>
@@ -100,14 +124,14 @@
             <div class="input-group">
               <select class="form-select custom-input border-end-0" [(ngModel)]="selectedAccessoryId">
                 <option [ngValue]="null" disabled>-- Select Accessory --</option>
-                <option *ngFor="let acc of accessories" [value]="acc.accessoryId">
+                <option *ngFor="let acc of accessories" [ngValue]="acc.accessoryId">
                   {{ acc.brand }} {{ acc.itemName }} (Stock: {{ acc.stockQuantity }})
                 </option>
               </select>
               <button class="btn action-btn btn-action-primary" (click)="addManualAccessory()">+ Add</button>
             </div>
           </div>
-
+          </details>
         </div>
       </div>
 
@@ -117,7 +141,7 @@
          RIGHT COLUMN: CART & CHECKOUT
          Handles active items, billing logic, and payment processing.
     =========================================== -->
-    <div class="col-xl-7 col-lg-6">
+    <div class="col-xl-6">
 
       <!-- Suspended Transactions (Parked Bills) Queue -->
       <div class="enterprise-card border-warning border-opacity-50 mb-4 shadow-sm" *ngIf="heldBills.length > 0">
@@ -134,7 +158,7 @@
                     <span class="badge bg-secondary bg-opacity-10 text-secondary mb-1">Cus ID: {{ bill.customerId || 'Cash' }}</span><br>
                     <small class="text-primary-dark fw-bold">{{ bill.cartItems.length }} Items | Rs. {{ bill.total | number:'1.2-2' }}</small>
                   </div>
-                  <button class="btn action-btn btn-action-success btn-sm shadow-sm" (click)="resumeBill(i)">
+                  <button class="btn action-btn btn-action-success btn-sm shadow-sm" [disabled]="cart.length > 0" (click)="resumeBill(i)">
                     ▶ Resume
                   </button>
                 </div>
@@ -145,14 +169,14 @@
       </div>
 
       <!-- 3. Current Active Bill (Shopping Cart) -->
-      <div class="enterprise-card h-100 d-flex flex-column">
+      <div class="enterprise-card d-flex flex-column">
         <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
-          <h6 class="mb-0 fw-bold text-primary-dark">3. Current Bill (Cart)</h6>
-          <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fs-6">Items: {{ cart.length }}</span>
+          <h6 class="mb-0 fw-bold text-primary-dark">Current order</h6>
+          <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fs-6">{{ cartQuantity }} units</span>
         </div>
 
         <!-- Dynamic Cart Data Table -->
-        <div class="card-body p-0 table-responsive flex-grow-1" style="min-height: 250px;">
+        <div class="card-body p-0 table-responsive flex-grow-1" >
           <table class="table table-hover align-middle mb-0 custom-table">
             <thead class="table-custom-header">
             <tr>
@@ -177,7 +201,7 @@
             <tr *ngFor="let item of cart; let i = index">
               <td class="px-4 fw-bold text-primary-dark">{{ item.brand }} {{ item.model || item.deviceName }}</td>
               <td class="text-center text-muted">{{ item.unitPrice | number:'1.2-2' }}</td>
-              <td class="text-center fw-bold h6 mb-0 text-primary">{{ item.orderQty || item.quantity }}</td>
+              <td class="text-center"><div class="qty-control"><button type="button" [disabled]="item.orderQty <= 1" [attr.aria-label]="'Decrease ' + item.deviceName" (click)="changeCartQuantity(i, -1)">−</button><strong>{{ item.orderQty }}</strong><button type="button" [attr.aria-label]="'Increase ' + item.deviceName" (click)="changeCartQuantity(i, 1)">+</button></div></td>
               <td class="text-end px-4 fw-bold text-primary-dark">{{ item.subTotal | number:'1.2-2' }}</td>
               <td class="text-center">
                 <button class="btn btn-remove" (click)="removeFromCart(i)" title="Remove Item">✕</button>
@@ -254,6 +278,7 @@
             </select>
           </div>
 
+          <p *ngIf="cart.length && !selectedCustomerId" class="text-muted small">Choose a customer to continue.</p>
           <!-- Terminal Checkout Buttons -->
           <button class="btn action-btn btn-action-warning w-100 btn-lg shadow-sm mb-3"
                   [disabled]="cart.length === 0"
@@ -264,24 +289,24 @@
           <div class="row g-2">
             <div class="col-sm-8">
               <button class="btn action-btn btn-action-success w-100 btn-lg shadow-sm"
-                      [disabled]="cart.length === 0 || isProcessing"
+                      [disabled]="cart.length === 0 || !selectedCustomerId || isProcessing"
                       (click)="placeOrder()">
-                {{ isProcessing ? 'Processing Order...' : 'Confirm Order & Pay' }}
+                {{ isProcessing ? 'Processing order…' : (isOfflineMode ? 'Save offline order' : 'Confirm order & pay') }}
               </button>
             </div>
             <div class="col-sm-4">
               <button class="btn action-btn btn-action-secondary w-100 btn-lg shadow-sm"
                       [disabled]="cart.length === 0"
                       (click)="printBill()">
-                🖨️ Print
+                Print current bill
               </button>
             </div>
           </div>
-
+          <small class="text-muted d-block mt-2">Printing the current bill does not confirm payment.</small>
         </div>
       </div>
     </div>
-  </div>
+  </fieldset>
 </div>
 
 <!-- ==========================================================================
