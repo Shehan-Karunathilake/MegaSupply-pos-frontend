@@ -13,6 +13,8 @@ export class App {
   constructor() {
     // Apply the saved theme on every page, right when the app starts
     const savedTheme = localStorage.getItem('mega-supply-theme');
-    document.body.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+    const theme = savedTheme === 'dark' ? 'dark' : 'light';
+    document.body.setAttribute('data-theme', theme);
+    document.body.setAttribute('data-bs-theme', theme);
   }
 }

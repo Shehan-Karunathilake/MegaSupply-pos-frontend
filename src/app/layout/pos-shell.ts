@@ -27,6 +27,6 @@ export class PosShell {
   ];
   constructor() { this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => { if (event instanceof NavigationEnd) { this.url.set(event.urlAfterRedirects); this.mobileOpen.set(false); } }); }
   get pageTitle(): string { return this.groups.flatMap(group => group.items).find(item => this.url().split(/[?#]/)[0] === item.path)?.label ?? 'Workspace'; }
-  toggleTheme(): void { this.dark.update(value => !value); const theme = this.dark() ? 'dark' : 'light'; document.body.setAttribute('data-theme',theme); localStorage.setItem('mega-supply-theme',theme); }
+  toggleTheme(): void { this.dark.update(value => !value); const theme = this.dark() ? 'dark' : 'light'; document.body.setAttribute('data-theme',theme); document.body.setAttribute('data-bs-theme',theme); localStorage.setItem('mega-supply-theme',theme); }
   logout(): void { const refreshToken = localStorage.getItem('refreshToken'); if (refreshToken) this.auth.logout({refreshToken}).subscribe({error:()=>{}}); clearSession(); void this.router.navigate(['/login']); }
 }
