@@ -56,6 +56,67 @@ export class BillingComponent implements OnInit {
   selectedAccessoryId: number | null = null;
   orderQty: number = 1;
 
+  productSearch = '';
+  productFilter: 'all' | 'phone' | 'accessory' = 'all';
+  catalogLimit = 24;
+
+  get catalogProducts() {
+    const query = this.productSearch.trim().toLowerCase();
+    const products = [
+      ...this.mobilePhones.map(item => ({ item, type: 'phone' as const,
+        name: `${item.brand || ''} ${item.model || ''}`.trim() })),
+      ...this.accessories.map(item => ({ item, type: 'accessory' as const,
+        name: `${item.brand || ''} ${item.itemName || ''}`.trim() })),
+    ];
+    return products.filter(p => (this.productFilter === 'all' || p.type === this.productFilter) &&
+      [p.name, p.item.barcode, p.item.imeiNumber].filter(Boolean).join(' ').toLowerCase().includes(query));
+  }
+
+  trackCatalogProduct(_index: number, product: { item: any; type: 'phone' | 'accessory' }): string {
+    return `${product.type}:${product.type === 'phone' ? product.item.phoneId : product.item.accessoryId}`;
+  }
+
+  get cartQuantity(): number {
+    return this.cart.reduce((total, item) => total + item.orderQty, 0);
+  }
+
+  availableStock(item: any, type: 'phone' | 'accessory'): number {
+    const id = type === 'phone' ? item.phoneId : item.accessoryId;
+    const inCart = this.cart.find(c => type === 'phone' ? c.phoneId === id : c.accessoryId === id);
+    return Math.max(0, Number(item.stockQuantity) - (inCart?.orderQty || 0));
+  }
+
+  addCatalogItem(item: any, type: 'phone' | 'accessory'): void {
+    this.processItemIntoCart(item, type, 1);
+  }
+
+  changeCartQuantity(index: number, delta: -1 | 1): void {
+    if (this.isProcessing) return;
+    const line = this.cart[index];
+    if (!line) return;
+    if (delta === 1) {
+      const item = line.isPhone
+        ? this.mobilePhones.find(p => p.phoneId === line.phoneId)
+        : this.accessories.find(a => a.accessoryId === line.accessoryId);
+      if (!item) { this.toastService.showWarning('Item is no longer available.'); return; }
+      this.processItemIntoCart(item, line.isPhone ? 'phone' : 'accessory', 1);
+    } else if (line.orderQty > 1) {
+      line.orderQty--;
+      line.quantity = line.orderQty;
+      line.subTotal = line.orderQty * line.unitPrice;
+      this.calculateTotal();
+    }
+  }
+
+  onCustomerChanged(): void {
+    if (this.loyaltyCustomerId !== null && this.loyaltyCustomerId !== this.selectedCustomerId) {
+      this.loyaltyRedeemPoints = 0;
+      this.loyaltyCustomerId = null;
+      this.discountValue = 0;
+      this.calculateTotal();
+    }
+  }
+
   // ==========================================
   // FINANCIAL CALCULATION VARIABLES
   // ==========================================
@@ -240,6 +301,11 @@ export class BillingComponent implements OnInit {
    * Seamlessly captures 'buyingPrice' for BOTH Mobile Phones and Accessories to power the profit engine.
    */
   private processItemIntoCart(item: any, type: 'phone' | 'accessory', qty: number): void {
+    if (this.isProcessing) return;
+    if (!Number.isInteger(qty) || qty < 1) {
+      this.toastService.showWarning('Enter a positive whole quantity.');
+      return;
+    }
     const isPhone = type === 'phone';
     const itemId = isPhone ? item.phoneId : item.accessoryId;
     const stock = item.stockQuantity;
@@ -283,6 +349,7 @@ export class BillingComponent implements OnInit {
   }
 
   removeFromCart(index: number): void {
+    if (this.isProcessing) return;
     this.cart.splice(index, 1);
     this.calculateTotal();
   }
@@ -292,6 +359,7 @@ export class BillingComponent implements OnInit {
    * Includes boundary checks to prevent invalid percentage inputs.
    */
   calculateTotal(): void {
+    this.discountValue = Number.isFinite(this.discountValue) ? Math.max(0, this.discountValue) : 0;
     this.grandTotal = this.cart.reduce((sum, item) => sum + item.subTotal, 0);
 
     if (this.discountType === 'PERCENT') {
@@ -365,6 +433,7 @@ export class BillingComponent implements OnInit {
    * The loyalty redemption is stored with the bill, so it is restored together with the discount on resume.
    */
   holdCurrentBill(): void {
+    if (this.isProcessing) return;
     if (this.cart.length > 0) {
       this.heldBills.push({
         customerId: this.selectedCustomerId,
@@ -390,7 +459,13 @@ export class BillingComponent implements OnInit {
    * @param index Position of the bill in the 'heldBills' list.
    */
   resumeBill(index: number): void {
+    if (this.isProcessing) return;
+    if (this.cart.length > 0) {
+      this.toastService.showWarning('Hold the current bill before resuming another.');
+      return;
+    }
     const savedBill = this.heldBills[index];
+    if (!savedBill) return;
     this.cart = [...savedBill.cartItems];
     this.selectedCustomerId = savedBill.customerId;
     this.discountType = savedBill.discountType || 'FLAT';
