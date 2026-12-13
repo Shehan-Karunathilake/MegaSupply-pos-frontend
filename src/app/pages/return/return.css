@@ -4,23 +4,23 @@
 
 /* Main Data Card Styling */
 .enterprise-card {
-  background: #ffffff;
+  background: var(--bg-card);
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.04);
+  box-shadow: var(--shadow-soft);
   overflow: hidden;
-  border: 1px solid rgba(30, 41, 59, 0.08);
+  border: 1px solid var(--border-color);
 }
 
 /* Typography Enhancements */
 .page-title {
-  color: #0f172a;
+  color: var(--text-primary);
   font-weight: 800;
   letter-spacing: -0.5px;
   margin: 0;
 }
 
 .text-primary-dark {
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 .font-sm {
@@ -31,7 +31,7 @@
 
 /* Form Inputs */
 .custom-input {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -56,17 +56,17 @@
 }
 
 .btn-cancel {
-  background-color: #f1f5f9;
-  color: #64748b;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
 }
 .btn-cancel:hover {
-  background-color: #e2e8f0;
-  color: #1e293b;
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 /* Submit Button styled in Red to indicate Financial Deduction */
 .btn-submit {
-  background-color: #ef4444;
+  background-color: #b91c1c;
   color: #ffffff;
 }
 .btn-submit:hover:not(:disabled) {
