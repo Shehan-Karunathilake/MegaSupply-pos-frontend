@@ -16,6 +16,7 @@ export class Dashboard implements OnInit, OnDestroy {
   private dashboardService = inject(DashboardService);
   readonly isAdmin = localStorage.getItem('userRole') === 'ADMIN';
   salesChart?: Chart;
+  private themeObserver?: MutationObserver;
   pendingRepairsCount = 0;
   lowStockCount = 0;
   totalNetProfit = 0;
@@ -30,8 +31,16 @@ export class Dashboard implements OnInit, OnDestroy {
   lowPhones: any[] = [];
   repairQueue: any[] = [];
   recentOrders: any[] = [];
-  ngOnInit(): void { this.refresh(); }
-  ngOnDestroy(): void { this.salesChart?.destroy(); }
+  ngOnInit(): void {
+    this.themeObserver = new MutationObserver(() => {
+      const chart = this.salesChart;
+      if (!chart) return;
+      this.renderChart((chart.data.labels ?? []).map(String), [...chart.data.datasets[0].data]);
+    });
+    this.themeObserver.observe(document.body, {attributes:true, attributeFilter:['data-theme']});
+    this.refresh();
+  }
+  ngOnDestroy(): void { this.themeObserver?.disconnect(); this.salesChart?.destroy(); }
   refresh(): void { this.fetchSalesData(); this.fetchPendingRepairs(); this.fetchLowStockAlerts(); this.fetchRecentOrders(); }
   fetchSalesData(): void {
     this.salesState = 'loading';
@@ -79,7 +88,11 @@ export class Dashboard implements OnInit, OnDestroy {
     const canvas=document.getElementById('salesChart') as HTMLCanvasElement | null;
     if(!canvas || !data.some(value=>Number(value)!==0)) return;
     const ctx=canvas.getContext('2d'); if(!ctx) return;
+    const styles = getComputedStyle(document.body);
+    const labelColor = styles.getPropertyValue('--text-secondary').trim() || '#64748b';
+    const lineColor = styles.getPropertyValue('--text-link').trim() || '#2563eb';
+    const gridColor = styles.getPropertyValue('--border-color').trim() || '#e2e8f0';
     const gradient=ctx.createLinearGradient(0,0,0,250); gradient.addColorStop(0,'rgba(37,99,235,.24)'); gradient.addColorStop(1,'rgba(37,99,235,.015)');
-    this.salesChart=new Chart(canvas,{type:'line',data:{labels,datasets:[{label:'Sales (Rs.)',data,borderColor:'#2563eb',backgroundColor:gradient,fill:true,tension:.28,borderWidth:2,pointRadius:0,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(100,116,139,.12)'},ticks:{color:'#64748b'}}}}});
+    this.salesChart=new Chart(canvas,{type:'line',data:{labels,datasets:[{label:'Sales (Rs.)',data,borderColor:lineColor,backgroundColor:gradient,fill:true,tension:.28,borderWidth:2,pointRadius:0,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:labelColor,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:gridColor},ticks:{color:labelColor}}}}});
   }
 }
