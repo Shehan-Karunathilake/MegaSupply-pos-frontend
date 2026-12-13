@@ -1,0 +1,29 @@
+<div class="pos-layout" (keydown.escape)="mobileOpen.set(false)">
+  @if (mobileOpen()) { <button class="scrim" aria-label="Close navigation" (click)="mobileOpen.set(false)"></button> }
+  <aside class="pos-sidebar" [class.open]="mobileOpen()" id="pos-navigation">
+    <a routerLink="/dashboard" class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14l2 14H3L5 7z M8 8V6a4 4 0 0 1 8 0v2"/></svg></span><span>MegaSupply <b>POS</b><small>RETAIL WORKSPACE</small></span></a>
+    <nav aria-label="Main navigation">
+      @for (group of groups; track group.label) {
+        @if (group.label !== 'MANAGEMENT' || isAdmin) {
+          <div class="nav-group">{{group.label}}</div>
+          @for (item of group.items; track item.path) {
+            @if (!item.admin || isAdmin) { <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon"/></svg><span>{{item.label}}</span></a> }
+          }
+        }
+      }
+    </nav>
+    <div class="side-footer"><span class="status-dot"></span> Local workspace <small> MegaSupply POS</small></div>
+  </aside>
+  <div class="pos-main">
+    <header class="topbar">
+      <button class="menu-button icon-button" aria-label="Toggle navigation" aria-controls="pos-navigation" [attr.aria-expanded]="mobileOpen()" (click)="mobileOpen.set(!mobileOpen())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="page-heading"><small>WORKSPACE</small><strong>{{pageTitle}}</strong></div>
+      <div class="top-actions">
+        <button class="icon-button" [attr.aria-label]="dark() ? 'Switch to light mode' : 'Switch to dark mode'" (click)="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">@if (dark()) {<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/><circle cx="12" cy="12" r="4"/>} @else {<path d="M20.8 14.4A9 9 0 0 1 9.6 3.2a9 9 0 1 0 11.2 11.2z"/>}</svg></button>
+        <div class="identity"><span class="avatar">{{isAdmin ? 'A' : role === 'CASHIER' ? 'C' : 'U'}}</span><span class="identity-text"><strong>{{isAdmin ? 'Administrator' : role === 'CASHIER' ? 'Cashier' : 'Account'}}</strong><small>Signed in</small></span></div>
+        <button class="logout-button" (click)="logout()">Sign out</button>
+      </div>
+    </header>
+    <main class="route-content"><router-outlet/></main>
+  </div>
+</div>
