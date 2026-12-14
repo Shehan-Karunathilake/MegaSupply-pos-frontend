@@ -5,7 +5,6 @@ import { NgxPaginationModule } from 'ngx-pagination';
 
 import { MobilePhoneService } from '../../../services/mobile-phone';
 import { CategoryService } from '../../../services/category';
-import { SearchPipe } from '../../../pipes/search.pipe';
 import { ToastService } from '../../../services/toast.service';
 import Swal from 'sweetalert2';
 
@@ -19,7 +18,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-mobile-phone',
   standalone: true,
-  imports: [CommonModule, FormsModule, SearchPipe, NgxPaginationModule],
+  imports: [CommonModule, FormsModule, NgxPaginationModule],
   templateUrl: './mobile-phone.html',
   styleUrl: './mobile-phone.css',
 })
@@ -28,6 +27,21 @@ export class MobilePhoneComponent implements OnInit {
   categories: any[] = [];
   searchText: string = '';
   p: number = 1;
+  stockFilter = 'all';
+  pageSize = 10;
+  get totalUnits(): number { return this.mobilePhones.reduce((sum, item) => sum + (Number(item.stockQuantity) || 0), 0); }
+  get lowStockCount(): number { return this.mobilePhones.filter(item => item.stockQuantity > 0 && item.stockQuantity < 5).length; }
+  get outOfStockCount(): number { return this.mobilePhones.filter(item => item.stockQuantity <= 0).length; }
+  get filteredItems(): any[] {
+    const query = this.searchText.trim().toLowerCase();
+    return this.mobilePhones.filter(item => {
+      const matches = [item.brand, item.model, item.imeiNumber, item.category?.categoryName, item.sellingPrice].some(value => String(value ?? '').toLowerCase().includes(query));
+      const qty = Number(item.stockQuantity);
+      return matches && (this.stockFilter === 'all' || (this.stockFilter === 'in' && qty >= 5) || (this.stockFilter === 'low' && qty > 0 && qty < 5) || (this.stockFilter === 'out' && qty <= 0));
+    });
+  }
+  clearFilters(): void { this.searchText = ''; this.stockFilter = 'all'; this.p = 1; }
+
 
   isLoading: boolean = true;
   errorMessage: string = '';
@@ -73,7 +87,9 @@ export class MobilePhoneComponent implements OnInit {
   }
 
   loadMobilePhones(): void {
+    this.errorMessage = '';
     this.isLoading = true;
+    this.p = 1;
     this.mobilePhoneService.getAllMobilePhones().subscribe({
       next: (response: any) => {
         this.mobilePhones = response.data || response || [];
