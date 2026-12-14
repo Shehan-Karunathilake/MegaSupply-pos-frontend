@@ -1,160 +1,66 @@
-/* =========================================================
-   CATEGORY UI STYLES (Professional SaaS Layout)
-========================================================= */
+/* MegaSupply POS inventory theme. Existing modal and print rules retained. */
+.enterprise-card{background:var(--bg-card);border-radius:16px;box-shadow:var(--shadow-soft);overflow:hidden;border:1px solid var(--border-color);}
+.text-primary-dark{color:var(--text-primary);}
+.font-sm{font-size:0.85rem;text-transform:uppercase;letter-spacing:0.5px;}
+.btn-add-new{background-color:#2563eb;color:#ffffff;border-radius:50rem;padding:0.5rem 1.5rem;font-weight:600;border:none;transition:all 0.3s ease;}
+.btn-add-new:hover{background-color:#2563eb;transform:translateY(-2px);box-shadow:0 6px 15px rgba(59,130,246,0.25);}
+.custom-table{width:100%;margin:0;}
+.table-custom-header th{background-color:var(--bg-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;border-bottom:2px solid var(--border-color);padding-top:1.2rem;padding-bottom:1.2rem;}
+.custom-table td{padding:1.25rem 1rem;border-bottom:1px solid var(--border-color);color:var(--text-secondary);font-size:0.95rem;}
+.action-btn{border-radius:50rem;padding:0.4rem 1.2rem;font-size:0.85rem;font-weight:600;transition:all 0.2s ease;}
+.btn-edit{color:var(--text-link);background-color:rgba(59,130,246,0.1);border:1px solid transparent;}
+.btn-edit:hover{background-color:#2563eb;color:#ffffff;}
+.btn-delete{color:var(--text-danger);background-color:rgba(239,68,68,0.1);border:1px solid transparent;}
+.btn-delete:hover{background-color:#b91c1c;color:#ffffff;}
+.btn-cancel{background-color:var(--bg-subtle);color:var(--text-secondary);}
+.btn-cancel:hover{background-color:var(--bg-hover);color:var(--text-primary);}
+.btn-submit{background-color:#2563eb;color:#ffffff;}
+.btn-submit:hover:not(:disabled){background-color:#2563eb;transform:translateY(-1px);}
+.custom-modal{border-radius:20px;overflow:hidden;}
+.modal-header{border-bottom:1px solid var(--border-color);background-color:var(--bg-card);padding:1.5rem 1.5rem 1rem;}
+.modal-footer{border-top:1px solid var(--border-color);background-color:var(--bg-subtle);padding:1rem 1.5rem;}
+.custom-input{border:1px solid var(--border-color);border-radius:8px;padding:0.75rem 1rem;transition:border-color 0.2s ease,box-shadow 0.2s ease;}
+.custom-input:focus{border-color:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,0.1);outline:none;}
 
-/* Main Data Card Styling */
-.enterprise-card {
-  background: var(--bg-card);
-  border-radius: 16px;
-  box-shadow: var(--shadow-soft); /* Ultra-soft, premium drop shadow */
-  overflow: hidden;
-  border: 1px solid var(--border-color); /* Subtle hairline border */
+.inventory-page{padding:1.25rem;min-width:0;}
+.inventory-header,.inventory-toolbar,.inventory-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+.inventory-header{margin-bottom:1.1rem;}
+.inventory-kicker{color:var(--text-link);font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .25rem;}
+.inventory-header h1{font-size:1.55rem;font-weight:750;margin:0;color:var(--text-primary);}
+.inventory-header p:not(.inventory-kicker),.inventory-hint{color:var(--text-secondary);font-size:.82rem;margin:.3rem 0 0;}
+.inventory-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;}
+.inventory-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem;margin-bottom:1rem;}
+.inventory-metric{border:var(--border-light);background:var(--bg-card);border-radius:12px;padding:1rem;min-width:0;}
+.inventory-metric span{display:block;font-size:.78rem;color:var(--text-secondary);}
+.inventory-metric strong{display:block;font-size:1.5rem;color:var(--text-primary);margin-top:.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.inventory-metric .warn{color:var(--text-warning);}
+.inventory-metric .danger{color:var(--text-danger);}
+.inventory-toolbar{padding:1rem;border-bottom:var(--border-light);}
+.inventory-toolbar h2{font-size:1rem;font-weight:700;margin:0;color:var(--text-primary);}
+.inventory-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;flex:1;justify-content:flex-end;}
+.inventory-filters input{flex:1 1 210px;max-width:360px;min-width:0;}
+.inventory-filters select{width:auto;max-width:100%;}
+.inventory-filters .form-control,.inventory-filters .form-select{font-size:.82rem;border-radius:8px;}
+.inventory-page .enterprise-card{border-radius:12px;}
+.inventory-page .custom-table{min-width:760px;}
+.inventory-page .custom-table th,.inventory-page .custom-table td{padding:.75rem;font-size:.82rem;}
+.inventory-page .custom-table th{font-size:.68rem;white-space:nowrap;}
+.inventory-page .action-btn{border-radius:7px;padding:.35rem .6rem;font-size:.75rem;white-space:nowrap;}
+.inventory-page .btn-add-new{border-radius:8px;padding:.55rem .85rem;font-size:.82rem;}
+.inventory-page .btn-refresh{border:var(--border-light);background:var(--bg-card);color:var(--text-primary);border-radius:8px;font-size:.82rem;padding:.55rem .85rem;}
+.inventory-page .btn-refresh:hover{background:var(--bg-hover);}
+.inventory-page .stock-state{display:inline-block;padding:.3rem .55rem;border-radius:6px;font-size:.73rem;font-weight:650;white-space:nowrap;background:var(--bg-subtle);color:var(--text-success);}
+.inventory-page .stock-state.low{color:var(--text-warning);}
+.inventory-page .stock-state.out{color:var(--text-danger);}
+.inventory-footer{padding:.7rem 1rem;border-top:var(--border-light);color:var(--text-secondary);font-size:.8rem;}
+.inventory-footer pagination-controls{margin-left:auto;}
+:host ::ng-deep .inventory-footer .ngx-pagination{margin:0;padding:0;}
+:host ::ng-deep .inventory-footer .ngx-pagination a{color:var(--text-primary);}
+:host ::ng-deep .inventory-footer .ngx-pagination a:hover{background:var(--bg-hover);}
+@media(max-width:767px){.inventory-page{padding:.75rem;}
+.inventory-filters{justify-content:flex-start;width:100%;}
+.inventory-filters input{max-width:none;}
+.inventory-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+.inventory-page .custom-table{min-width:500px;}
 
-/* Page Typography */
-.page-title {
-  color: var(--text-primary);
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  margin: 0;
-}
-
-.text-primary-dark {
-  color: var(--text-primary);
-}
-
-.font-sm {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Primary Call-to-Action (Add New) Button */
-.btn-add-new {
-  background-color: #2563eb; /* Calming Ocean Blue */
-  color: #ffffff;
-  border-radius: 50rem;
-  padding: 0.5rem 1.5rem;
-  font-weight: 600;
-  border: none;
-  transition: all 0.3s ease;
-}
-
-.btn-add-new:hover {
-  background-color: #2563eb;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(59, 130, 246, 0.25);
-}
-
-/* =========================================================
-   TABLE STYLING (Soft & Clean)
-========================================================= */
-.custom-table {
-  width: 100%;
-  margin: 0;
-}
-
-/* Eliminating the harsh dark header for a soft gray tone */
-.table-custom-header th {
-  background-color: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-weight: 700;
-  border-bottom: 2px solid var(--border-color);
-  padding-top: 1.2rem;
-  padding-bottom: 1.2rem;
-}
-
-/* Row Spacing & Typography */
-.custom-table td {
-  padding: 1.25rem 1rem;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-}
-
-/* =========================================================
-   ACTION BUTTONS (Pill-shaped, Soft Hover Effects)
-========================================================= */
-.action-btn {
-  border-radius: 50rem;
-  padding: 0.4rem 1.2rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-/* Edit Button (Soft Blue) */
-.btn-edit {
-  color: var(--text-link);
-  background-color: rgba(59, 130, 246, 0.1);
-  border: 1px solid transparent;
-}
-.btn-edit:hover {
-  background-color: #2563eb;
-  color: #ffffff;
-}
-
-/* Delete Button (Soft Red) */
-.btn-delete {
-  color: var(--text-danger);
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid transparent;
-}
-.btn-delete:hover {
-  background-color: #b91c1c;
-  color: #ffffff;
-}
-
-/* Modal Specific Buttons */
-.btn-cancel {
-  background-color: var(--bg-subtle);
-  color: var(--text-secondary);
-}
-.btn-cancel:hover {
-  background-color: var(--bg-hover);
-  color: var(--text-primary);
-}
-.btn-submit {
-  background-color: #2563eb;
-  color: #ffffff;
-}
-.btn-submit:hover:not(:disabled) {
-  background-color: #2563eb;
-  transform: translateY(-1px);
-}
-
-/* =========================================================
-   MODAL & FORM STYLING
-========================================================= */
-.custom-modal {
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.modal-header {
-  border-bottom: 1px solid var(--border-color);
-  background-color: var(--bg-card);
-  padding: 1.5rem 1.5rem 1rem;
-}
-
-.modal-footer {
-  border-top: 1px solid var(--border-color);
-  background-color: var(--bg-subtle);
-  padding: 1rem 1.5rem;
-}
-
-.custom-input {
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.custom-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-  outline: none;
-}
