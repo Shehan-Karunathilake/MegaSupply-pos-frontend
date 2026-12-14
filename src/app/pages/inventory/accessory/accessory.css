@@ -4,23 +4,23 @@
 
 /* Main Data Card Styling */
 .enterprise-card {
-  background: #ffffff;
+  background: var(--bg-card);
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.04);
+  box-shadow: var(--shadow-soft);
   overflow: hidden;
-  border: 1px solid rgba(30, 41, 59, 0.08);
+  border: 1px solid var(--border-color);
 }
 
 /* Typography Enhancements */
 .page-title {
-  color: #0f172a;
+  color: var(--text-primary);
   font-weight: 800;
   letter-spacing: -0.5px;
   margin: 0;
 }
 
 .text-primary-dark {
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 .font-sm {
@@ -31,7 +31,7 @@
 
 /* Primary Call-to-Action (Add New) Button */
 .btn-add-new {
-  background-color: #3b82f6; /* Ocean Blue */
+  background-color: #2563eb; /* Ocean Blue */
   color: #ffffff;
   border-radius: 50rem;
   padding: 0.5rem 1.5rem;
@@ -49,33 +49,33 @@
 /* CSV Buttons Styling */
 .btn-csv-select {
   border: 1px solid #10b981; /* Emerald Green Border */
-  color: #10b981;
+  color: var(--text-success);
   background-color: transparent;
 }
 .btn-csv-select:hover:not(:disabled) {
   background-color: rgba(16, 185, 129, 0.1);
-  color: #059669;
+  color: var(--text-success);
 }
 
 .btn-upload {
-  background-color: #10b981; /* Solid Emerald Green */
+  background-color: #047857; /* Solid Emerald Green */
   color: #ffffff;
   border: none;
 }
 .btn-upload:hover:not(:disabled) {
-  background-color: #059669;
+  background-color: #065f46;
   transform: translateY(-1px);
 }
 
 /* Search Bar Styling */
 .search-input {
   border-radius: 50rem;
-  border: 1px solid #e2e8f0;
-  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-subtle);
   transition: all 0.3s ease;
 }
 .search-input:focus {
-  background-color: #ffffff;
+  background-color: var(--bg-card);
   border-color: #3b82f6;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
   outline: none;
@@ -90,20 +90,20 @@
 }
 
 .table-custom-header th {
-  background-color: #f8fafc;
-  color: #64748b;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
   font-weight: 700;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--border-color);
   padding-top: 1.2rem;
   padding-bottom: 1.2rem;
 }
 
 .custom-table td {
   padding: 1rem 1rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border-color);
   font-size: 0.95rem;
 }
 
@@ -120,7 +120,7 @@
 
 /* Print Button (Soft Slate) */
 .btn-print {
-  color: #475569;
+  color: var(--text-secondary);
   background-color: rgba(71, 85, 105, 0.1);
   border: 1px solid transparent;
 }
@@ -131,37 +131,37 @@
 
 /* Edit Button */
 .btn-edit {
-  color: #3b82f6;
+  color: var(--text-link);
   background-color: rgba(59, 130, 246, 0.1);
   border: 1px solid transparent;
 }
 .btn-edit:hover {
-  background-color: #3b82f6;
+  background-color: #2563eb;
   color: #ffffff;
 }
 
 /* Delete Button */
 .btn-delete {
-  color: #ef4444;
+  color: var(--text-danger);
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid transparent;
 }
 .btn-delete:hover {
-  background-color: #ef4444;
+  background-color: #b91c1c;
   color: #ffffff;
 }
 
 /* Modal Specific Buttons */
 .btn-cancel {
-  background-color: #f1f5f9;
-  color: #64748b;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
 }
 .btn-cancel:hover {
-  background-color: #e2e8f0;
-  color: #1e293b;
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
 }
 .btn-submit {
-  background-color: #3b82f6;
+  background-color: #2563eb;
   color: #ffffff;
 }
 .btn-submit:hover:not(:disabled) {
@@ -178,19 +178,19 @@
 }
 
 .modal-header {
-  border-bottom: 1px solid #f1f5f9;
-  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-card);
   padding: 1.5rem 1.5rem 1rem;
 }
 
 .modal-footer {
-  border-top: 1px solid #f1f5f9;
-  background-color: #f8fafc;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--bg-subtle);
   padding: 1rem 1.5rem;
 }
 
 .custom-input {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;

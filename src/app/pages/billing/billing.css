@@ -1,180 +1,39 @@
-/* =========================================================
-   BILLING & ORDERS STYLES (Professional SaaS Layout)
-   Ensures UI consistency with Inventory and Repair modules.
-   @author K.A.S.S. Karunathillake (Reg: 123598878)
-========================================================= */
-
-/* Main Data Card Styling */
-.enterprise-card {
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.04);
-  overflow: hidden;
-  border: 1px solid rgba(30, 41, 59, 0.08);
-}
-
-/* Typography Enhancements */
-.page-title {
-  color: #0f172a;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  margin: 0;
-}
-
-.text-primary-dark {
-  color: #1e293b;
-}
-
-.text-warning-dark {
-  color: #b45309; /* Deep amber for readability */
-}
-
-.font-sm {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Offline Alert Custom Styling */
-.offline-alert {
-  background-color: #fef2f2;
-  border-left: 6px solid #ef4444;
-  border-radius: 8px;
-}
-
-/* =========================================================
-   INPUT & SCANNER STYLING
-========================================================= */
-.custom-input {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.custom-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-  outline: none;
-}
-
-.scanner-container {
-  background-color: #f8fafc;
-  border: 2px dashed #cbd5e1;
-  transition: all 0.3s ease;
-}
-.scanner-container:focus-within {
-  border-color: #3b82f6;
-  background-color: #eff6ff;
-}
-
-.scanner-input {
-  font-size: 1.25rem;
-  letter-spacing: 2px;
-  border: 2px solid #3b82f6;
-  border-radius: 50rem;
-  padding: 0.75rem;
-}
-.scanner-input:focus {
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
-  outline: none;
-}
-
-/* =========================================================
-   TABLE STYLING (CART)
-========================================================= */
-.custom-table {
-  width: 100%;
-  margin: 0;
-}
-
-.table-custom-header th {
-  background-color: #f8fafc;
-  color: #64748b;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-weight: 700;
-  border-bottom: 2px solid #e2e8f0;
-  padding-top: 1.2rem;
-  padding-bottom: 1.2rem;
-}
-
-.custom-table td {
-  padding: 1.25rem 1rem;
-  border-bottom: 1px solid #f1f5f9;
-  font-size: 0.95rem;
-}
-
-/* =========================================================
-   ACTION BUTTONS (Billing Context)
-========================================================= */
-.action-btn {
-  border-radius: 50rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  border: none;
-}
-
-/* Primary Add Button (Ocean Blue) */
-.btn-action-primary {
-  background-color: #3b82f6;
-  color: #ffffff;
-  padding: 0.5rem 1.5rem;
-}
-.btn-action-primary:hover {
-  background-color: #2563eb;
-}
-
-/* Confirm Order Button (Emerald Green) */
-.btn-action-success {
-  background-color: #10b981;
-  color: #ffffff;
-}
-.btn-action-success:hover:not(:disabled) {
-  background-color: #059669;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
-}
-
-/* Suspend/Hold Button (Amber) */
-.btn-action-warning {
-  background-color: #f59e0b;
-  color: #ffffff;
-}
-.btn-action-warning:hover:not(:disabled) {
-  background-color: #d97706;
-}
-
-/* Print Button (Slate) */
-.btn-action-secondary {
-  background-color: #64748b;
-  color: #ffffff;
-}
-.btn-action-secondary:hover:not(:disabled) {
-  background-color: #475569;
-}
-
-/* Remove Item from Cart Button (Soft Red 'X') */
-.btn-remove {
-  background-color: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  border: none;
-  transition: all 0.2s;
-}
-.btn-remove:hover {
-  background-color: #ef4444;
-  color: #ffffff;
-}
-
+/* MegaSupply checkout — shared Phase 02 theme tokens */
+:host{display:block;min-width:0}
+.checkout{padding:24px;color:var(--text-primary)}
+.checkout-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--text-link);margin-bottom:5px}
+.page-title{font-size:28px;font-weight:700;margin:0 0 6px}
+.connection{padding:6px 12px;border:1px solid var(--border-color);border-radius:20px;color:var(--text-success);background:var(--bg-card);font-size:12px;font-weight:600}
+.connection.offline{color:var(--text-warning)}
+.checkout-grid{min-width:0;border:0;padding:0}
+.checkout-grid>div{min-width:0}
+.enterprise-card{background:var(--bg-card);border-radius:14px;border:1px solid var(--border-color);box-shadow:var(--shadow-soft);overflow:hidden}
+.text-primary-dark{color:var(--text-primary)}.text-warning-dark{color:var(--text-warning)}
+.font-sm{font-size:.78rem;letter-spacing:.4px;text-transform:uppercase}
+.offline-alert{background:var(--bg-danger-soft);border-left:4px solid var(--text-danger)}
+.custom-input,.scanner-input{border-radius:8px;padding:.65rem .8rem;border:1px solid var(--border-color)}
+.scanner-container{background:var(--bg-selected);border:1px dashed var(--accent-blue)}
+.scanner-input:focus{outline:2px solid var(--accent-blue)}
+.catalog-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+.catalog-filters button,.qty-control button{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600}
+.catalog-filters button.selected{background:var(--bg-selected);color:var(--text-link);border-color:var(--accent-blue)}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px;max-height:480px;overflow-y:auto;padding:3px}
+.product-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;min-width:0;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);border-radius:10px;padding:12px;font-size:13px}
+.product-card:hover:not(:disabled){border-color:var(--accent-blue);background:var(--bg-selected)}
+.product-card:disabled{opacity:.55;cursor:not-allowed}
+.product-icon{display:grid;place-items:center;width:100%;height:56px;background:var(--bg-subtle);border-radius:7px;color:var(--text-link)}
+.product-icon svg{width:28px;height:28px}.product-name{overflow-wrap:anywhere;flex:1}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;flex-wrap:wrap;font-size:11px}
+.stock{color:var(--text-success)}.low-stock{color:var(--text-warning)}.add-label{color:var(--text-link);font-weight:700}
+.catalog-empty{padding:24px 12px;text-align:center;border:1px dashed var(--border-color);border-radius:8px}
+.manual-entry{border-top:1px solid var(--border-color);padding-top:12px}.manual-entry summary{cursor:pointer;color:var(--text-link);font-size:13px;font-weight:600;margin-bottom:12px}
+.custom-table{margin:0;min-width:470px}.custom-table td{font-size:13px;padding:12px 8px;vertical-align:middle}.custom-table th{background:var(--bg-subtle);color:var(--text-secondary);font-size:11px;text-transform:uppercase;padding:12px 8px}
+.qty-control{display:flex;align-items:center;gap:7px;justify-content:center;white-space:nowrap}.qty-control button{padding:4px 8px;font-size:14px}.qty-control button:disabled{opacity:.45}
+.action-btn{border:0;border-radius:9px;font-weight:600}.btn-action-primary{background:#2563eb;color:white}.btn-action-success{background:#047857;color:white}.btn-action-warning{background:#a16207;color:white}.btn-action-secondary{background:#475569;color:white}
+.action-btn:hover:not(:disabled){filter:brightness(1.1);color:white}.btn-remove{color:var(--text-danger);background:var(--bg-danger-soft);border-radius:8px;font-weight:700}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+@media(max-width:600px){.checkout{padding:12px}.checkout .card-body,.checkout .card-footer{padding:12px!important}.page-title{font-size:24px}.checkout .row{--bs-gutter-x:12px}.checkout .card-footer .d-flex{gap:8px;flex-wrap:wrap}.checkout .card-footer h2{font-size:22px}}
 
 /* ==========================================================================
    PRINT STYLES CONFIGURATION (DO NOT MODIFY - CRITICAL FOR RECEIPTS)

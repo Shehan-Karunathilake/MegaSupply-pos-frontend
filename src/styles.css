@@ -1,63 +1,54 @@
-/* =========================================================
-   MEGA SUPPLY POS - GLOBAL THEME CONFIGURATION
-   Supports Dynamic Light & Dark (OLED-friendly) Modes
-   @author K.A.S.S. Karunathillake (Reg: 123598878)
-========================================================= */
-
-/* Import system-wide primary typography */
+/* MegaSupply POS — shared design tokens and Bootstrap integration. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
-/* =========================================================
-   1. LIGHT THEME (Default / Mind Relaxing Theme)
-   Standard variables loaded by default.
-========================================================= */
 :root {
-  /* Soft, Relaxing Backgrounds */
-  --bg-main: #f4f7f9;         /* Very soft blue-grey for the main canvas, reduces glare */
-  --bg-card: #ffffff;         /* Pure white for UI cards to create clean contrast */
-
-  /* Eye-Pleasing Colorful Accents */
-  --accent-blue: #3b82f6;     /* Calming Ocean Blue */
-  --accent-green: #10b981;    /* Soft Mint/Emerald Green */
-  --accent-yellow: #f59e0b;   /* Warm Amber */
-  --accent-red: #ef4444;      /* Soft Rose Red */
-
-  /* Readable, Low-Strain Typography */
-  --text-primary: #1e293b;    /* Deep slate blue (softer on eyes than pure black) */
-  --text-secondary: #64748b;  /* Soft grey for secondary text */
-
-  /* Beautiful, Diffused Shadows & Borders */
-  --shadow-soft: 0 10px 25px rgba(30, 41, 59, 0.05); /* Very light, elegant shadow */
-  --border-light: 1px solid rgba(30, 41, 59, 0.05);
+  --bg-main: #f4f7f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #e2e8f0;
+  --bg-selected: #eff6ff;
+  --bg-danger-soft: #fef2f2;
+  --accent-blue: #3b82f6;
+  --accent-green: #10b981;
+  --accent-yellow: #f59e0b;
+  --accent-red: #ef4444;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-link: #1d4ed8;
+  --text-success: #047857;
+  --text-warning: #92400e;
+  --text-danger: #b91c1c;
+  --text-indigo: #4338ca;
+  --border-color: #dce3eb;
+  --border-light: 1px solid var(--border-color);
+  --shadow-soft: 0 10px 25px rgba(30, 41, 59, .05);
 }
 
-/* =========================================================
-   2. DARK THEME (OLED-Friendly & High Contrast)
-   Triggered via the [data-theme="dark"] attribute on the body tag.
-========================================================= */
-[data-theme="dark"] {
-  /* Deep Dark Backgrounds */
-  --bg-main: #09090b;         /* Very deep slate/black for the main canvas */
-  --bg-card: #18181b;         /* Slightly lighter dark shade for UI cards */
-
-  /* Vibrant Neon Accents for Dark Mode Visibility */
-  --accent-blue: #60a5fa;     /* Vibrant Light Blue */
-  --accent-green: #34d399;    /* Bright Mint Green */
-  --accent-yellow: #fbbf24;   /* Bright Amber */
-  --accent-red: #f87171;      /* Bright Rose Red */
-
-  /* High-Contrast Typography */
-  --text-primary: #f8fafc;    /* Crisp white text for optimal readability */
-  --text-secondary: #a1a1aa;  /* Muted gray text for secondary elements */
-
-  /* Adjusted Dark Shadows & Borders */
-  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.5); /* Stronger shadow for depth in dark mode */
-  --border-light: 1px solid rgba(255, 255, 255, 0.08); /* Subtle translucent white border */
+@media screen {
+  body[data-theme="dark"] {
+    --bg-main: #09090b;
+    --bg-card: #18181b;
+    --bg-subtle: #222226;
+    --bg-hover: #303036;
+    --bg-selected: #172b49;
+    --bg-danger-soft: #321c23;
+    --accent-blue: #60a5fa;
+    --accent-green: #34d399;
+    --accent-yellow: #fbbf24;
+    --accent-red: #f87171;
+    --text-primary: #f8fafc;
+    --text-secondary: #a1a1aa;
+    --text-link: #93c5fd;
+    --text-success: #6ee7b7;
+    --text-warning: #fcd34d;
+    --text-danger: #fca5a5;
+    --text-indigo: #c4b5fd;
+    --border-color: #393940;
+    --border-light: 1px solid var(--border-color);
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, .35);
+  }
 }
 
-/* =========================================================
-   GLOBAL BODY STYLING & THEME TRANSITION
-========================================================= */
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);
@@ -65,42 +56,125 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-
-  /* Critical: Ensures a smooth visual transition when toggling themes */
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition: background-color .2s ease, color .2s ease;
 }
 
-/* ---- Dark theme fixes ---- */
-
-/* Page titles: override each page's hard-coded dark navy colour */
-[data-theme="dark"] .page-title,
-[data-theme="dark"] .text-primary-dark {
-  color: var(--text-primary) !important;
+@media screen {
+  /* Bootstrap 5 utilities use their own tokens. Map the neutral surfaces and
+     text without changing solid semantic badges or sidebar navigation. */
+  body[data-theme] {
+    --bs-body-bg: var(--bg-card);
+    --bs-body-color: var(--text-primary);
+    --bs-secondary-color: var(--text-secondary);
+    --bs-secondary-bg: var(--bg-subtle);
+    --bs-tertiary-bg: var(--bg-subtle);
+    --bs-border-color: var(--border-color);
+    --bs-emphasis-color: var(--text-primary);
+    --bs-link-color: var(--text-link);
+    --bs-link-hover-color: var(--text-link);
+  }
+  body[data-theme="dark"] { --bs-body-color-rgb: 248,250,252; --bs-body-bg-rgb: 24,24,27; }
+  body[data-theme] .bg-white { background-color: var(--bg-card) !important; }
+  body[data-theme] .bg-light { background-color: var(--bg-subtle) !important; }
+  body[data-theme] .text-primary-dark { color: var(--text-primary) !important; }
+  body[data-theme] .text-warning-dark { color: var(--text-warning) !important; }
+  body[data-theme] .text-muted,
+  body[data-theme] .text-secondary { color: var(--text-secondary) !important; }
+  body[data-theme] .text-primary { color: var(--text-link) !important; }
+  body[data-theme] .text-success { color: var(--text-success) !important; }
+  body[data-theme] .text-danger { color: var(--text-danger) !important; }
+  body[data-theme] .text-warning { color: var(--text-warning) !important; }
+  body[data-theme="dark"] .text-dark:not(.bg-warning) { color: var(--text-primary) !important; }
+  body[data-theme] .badge.bg-warning:not(.bg-opacity-10) { color: #111827 !important; }
+  body[data-theme="dark"] .text-info { color: #67e8f9 !important; }
+  body[data-theme] .border-light { border-color: var(--border-color) !important; }
+  body[data-theme] .card,
+  body[data-theme] .modal-content,
+  body[data-theme] .list-group-item {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+  body[data-theme] .table {
+    --bs-table-bg: var(--bg-card);
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border-color);
+    --bs-table-striped-bg: var(--bg-subtle);
+    --bs-table-striped-color: var(--text-primary);
+    --bs-table-hover-bg: var(--bg-hover);
+    --bs-table-hover-color: var(--text-primary);
+    --bs-table-active-bg: var(--bg-selected);
+    --bs-table-active-color: var(--text-primary);
+  }
+  body[data-theme] .table-custom-header th {
+    background-color: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  body[data-theme="dark"] :is(.form-control,.form-select,.custom-input,.search-input,.scanner-input) {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+  body[data-theme] :is(.form-control,.form-select,.custom-input,.search-input,.scanner-input):focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 .2rem rgba(59,130,246,.2);
+  }
+  body[data-theme] :is(.form-control,.custom-input,.search-input,.scanner-input)::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+  body[data-theme="dark"] :is(.form-control,.form-select):disabled { background-color: var(--bg-hover); }
+  body[data-theme="dark"] .pagination {
+    --bs-pagination-bg: var(--bg-card);
+    --bs-pagination-color: var(--text-link);
+    --bs-pagination-border-color: var(--border-color);
+  }
+  body[data-theme="dark"] .ngx-pagination a,
+  body[data-theme="dark"] .ngx-pagination button { color: var(--text-primary); }
+  body[data-theme="dark"] .ngx-pagination a:hover,
+  body[data-theme="dark"] .ngx-pagination button:hover { background: var(--bg-hover); }
+  body[data-theme="dark"] .ngx-pagination .disabled { color: var(--text-secondary); }
+  body[data-theme="dark"] .swal2-popup {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+  body[data-theme="dark"] .swal2-popup :is(.swal2-title,.swal2-html-container,.swal2-input-label) { color: var(--text-primary); }
+  body[data-theme="dark"] .swal2-popup :is(.swal2-input,.swal2-select,.swal2-textarea) {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+  body[data-theme="dark"] .swal2-validation-message { background: var(--bg-subtle); color: var(--text-primary); }
+  body[data-theme="dark"] .btn-outline-primary { --bs-btn-color: #93c5fd; --bs-btn-border-color: #60a5fa; }
+  body[data-theme="dark"] .btn-outline-secondary { --bs-btn-color: #cbd5e1; --bs-btn-border-color: #94a3b8; }
+  body[data-theme="dark"] .btn-outline-danger { --bs-btn-color: #fca5a5; --bs-btn-border-color: #f87171; }
+  body[data-theme] .btn-info.text-white { color: #082f49 !important; }
+  body[data-theme] :is(a,button,input,select,textarea):focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
 }
 
-/* Inputs, selects and textareas: dark background with light text */
-[data-theme="dark"] .form-control,
-[data-theme="dark"] .form-select,
-[data-theme="dark"] .custom-input,
-[data-theme="dark"] .search-input,
-[data-theme="dark"] .scanner-input {
-  background-color: var(--bg-main) !important;
-  color: var(--text-primary) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
 }
 
-[data-theme="dark"] .form-control::placeholder,
-[data-theme="dark"] .custom-input::placeholder {
-  color: var(--text-secondary) !important;
-}
-
-/* Table headers: stop them glaring white */
-[data-theme="dark"] .table-custom-header th {
-  background-color: var(--bg-card) !important;
-  color: var(--text-secondary) !important;
-}
-
-/* Keep dark text on the yellow "Parked" badge */
-[data-theme="dark"] .badge.bg-warning {
-  color: #000 !important;
+/* Bootstrap's dark tokens remain active on body when printing. Restore ink
+   and paper colors without touching each component's existing print layout. */
+@media print {
+  body[data-theme] {
+    color-scheme: light;
+    --bs-body-color: #000;
+    --bs-body-bg: #fff;
+    --bs-secondary-color: #444;
+    --bs-dark-rgb: 0,0,0;
+    --bs-border-color: #000;
+    background: #fff !important;
+    color: #000 !important;
+    overflow: visible;
+    transition: none;
+  }
+  body[data-theme] :is(#print-section,.print-sticker-only) {
+    background: #fff;
+    color: #000;
+  }
+  body[data-theme] :is(#print-section,.print-sticker-only) :is(.text-muted,.text-dark,.text-secondary,.text-primary-dark) { color: #000 !important; }
+  body[data-theme] #print-section .border-dark { border-color: #000 !important; }
 }

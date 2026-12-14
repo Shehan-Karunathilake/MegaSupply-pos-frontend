@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PosShell } from './layout/pos-shell';
 import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Category } from './pages/inventory/category/category';
@@ -21,7 +22,10 @@ export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'track/:trackingCode', component: TrackRepairComponent },
 
-  // Protected pages
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+
+  // Protected pages share the POS workspace shell.
+  { path: '', component: PosShell, canActivate: [authGuard], children: [
   { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
   { path: 'inventory/categories', component: Category, canActivate: [authGuard] },
   { path: 'inventory/mobile-phones', component: MobilePhoneComponent, canActivate: [authGuard] },
@@ -35,6 +39,7 @@ export const routes: Routes = [
   { path: 'reports', component: ReportsComponent, canActivate: [adminGuard] },
   { path: 'return-history', component: ReturnHistoryComponent, canActivate: [adminGuard] },
 
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  ] },
+
   { path: '**', redirectTo: '/login' },
 ];

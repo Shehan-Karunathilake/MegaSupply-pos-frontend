@@ -22,6 +22,11 @@ describe('Dashboard', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    fixture.destroy();
+    httpMock.verify({ignoreCancelled: true});
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -45,6 +50,19 @@ describe('Dashboard', () => {
     expect(component.totalNetProfit).toBe(5000);
     expect(component.todayNetProfit).toBe(300);
     expect(renderChart).toHaveBeenCalledWith(['10-13', '10-14'], [300, 1500]);
+  });
+
+  it('shows actual low-stock phones and pending repair count', () => {
+    httpMock.expectOne(r => r.url.endsWith('/mobile-phone/get-all')).flush({data:[{phoneId:1,stockQuantity:2},{phoneId:2,stockQuantity:5}]});
+    httpMock.expectOne(r => r.url.endsWith('/repair-job/get-all')).flush({data:[{repairId:1,status:'PENDING'},{repairId:2,status:'IN_PROGRESS'},{repairId:3,status:'DELIVERED'}]});
+    expect(component.lowStockCount).toBe(1);
+    expect(component.pendingRepairsCount).toBe(1);
+    expect(component.repairQueue.length).toBe(2);
+  });
+
+  it('distinguishes a failed sales request from zero sales', () => {
+    httpMock.expectOne(r => r.url.endsWith('/dashboard/summary')).flush({}, {status:503,statusText:'Unavailable'});
+    expect(component.salesState).toBe('error');
   });
 
   it('keeps the profit at zero when the server sends none (cashiers)', () => {
