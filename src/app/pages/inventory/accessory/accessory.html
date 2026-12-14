@@ -4,13 +4,13 @@
   ====================================================================
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
-<div class="container-fluid px-4 py-4 hide-on-print">
+<div class="inventory-page hide-on-print">
 
-  <!-- Page Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="page-title">Accessory Management</h2>
+  <div class="inventory-header">
+    <div><p class="inventory-kicker">Inventory management</p><h1>Accessories</h1><p>Manage accessory stock, barcodes and product records.</p></div>
 
-    <div class="d-flex gap-2 align-items-center">
+    <div class="inventory-actions">
+      <button type="button" class="btn btn-refresh" (click)="loadAccessories()" [disabled]="isLoading">Refresh</button>
 
       <ng-container *ngIf="isAdmin">
 
@@ -41,6 +41,13 @@
     </div>
   </div>
 
+  <section class="inventory-metrics" aria-label="Inventory summary" *ngIf="!isLoading && !errorMessage">
+    <div class="inventory-metric"><span>Product records</span><strong class="">{{ accessories.length | number }}</strong></div>
+    <div class="inventory-metric"><span>Units in stock</span><strong class="">{{ totalUnits | number }}</strong></div>
+    <div class="inventory-metric"><span>Low stock (1–4)</span><strong class="warn">{{ lowStockCount | number }}</strong></div>
+    <div class="inventory-metric"><span>Out of stock</span><strong class="danger">{{ outOfStockCount | number }}</strong></div>
+  </section>
+
   <!-- Loading State -->
   <div *ngIf="isLoading" class="text-center my-5">
     <div class="spinner-border text-primary" role="status"></div>
@@ -49,21 +56,21 @@
 
   <!-- Error State -->
   <div *ngIf="errorMessage" class="alert alert-danger shadow-sm border-0" style="border-radius: 12px;">
-    {{ errorMessage }}
+    {{ errorMessage }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadAccessories()">Retry</button>
   </div>
 
   <!-- Data Table Card -->
   <div class="enterprise-card" *ngIf="!isLoading && !errorMessage">
 
-    <!-- Custom Search Header -->
-    <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-white">
-      <h6 class="mb-0 fw-bold text-primary-dark d-flex align-items-center">
-        <span class="fs-5 me-2">🔍</span> Inventory List
-      </h6>
-      <div class="input-group w-50">
-        <input type="text" class="form-control search-input shadow-sm px-4 py-2"
-               placeholder="Search by barcode, brand, or item name..."
-               [(ngModel)]="searchText" (ngModelChange)="p = 1">
+    <div class="inventory-toolbar">
+      <div><h2>Product inventory</h2><p class="inventory-hint">{{ filteredItems.length }} matching records</p></div>
+      <div class="inventory-filters">
+        <input type="search" class="form-control" aria-label="Search inventory" placeholder="Search brand, name or barcode…" [(ngModel)]="searchText" (ngModelChange)="p = 1">
+        <select class="form-select" aria-label="Stock status" [(ngModel)]="stockFilter" (ngModelChange)="p = 1">
+          <option value="all">All stock</option><option value="in">In stock (5+)</option><option value="low">Low stock (1–4)</option><option value="out">Out of stock</option>
+        </select>
+        <select class="form-select" aria-label="Rows per page" [(ngModel)]="pageSize" (ngModelChange)="p = 1"><option [ngValue]="10">10 rows</option><option [ngValue]="25">25 rows</option><option [ngValue]="50">50 rows</option></select>
+        <button type="button" class="btn btn-refresh" (click)="clearFilters()">Clear</button>
       </div>
     </div>
 
@@ -85,17 +92,14 @@
         </thead>
         <tbody>
 
-        <!-- Empty State -->
-        <tr *ngIf="accessories.length === 0">
-          <td colspan="9" class="text-center py-5 text-muted">
-            <i class="fs-1 mb-3 d-block">🎧</i>
-            <h5 class="fw-bold text-secondary">No accessories found</h5>
-            <p class="mb-0">Click 'Add New Accessory' or upload a CSV to begin.</p>
+        <tr *ngIf="filteredItems.length === 0">
+          <td [attr.colspan]="isAdmin ? 9 : 8" class="text-center py-5 text-muted">
+            <strong>No matching records</strong><p class="mb-0">{{ searchText || stockFilter !== 'all' ? 'Try clearing the filters.' : 'No records are available yet.' }}</p>
           </td>
         </tr>
 
         <!-- Data Rows -->
-        <tr *ngFor="let acc of accessories | search: searchText | paginate: { itemsPerPage: 5, currentPage: p }">
+        <tr *ngFor="let acc of filteredItems | paginate: { itemsPerPage: pageSize, currentPage: p }">
           <td class="px-4 fw-bold text-muted">#{{ acc.accessoryId }}</td>
           <td class="text-primary fw-bold">{{ acc.barcode }}</td>
           <td class="fw-bold text-primary-dark">{{ acc.brand }}</td>
@@ -103,8 +107,8 @@
           <td *ngIf="isAdmin" class="fw-bold text-danger">{{ acc.buyingPrice | number:'1.2-2' }}</td>
           <td class="fw-bold text-success">{{ acc.sellingPrice | number:'1.2-2' }}</td>
           <td>
-            <span class="badge rounded-pill px-3 py-2" [ngClass]="acc.stockQuantity > 0 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'">
-              {{ acc.stockQuantity }} in stock
+            <span class="stock-state" [class.low]="acc.stockQuantity > 0 && acc.stockQuantity < 5" [class.out]="acc.stockQuantity <= 0">
+              {{ acc.stockQuantity }} · {{ acc.stockQuantity <= 0 ? 'Out' : acc.stockQuantity < 5 ? 'Low' : 'In stock' }}
             </span>
           </td>
           <td>
@@ -125,8 +129,9 @@
     </div>
 
     <!-- Pagination Footer -->
-    <div class="p-3 bg-white d-flex justify-content-end border-top">
-      <pagination-controls (pageChange)="p = $event"></pagination-controls>
+    <div class="inventory-footer">
+      <span>{{ filteredItems.length }} records</span>
+      <pagination-controls (pageChange)="p = $event" (pageBoundsCorrection)="p = $event"></pagination-controls>
     </div>
 
   </div>
@@ -135,7 +140,7 @@
 <!-- ==========================================
      ADD NEW ACCESSORY MODAL
 =========================================== -->
-<div class="modal fade hide-on-print" id="addAccModal" tabindex="-1" aria-hidden="true">
+<div *ngIf="isAdmin" class="modal fade hide-on-print" id="addAccModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content custom-modal shadow-lg">
       <div class="modal-header">
@@ -194,7 +199,7 @@
 <!-- ==========================================
      EDIT ACCESSORY MODAL
 =========================================== -->
-<div class="modal fade hide-on-print" id="editAccModal" tabindex="-1" aria-hidden="true">
+<div *ngIf="isAdmin" class="modal fade hide-on-print" id="editAccModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content custom-modal shadow-lg">
       <div class="modal-header">
