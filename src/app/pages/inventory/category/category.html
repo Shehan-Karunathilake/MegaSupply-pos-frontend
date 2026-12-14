@@ -4,15 +4,21 @@
   ====================================================================
   @author K.A.S.S. Karunathillake (Reg: 123598878)
 -->
-<div class="container-fluid px-4 py-4">
+<div class="inventory-page">
 
-  <!-- Page Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="page-title">Category Management</h2>
+  <div class="inventory-header">
+    <div><p class="inventory-kicker">Inventory management</p><h1>Categories</h1><p>Organize the product groups used across inventory.</p></div>
+    <div class="inventory-actions">
+    <button type="button" class="btn btn-refresh" (click)="loadCategories()" [disabled]="isLoading">Refresh</button>
     <button *ngIf="isAdmin" class="btn btn-add-new shadow-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
       <i class="fs-6 me-1">+</i> Add New Category
     </button>
+    </div>
   </div>
+
+  <section class="inventory-metrics" aria-label="Inventory summary" *ngIf="!isLoading && !errorMessage">
+    <div class="inventory-metric"><span>Category records</span><strong class="">{{ categories.length | number }}</strong></div>
+  </section>
 
   <!-- Loading State -->
   <div *ngIf="isLoading" class="text-center my-5">
@@ -24,11 +30,19 @@
 
   <!-- Error State -->
   <div *ngIf="errorMessage" class="alert alert-danger shadow-sm border-0" style="border-radius: 12px;">
-    {{ errorMessage }}
+    {{ errorMessage }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadCategories()">Retry</button>
   </div>
 
   <!-- Data Table Card -->
   <div class="enterprise-card" *ngIf="!isLoading && !errorMessage">
+    <div class="inventory-toolbar">
+      <div><h2>Category directory</h2><p class="inventory-hint">{{ filteredItems.length }} matching records</p></div>
+      <div class="inventory-filters">
+        <input type="search" class="form-control" aria-label="Search inventory" placeholder="Search categories…" [(ngModel)]="searchText">
+        <button type="button" class="btn btn-refresh" (click)="clearFilters()">Clear</button>
+      </div>
+    </div>
+
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0 custom-table">
         <thead class="table-custom-header">
@@ -36,25 +50,22 @@
           <th scope="col" class="px-4"># ID</th>
           <th scope="col">Category Name</th>
           <th scope="col">Description</th>
-          <th scope="col" class="text-center">Actions</th>
+          <th *ngIf="isAdmin" scope="col" class="text-center">Actions</th>
         </tr>
         </thead>
         <tbody>
-        <!-- Empty State -->
-        <tr *ngIf="categories.length === 0">
-          <td colspan="4" class="text-center py-5 text-muted">
-            <i class="fs-1 mb-3 d-block">📦</i>
-            <h5 class="fw-bold text-secondary">No categories found</h5>
-            <p class="mb-0">Click 'Add New Category' to create your first inventory category.</p>
+        <tr *ngIf="filteredItems.length === 0">
+          <td [attr.colspan]="isAdmin ? 4 : 3" class="text-center py-5 text-muted">
+            <strong>No matching records</strong><p class="mb-0">{{ searchText ? 'Try clearing the filters.' : 'No records are available yet.' }}</p>
           </td>
         </tr>
 
         <!-- Data Rows -->
-        <tr *ngFor="let cat of categories">
+        <tr *ngFor="let cat of filteredItems">
           <td class="px-4 fw-bold text-muted">#{{ cat.categoryId || cat.id }}</td>
           <td class="fw-bold text-primary-dark">{{ cat.categoryName || cat.name }}</td>
           <td class="text-muted">{{ cat.description || 'No description provided' }}</td>
-          <td class="text-center">
+          <td *ngIf="isAdmin" class="text-center">
             <!-- Modern Action Buttons -->
             <button *ngIf="isAdmin" class="btn action-btn btn-edit me-2" data-bs-toggle="modal" data-bs-target="#editCategoryModal" (click)="openEditModal(cat)">Edit</button>
             <button *ngIf="isAdmin" class="btn action-btn btn-delete" (click)="deleteCategory(cat.categoryId || cat.id)">Delete</button>
@@ -69,7 +80,7 @@
 <!-- ==========================================
      ADD NEW CATEGORY MODAL
 =========================================== -->
-<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+<div *ngIf="isAdmin" class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content custom-modal shadow-lg">
 
@@ -104,7 +115,7 @@
 <!-- ==========================================
      EDIT CATEGORY MODAL
 =========================================== -->
-<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+<div *ngIf="isAdmin" class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content custom-modal shadow-lg">
 
