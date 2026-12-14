@@ -22,6 +22,13 @@ import { ToastService } from '../../../services/toast.service';
 export class Category implements OnInit {
   // Array to hold the fetched categories for the data table
   categories: any[] = [];
+  searchText = '';
+  get filteredItems(): any[] {
+    const query = this.searchText.trim().toLowerCase();
+    return this.categories.filter(item => [item.categoryName ?? item.name, item.description].some(value => String(value ?? '').toLowerCase().includes(query)));
+  }
+  clearFilters(): void { this.searchText = ''; }
+
 
   // UI state management variables
   isLoading: boolean = true;
@@ -64,6 +71,7 @@ export class Category implements OnInit {
    * Subscribes to the CategoryService to fetch all categories from the backend.
    */
   loadCategories(): void {
+    this.errorMessage = '';
     this.isLoading = true;
 
     this.categoryService.getAllCategories().subscribe({
