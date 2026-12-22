@@ -1,3 +1,4 @@
+import { validInventoryPrice } from '../inventory-price';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,10 +33,31 @@ export class MobilePhoneComponent implements OnInit {
   get totalUnits(): number { return this.mobilePhones.reduce((sum, item) => sum + (Number(item.stockQuantity) || 0), 0); }
   get lowStockCount(): number { return this.mobilePhones.filter(item => item.stockQuantity > 0 && item.stockQuantity < 5).length; }
   get outOfStockCount(): number { return this.mobilePhones.filter(item => item.stockQuantity <= 0).length; }
+  readonly validPrice = validInventoryPrice;
+
+  // The API masks costs in cashier responses. Only admins can review prices.
+  get priceReviewCount(): number {
+    return this.isAdmin ? this.mobilePhones.filter(item => this.needsPriceReview(item)).length : 0;
+  }
+
+  needsPriceReview(item: { buyingPrice: unknown; sellingPrice: unknown }): boolean {
+    return !this.validPrice(item.buyingPrice) || !this.validPrice(item.sellingPrice);
+  }
+
+  showPriceIssues(): void {
+    if (!this.isAdmin) return;
+    this.searchText = '';
+    this.stockFilter = 'prices';
+    this.p = 1;
+  }
+
   get filteredItems(): any[] {
     const query = this.searchText.trim().toLowerCase();
     return this.mobilePhones.filter(item => {
       const matches = [item.brand, item.model, item.imeiNumber, item.category?.categoryName, item.sellingPrice].some(value => String(value ?? '').toLowerCase().includes(query));
+      if (this.stockFilter === 'prices') {
+        return this.isAdmin && matches && this.needsPriceReview(item);
+      }
       const qty = Number(item.stockQuantity);
       return matches && (this.stockFilter === 'all' || (this.stockFilter === 'in' && qty >= 5) || (this.stockFilter === 'low' && qty > 0 && qty < 5) || (this.stockFilter === 'out' && qty <= 0));
     });
@@ -124,14 +146,19 @@ export class MobilePhoneComponent implements OnInit {
       return;
     }
 
+    if (this.isSaving) return;
+    if (!this.validPrice(this.newPhoneBuyingPrice) || !this.validPrice(this.newPhonePrice)) {
+      this.toastService.showWarning('Enter buying and selling prices of at least Rs. 0.01.');
+      return;
+    }
     this.isSaving = true;
 
     const payload = {
       brand: this.newPhoneBrand,
       model: this.newPhoneModel,
       imeiNumber: this.newPhoneImei,
-      buyingPrice: this.newPhoneBuyingPrice || 0,
-      sellingPrice: this.newPhonePrice || 0,
+      buyingPrice: this.newPhoneBuyingPrice,
+      sellingPrice: this.newPhonePrice,
       stockQuantity: this.newPhoneQty || 0,
       category: { categoryId: this.newPhoneCategoryId, isActive: true },
     };
@@ -155,7 +182,7 @@ export class MobilePhoneComponent implements OnInit {
     this.editPhoneBrand = phone.brand;
     this.editPhoneModel = phone.model;
     this.editPhoneImei = phone.imeiNumber;
-    this.editPhoneBuyingPrice = phone.buyingPrice || null;
+    this.editPhoneBuyingPrice = phone.buyingPrice ?? null;
     this.editPhonePrice = phone.sellingPrice;
     this.editPhoneQty = phone.stockQuantity;
     this.editPhoneCategoryId = phone.category?.categoryId || null;
@@ -163,13 +190,18 @@ export class MobilePhoneComponent implements OnInit {
 
   saveEditedPhone(): void {
     if (!this.editPhoneId || !this.editPhoneCategoryId) return;
+    if (this.isUpdating) return;
+    if (!this.validPrice(this.editPhoneBuyingPrice) || !this.validPrice(this.editPhonePrice)) {
+      this.toastService.showWarning('Enter buying and selling prices of at least Rs. 0.01.');
+      return;
+    }
     this.isUpdating = true;
 
     const payload = {
       brand: this.editPhoneBrand,
       model: this.editPhoneModel,
       imeiNumber: this.editPhoneImei,
-      buyingPrice: this.editPhoneBuyingPrice || 0,
+      buyingPrice: this.editPhoneBuyingPrice,
       sellingPrice: this.editPhonePrice,
       stockQuantity: this.editPhoneQty,
       category: { categoryId: this.editPhoneCategoryId, isActive: true },
