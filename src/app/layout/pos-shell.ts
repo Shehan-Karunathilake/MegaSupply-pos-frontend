@@ -1,6 +1,7 @@
 import { Component, inject, signal, DestroyRef } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { OfflineOrderSync } from '../services/offline-order-sync';
 import { AuthService } from '../services/auth';
 import { clearSession } from '../services/session';
 
@@ -25,7 +26,16 @@ export class PosShell {
     {label:'OPERATIONS', items:[{label:'Repairs',path:'/repairs',icon:'M14 6l4 4 4-4a7 7 0 0 1-9 9l-7 7-4-4 7-7a7 7 0 0 1 9-9z'}, {label:'Customers',path:'/customers',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2'}]},
     {label:'MANAGEMENT', items:[{label:'Process returns',path:'/returns',icon:'M9 10H3V4 M3 10l5-5a9 9 0 1 1-2 13',admin:true},{label:'Return history',path:'/return-history',icon:'M4 4v6h6 M4 10a9 9 0 1 1 2 9 M12 7v5l3 2',admin:true},{label:'Reports',path:'/reports',icon:'M4 20V10h4v10 M10 20V4h4v16 M16 20v-7h4v7 M2 20h20',admin:true}]},
   ];
-  constructor() { this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => { if (event instanceof NavigationEnd) { this.url.set(event.urlAfterRedirects); this.mobileOpen.set(false); } }); }
+  constructor() {
+    // Keep one queue worker alive when the cashier moves between signed-in pages.
+    inject(OfflineOrderSync).completed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.url.set(event.urlAfterRedirects);
+        this.mobileOpen.set(false);
+      }
+    });
+  }
   get pageTitle(): string { return this.groups.flatMap(group => group.items).find(item => this.url().split(/[?#]/)[0] === item.path)?.label ?? 'Workspace'; }
   toggleTheme(): void { this.dark.update(value => !value); const theme = this.dark() ? 'dark' : 'light'; document.body.setAttribute('data-theme',theme); document.body.setAttribute('data-bs-theme',theme); localStorage.setItem('mega-supply-theme',theme); }
   logout(): void { const refreshToken = localStorage.getItem('refreshToken'); if (refreshToken) this.auth.logout({refreshToken}).subscribe({error:()=>{}}); clearSession(); void this.router.navigate(['/login']); }
