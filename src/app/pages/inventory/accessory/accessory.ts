@@ -1,3 +1,4 @@
+import { validInventoryPrice } from '../inventory-price';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,10 +33,31 @@ export class AccessoryComponent implements OnInit {
   get totalUnits(): number { return this.accessories.reduce((sum, item) => sum + (Number(item.stockQuantity) || 0), 0); }
   get lowStockCount(): number { return this.accessories.filter(item => item.stockQuantity > 0 && item.stockQuantity < 5).length; }
   get outOfStockCount(): number { return this.accessories.filter(item => item.stockQuantity <= 0).length; }
+  readonly validPrice = validInventoryPrice;
+
+  // The API masks costs in cashier responses. Only admins can review prices.
+  get priceReviewCount(): number {
+    return this.isAdmin ? this.accessories.filter(item => this.needsPriceReview(item)).length : 0;
+  }
+
+  needsPriceReview(item: { buyingPrice: unknown; sellingPrice: unknown }): boolean {
+    return !this.validPrice(item.buyingPrice) || !this.validPrice(item.sellingPrice);
+  }
+
+  showPriceIssues(): void {
+    if (!this.isAdmin) return;
+    this.searchText = '';
+    this.stockFilter = 'prices';
+    this.p = 1;
+  }
+
   get filteredItems(): any[] {
     const query = this.searchText.trim().toLowerCase();
     return this.accessories.filter(item => {
       const matches = [item.brand, item.itemName, item.barcode, item.category?.categoryName, item.sellingPrice].some(value => String(value ?? '').toLowerCase().includes(query));
+      if (this.stockFilter === 'prices') {
+        return this.isAdmin && matches && this.needsPriceReview(item);
+      }
       const qty = Number(item.stockQuantity);
       return matches && (this.stockFilter === 'all' || (this.stockFilter === 'in' && qty >= 5) || (this.stockFilter === 'low' && qty > 0 && qty < 5) || (this.stockFilter === 'out' && qty <= 0));
     });
@@ -122,14 +144,19 @@ export class AccessoryComponent implements OnInit {
       this.toastService.showWarning('Please fill in Brand, Item Name, and Category!');
       return;
     }
+    if (this.isSaving) return;
+    if (!this.validPrice(this.newAccBuyingPrice) || !this.validPrice(this.newAccPrice)) {
+      this.toastService.showWarning('Enter buying and selling prices of at least Rs. 0.01.');
+      return;
+    }
     this.isSaving = true;
 
     const payload = {
       barcode: this.newAccBarcode,
       brand: this.newAccBrand,
       itemName: this.newAccName,
-      buyingPrice: this.newAccBuyingPrice || 0,
-      sellingPrice: this.newAccPrice || 0,
+      buyingPrice: this.newAccBuyingPrice,
+      sellingPrice: this.newAccPrice,
       stockQuantity: this.newAccQty || 0,
       category: { categoryId: this.newAccCategoryId, isActive: true },
     };
@@ -155,7 +182,7 @@ export class AccessoryComponent implements OnInit {
     this.editAccBarcode = acc.barcode;
     this.editAccBrand = acc.brand;
     this.editAccName = acc.itemName;
-    this.editAccBuyingPrice = acc.buyingPrice || null;
+    this.editAccBuyingPrice = acc.buyingPrice ?? null;
     this.editAccPrice = acc.sellingPrice;
     this.editAccQty = acc.stockQuantity;
     this.editAccCategoryId = acc.category?.categoryId || null;
@@ -163,13 +190,18 @@ export class AccessoryComponent implements OnInit {
 
   saveEditedAccessory(): void {
     if (!this.editAccId || !this.editAccCategoryId) return;
+    if (this.isUpdating) return;
+    if (!this.validPrice(this.editAccBuyingPrice) || !this.validPrice(this.editAccPrice)) {
+      this.toastService.showWarning('Enter buying and selling prices of at least Rs. 0.01.');
+      return;
+    }
     this.isUpdating = true;
 
     const payload = {
       barcode: this.editAccBarcode,
       brand: this.editAccBrand,
       itemName: this.editAccName,
-      buyingPrice: this.editAccBuyingPrice || 0,
+      buyingPrice: this.editAccBuyingPrice,
       sellingPrice: this.editAccPrice,
       stockQuantity: this.editAccQty,
       category: { categoryId: this.editAccCategoryId, isActive: true },
