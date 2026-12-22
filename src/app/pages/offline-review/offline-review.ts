@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { from, of } from 'rxjs';
 import { catchError, concatMap, tap } from 'rxjs/operators';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { OfflineOrderSync } from '../../services/offline-order-sync';
 import { OrderService } from '../../services/order';
 import { RejectedOrderService } from '../../services/rejected-order';
 import { ToastService } from '../../services/toast.service';
@@ -42,6 +44,11 @@ export class OfflineReviewComponent implements OnInit {
 
   /** Orders still waiting in THIS browser's offline queue (they are sent automatically when online). */
   waitingCount: number = 0;
+  localReviewCount = 0;
+  loadFailed = false;
+  storageError = false;
+  private readonly sync = inject(OfflineOrderSync);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Only administrators may dismiss an order. */
   isAdmin: boolean = false;
@@ -59,7 +66,7 @@ export class OfflineReviewComponent implements OnInit {
 
   ngOnInit(): void {
     this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
-    this.waitingCount = this.readList('offlineOrders').length;
+    this.sync.completed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadList());
     this.uploadWaitingRejections();
   }
 
@@ -68,7 +75,14 @@ export class OfflineReviewComponent implements OnInit {
    * then shows the server's list. An order that cannot be uploaded now simply stays here for next time.
    */
   uploadWaitingRejections(): void {
-    const waiting = this.readList('rejectedOfflineOrders');
+    const local = this.readList('rejectedOfflineOrders');
+    const waiting = local.filter(entry => entry?.order?.clientOrderId &&
+      !this.sync.isReporting(entry.order.clientOrderId));
+    // A running sync will refresh the list after its report finishes.
+    if (!waiting.length && local.some(entry => this.sync.isReporting(entry?.order?.clientOrderId))) {
+      this.isLoading = true;
+      return;
+    }
     if (waiting.length === 0) {
       this.loadList();
       return;
@@ -78,7 +92,7 @@ export class OfflineReviewComponent implements OnInit {
       .pipe(
         concatMap((entry: any) =>
           this.rejectedOrderService.record(entry).pipe(
-            tap(() => this.removeFromWaitingList(entry)),
+            tap(() => this.sync.removeReported(entry.order?.clientOrderId)),
             catchError(() => of(null)),
           ),
         ),
@@ -88,6 +102,9 @@ export class OfflineReviewComponent implements OnInit {
 
   /** Loads the refused orders from the server. */
   loadList(): void {
+    this.waitingCount = this.readList('offlineOrders').length;
+    this.localReviewCount = this.readList('rejectedOfflineOrders').length;
+    this.loadFailed = false;
     this.isLoading = true;
     this.rejectedOrderService.list().subscribe({
       next: (res: any) => {
@@ -96,6 +113,7 @@ export class OfflineReviewComponent implements OnInit {
       },
       error: (err: any) => {
         this.isLoading = false;
+        this.loadFailed = true;
         this.toastService.showError('Failed to load the refused orders from the server.');
         console.error('Error loading refused orders:', err);
       },
@@ -122,7 +140,7 @@ export class OfflineReviewComponent implements OnInit {
     if (this.retryingId !== null) return;
 
     const order = this.parseOrder(entry);
-    if (!order) {
+    if (!order || !entry.clientOrderId?.trim() || order.clientOrderId !== entry.clientOrderId) {
       this.toastService.showError('The saved order data is damaged, so it cannot be retried.');
       return;
     }
@@ -132,8 +150,8 @@ export class OfflineReviewComponent implements OnInit {
       next: () => this.markResolved(entry, 'The order was saved successfully.'),
       error: (err: any) => {
         if (err.status === 409) {
-          // The server already has this order
-          this.markResolved(entry, 'The server already had this order.');
+          this.retryingId = null;
+          this.toastService.showWarning('Conflict. Check Order history before retrying. This order stays in review.');
           return;
         }
         this.retryingId = null;
@@ -193,20 +211,15 @@ export class OfflineReviewComponent implements OnInit {
     URL.revokeObjectURL(url);
   }
 
-  private removeFromWaitingList(entry: any): void {
-    const remaining = this.readList('rejectedOfflineOrders').filter(
-      (e: any) => e.order?.timestamp !== entry.order?.timestamp,
-    );
-    localStorage.setItem('rejectedOfflineOrders', JSON.stringify(remaining));
-  }
-
-  /** Safely reads a JSON list from localStorage (a broken value gives an empty list). */
   private readList(key: string): any[] {
     try {
-      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
+      const raw = localStorage.getItem(key);
+      const parsed = raw === null ? [] : JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
     } catch {
-      return [];
+      // Leave corrupt data untouched for recovery.
     }
+    this.storageError = true;
+    return [];
   }
 }
