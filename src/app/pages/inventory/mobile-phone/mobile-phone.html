@@ -23,6 +23,13 @@
     <div class="inventory-metric"><span>Out of stock</span><strong class="danger">{{ outOfStockCount | number }}</strong></div>
   </section>
 
+  <div *ngIf="isAdmin && !isLoading && !errorMessage && priceReviewCount > 0"
+       class="alert alert-warning d-flex align-items-center flex-wrap gap-2" role="status">
+    <span class="me-auto"><strong>Prices to review ({{ priceReviewCount }})</strong>
+      Check costs and selling prices before using profit reports.</span>
+    <button type="button" class="btn btn-sm btn-dark" (click)="showPriceIssues()">Review prices</button>
+  </div>
+
   <!-- Loading State -->
   <div *ngIf="isLoading" class="text-center my-5">
     <div class="spinner-border text-primary" role="status">
@@ -43,7 +50,8 @@
       <div><h2>Product inventory</h2><p class="inventory-hint">{{ filteredItems.length }} matching records</p></div>
       <div class="inventory-filters">
         <input type="search" class="form-control" aria-label="Search inventory" placeholder="Search brand, model or IMEI…" [(ngModel)]="searchText" (ngModelChange)="p = 1">
-        <select class="form-select" aria-label="Stock status" [(ngModel)]="stockFilter" (ngModelChange)="p = 1">
+        <select class="form-select" aria-label="Inventory filter" [(ngModel)]="stockFilter" (ngModelChange)="p = 1">
+          <option *ngIf="isAdmin" value="prices">Review prices</option>
           <option value="all">All stock</option><option value="in">In stock (5+)</option><option value="low">Low stock (1–4)</option><option value="out">Out of stock</option>
         </select>
         <select class="form-select" aria-label="Rows per page" [(ngModel)]="pageSize" (ngModelChange)="p = 1"><option [ngValue]="10">10 rows</option><option [ngValue]="25">25 rows</option><option [ngValue]="50">50 rows</option></select>
@@ -81,8 +89,14 @@
           <td class="fw-bold text-primary-dark">{{ phone.brand }}</td>
           <td class="fw-medium text-secondary">{{ phone.model }}</td>
           <td class="text-muted">{{ phone.imeiNumber }}</td>
-          <td *ngIf="isAdmin" class="fw-bold text-danger">{{ phone.buyingPrice | number:'1.2-2' }}</td>
-          <td class="fw-bold text-success">{{ phone.sellingPrice | number:'1.2-2' }}</td>
+          <td *ngIf="isAdmin" class="fw-bold text-danger">
+            <ng-container *ngIf="validPrice(phone.buyingPrice); else buyingPriceIssue">{{ phone.buyingPrice | number:'1.2-2' }}</ng-container>
+            <ng-template #buyingPriceIssue><span class="badge text-bg-warning">Check price</span></ng-template>
+          </td>
+          <td class="fw-bold text-success">
+            <ng-container *ngIf="validPrice(phone.sellingPrice); else sellingPriceIssue">{{ phone.sellingPrice | number:'1.2-2' }}</ng-container>
+            <ng-template #sellingPriceIssue><span class="badge text-bg-warning">Check price</span></ng-template>
+          </td>
           <td>
             <span class="stock-state" [class.low]="phone.stockQuantity > 0 && phone.stockQuantity < 5" [class.out]="phone.stockQuantity <= 0">
               {{ phone.stockQuantity }} · {{ phone.stockQuantity <= 0 ? 'Out' : phone.stockQuantity < 5 ? 'Low' : 'In stock' }}
@@ -153,12 +167,24 @@
 
         <div class="row">
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold font-sm">Buying Price (Cost) <span class="text-danger">*</span></label>
-            <input type="number" class="form-control custom-input border-danger border-opacity-50" [(ngModel)]="newPhoneBuyingPrice" placeholder="e.g., 85000">
+            <label for="newPhoneBuyingPrice" class="form-label text-muted fw-bold font-sm">Buying price (Rs.) <span class="text-danger">*</span></label>
+            <input id="newPhoneBuyingPrice" type="number" class="form-control custom-input"
+                   required min="0.01" step="any" placeholder="0.00"
+                   [(ngModel)]="newPhoneBuyingPrice" aria-describedby="newPhoneBuyingPriceHelp"
+                   [class.is-invalid]="newPhoneBuyingPrice !== null && !validPrice(newPhoneBuyingPrice)">
+            <small id="newPhoneBuyingPriceHelp" *ngIf="!validPrice(newPhoneBuyingPrice)" class="form-text">
+              Required. Enter at least Rs. 0.01.
+            </small>
           </div>
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold font-sm">Selling Price (Rs.)</label>
-            <input type="number" class="form-control custom-input" [(ngModel)]="newPhonePrice" placeholder="0.00">
+            <label for="newPhonePrice" class="form-label text-muted fw-bold font-sm">Selling price (Rs.) <span class="text-danger">*</span></label>
+            <input id="newPhonePrice" type="number" class="form-control custom-input"
+                   required min="0.01" step="any" placeholder="0.00"
+                   [(ngModel)]="newPhonePrice" aria-describedby="newPhonePriceHelp"
+                   [class.is-invalid]="newPhonePrice !== null && !validPrice(newPhonePrice)">
+            <small id="newPhonePriceHelp" *ngIf="!validPrice(newPhonePrice)" class="form-text">
+              Required. Enter at least Rs. 0.01.
+            </small>
           </div>
           <div class="col-md-4 mb-3 text-start">
             <label class="form-label text-muted fw-bold font-sm">Stock Quantity</label>
@@ -169,7 +195,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn action-btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn action-btn btn-submit px-4" (click)="saveNewPhone()" [disabled]="isSaving || !newPhoneBrand || !newPhoneModel || !newPhoneImei || !newPhoneCategoryId" data-bs-dismiss="modal">
+        <button type="button" class="btn action-btn btn-submit px-4" (click)="saveNewPhone()" [disabled]="isSaving || !newPhoneBrand || !newPhoneModel || !newPhoneImei || !newPhoneCategoryId || !validPrice(newPhoneBuyingPrice) || !validPrice(newPhonePrice)" data-bs-dismiss="modal">
           {{ isSaving ? 'Saving...' : 'Save Phone' }}
         </button>
       </div>
@@ -217,12 +243,24 @@
 
         <div class="row">
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold font-sm">Buying Price (Cost)</label>
-            <input type="number" class="form-control custom-input border-danger border-opacity-50" [(ngModel)]="editPhoneBuyingPrice">
+            <label for="editPhoneBuyingPrice" class="form-label text-muted fw-bold font-sm">Buying price (Rs.) <span class="text-danger">*</span></label>
+            <input id="editPhoneBuyingPrice" type="number" class="form-control custom-input"
+                   required min="0.01" step="any" placeholder="0.00"
+                   [(ngModel)]="editPhoneBuyingPrice" aria-describedby="editPhoneBuyingPriceHelp"
+                   [class.is-invalid]="editPhoneBuyingPrice !== null && !validPrice(editPhoneBuyingPrice)">
+            <small id="editPhoneBuyingPriceHelp" *ngIf="!validPrice(editPhoneBuyingPrice)" class="form-text">
+              Required. Enter at least Rs. 0.01.
+            </small>
           </div>
           <div class="col-md-4 mb-3 text-start">
-            <label class="form-label text-muted fw-bold font-sm">Selling Price (Rs.)</label>
-            <input type="number" class="form-control custom-input" [(ngModel)]="editPhonePrice">
+            <label for="editPhonePrice" class="form-label text-muted fw-bold font-sm">Selling price (Rs.) <span class="text-danger">*</span></label>
+            <input id="editPhonePrice" type="number" class="form-control custom-input"
+                   required min="0.01" step="any" placeholder="0.00"
+                   [(ngModel)]="editPhonePrice" aria-describedby="editPhonePriceHelp"
+                   [class.is-invalid]="editPhonePrice !== null && !validPrice(editPhonePrice)">
+            <small id="editPhonePriceHelp" *ngIf="!validPrice(editPhonePrice)" class="form-text">
+              Required. Enter at least Rs. 0.01.
+            </small>
           </div>
           <div class="col-md-4 mb-3 text-start">
             <label class="form-label text-muted fw-bold font-sm">Stock Quantity</label>
@@ -233,7 +271,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn action-btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn action-btn btn-submit px-4" (click)="saveEditedPhone()" [disabled]="isUpdating || !editPhoneBrand || !editPhoneModel || !editPhoneImei || !editPhoneCategoryId" data-bs-dismiss="modal">
+        <button type="button" class="btn action-btn btn-submit px-4" (click)="saveEditedPhone()" [disabled]="isUpdating || !editPhoneBrand || !editPhoneModel || !editPhoneImei || !editPhoneCategoryId || !validPrice(editPhoneBuyingPrice) || !validPrice(editPhonePrice)" data-bs-dismiss="modal">
           {{ isUpdating ? 'Updating...' : 'Update Phone' }}
         </button>
       </div>
