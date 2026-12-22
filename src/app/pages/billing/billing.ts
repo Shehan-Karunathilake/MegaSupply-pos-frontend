@@ -1,15 +1,14 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { from, of } from 'rxjs';
-import { concatMap, catchError, tap } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 // Importing the data services, UI notification utility, and network monitor
 import { OrderService } from '../../services/order';
 import { AccessoryService } from '../../services/accessory';
 import { ToastService } from '../../services/toast.service';
 import { NetworkService } from '../../services/network.service';
-import { RejectedOrderService } from '../../services/rejected-order';
+import { OfflineOrderSync } from '../../services/offline-order-sync';
 
 /**
  * Interactive POS Billing Component.
@@ -179,26 +178,21 @@ export class BillingComponent implements OnInit {
     private accessoryService: AccessoryService,
     private toastService: ToastService,
     private networkService: NetworkService,
-    private rejectedOrderService: RejectedOrderService,
+    private sync: OfflineOrderSync,
   ) {}
 
-  /**
-   * Lifecycle hook triggered upon component initialization.
-   * Loads initial cache data and establishes a network connectivity listener.
-   */
+  private readonly destroyRef = inject(DestroyRef);
+  private inventoryRefresh = 0;
+
   ngOnInit(): void {
-    this.loadInitialData();
-
-    // Subscribe to real-time network changes to immediately update the UI
-    this.networkService.isOnline$.subscribe((isOnline) => {
-      // If NOT online, toggle Offline Mode to TRUE
-      this.isOfflineMode = !isOnline;
-
-      // If the connection is restored, immediately attempt to sync any cached offline transactions
-      if (isOnline) {
-        this.syncOfflineOrders();
-      }
+    this.networkService.isOnline$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(online => {
+      this.isOfflineMode = !online;
     });
+    this.sync.completed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.networkService.isOnline) this.loadInitialData();
+    });
+    this.loadInitialData();
+    this.sync.onBillingOpen();
   }
 
   /**
@@ -215,21 +209,24 @@ export class BillingComponent implements OnInit {
    * Excludes items with zero stock to prevent invalid transactions.
    */
   loadInitialData(): void {
-    this.orderService.getAllCustomers().subscribe({
-      next: (res: any) => (this.customers = res.data || res || []),
+    const version = ++this.inventoryRefresh;
+    this.orderService.getAllCustomers().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res: any) => { if (version === this.inventoryRefresh) this.customers = res.data || res || []; },
       error: (err: any) => console.error('Error loading customers:', err),
     });
 
-    this.orderService.getAllMobilePhones().subscribe({
+    this.orderService.getAllMobilePhones().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res: any) => {
+        if (version !== this.inventoryRefresh) return;
         const phones = res.data || res || [];
         this.mobilePhones = phones.filter((p: any) => p.stockQuantity > 0);
       },
       error: (err: any) => console.error('Error loading phones:', err),
     });
 
-    this.accessoryService.getAllAccessories().subscribe({
+    this.accessoryService.getAllAccessories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res: any) => {
+        if (version !== this.inventoryRefresh) return;
         const accs = res.data || res || [];
         this.accessories = accs.filter((a: any) => a.stockQuantity > 0);
       },
@@ -541,7 +538,7 @@ export class BillingComponent implements OnInit {
       paymentMethod: this.paymentMethod,
       totalProfit: totalOrderProfit,
       orderDetails: orderDetailsPayload,
-      // Used locally to tell cached offline orders apart (the server ignores it).
+      // Capture time for local reference. Queue operations use clientOrderId.
       timestamp: new Date().getTime(),
     };
 
@@ -570,15 +567,10 @@ export class BillingComponent implements OnInit {
         },
       });
     } else {
-      // -> Offline Flow (No Internet)
-      // Extract existing cached orders from LocalStorage, or initialize an empty array
-      const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
-
-      // Push the new transaction to the cache
-      offlineOrders.push(payload);
-
-      // Re-save the updated array back to LocalStorage
-      localStorage.setItem('offlineOrders', JSON.stringify(offlineOrders));
+      if (!this.sync.enqueue(payload)) {
+        this.isProcessing = false;
+        return;
+      }
 
       this.toastService.showWarning(
         'System Offline: Order saved locally. It will auto-sync when reconnected.',
@@ -588,110 +580,6 @@ export class BillingComponent implements OnInit {
       this.updateLocalStockTemporarily();
       this.clearActiveCart();
     }
-  }
-
-  /**
-   * Removes one order from the offline cache.
-   * Orders are matched by their 'timestamp', which is unique per order.
-   *
-   * @param order The cached order to forget.
-   */
-  private removeFromOfflineCache(order: any): void {
-    const current = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
-    const remaining = current.filter((o: any) => o.timestamp !== order.timestamp);
-    localStorage.setItem('offlineOrders', JSON.stringify(remaining));
-  }
-
-  /** Removes one order from this browser's list of refused orders (it is now safe on the server). */
-  private removeFromRejectedList(order: any): void {
-    const current = JSON.parse(localStorage.getItem('rejectedOfflineOrders') || '[]');
-    const remaining = current.filter((e: any) => e.order?.timestamp !== order.timestamp);
-    localStorage.setItem('rejectedOfflineOrders', JSON.stringify(remaining));
-  }
-
-  /**
-   * Moves an order the server rejected into a separate list ('rejectedOfflineOrders'),
-   * so it stops being retried but is not lost either. A manager reviews these on the
-   * "Offline Order Review" page (dashboard).
-   *
-   * @param order The order the server refused.
-   * @param err   The HTTP error returned by the server (its message explains why).
-   */
-  private parkRejectedOrder(order: any, err: any): void {
-    this.removeFromOfflineCache(order);
-
-    const reason = err.error?.message || err.error?.data || 'Rejected by the server';
-    const rejected = JSON.parse(localStorage.getItem('rejectedOfflineOrders') || '[]');
-    rejected.push({ order, reason, rejectedAt: new Date().toISOString() });
-    localStorage.setItem('rejectedOfflineOrders', JSON.stringify(rejected));
-
-    // Also report it to the server, so a manager on ANY computer can review it. If the server cannot be
-    // reached right now, the order stays in this browser's list and is uploaded later (when the review page opens).
-    this.rejectedOrderService.record({ order, reason }).subscribe({
-      next: () => this.removeFromRejectedList(order),
-      error: () => {},
-    });
-
-    this.toastService.showError(
-      `An offline order was rejected by the server: ${reason}. Open "Offline Order Review" on the dashboard.`,
-    );
-  }
-
-  /**
-   * Background synchronization function triggered immediately when the network reconnects.
-   * Dispatches all locally cached transactions to the backend securely, one at a time and in order.
-   *
-   * What happens to each order depends on the server's answer:
-   *  - success        -> removed from the cache
-   *  - 409 (duplicate)-> the server already has it, so it is removed from the cache
-   *  - 400/404/422    -> the server will never accept it, so it is parked for manual review
-   *  - anything else  -> (no network, server down) kept in the cache and retried later
-   */
-  private syncOfflineOrders(): void {
-    const offlineOrders = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
-    if (offlineOrders.length === 0) return;
-
-    this.toastService.showWarning(
-      `Syncing ${offlineOrders.length} offline orders to the central database...`,
-    );
-
-    // Send orders ONE BY ONE, in order
-    from(offlineOrders)
-      .pipe(
-        concatMap((order: any) =>
-          this.orderService.placeOrder(order).pipe(
-            // Success: remove only this order from the cache
-            tap(() => this.removeFromOfflineCache(order)),
-            // Failure: decide what to do depending on WHY it failed, then continue with the next order
-            catchError((err) => {
-              console.error('Offline order failed to sync:', err);
-
-              if (err.status === 409) {
-                // 409 = the server already has this order (same clientOrderId) -> safe to forget it
-                this.removeFromOfflineCache(order);
-              } else if (err.status === 400 || err.status === 404 || err.status === 422) {
-                // The server will NEVER accept this order -> park it so it is not retried forever
-                this.parkRejectedOrder(order, err);
-              }
-              // Anything else (no network, server down, 5xx) is temporary -> keep it and retry later
-              return of(null);
-            }),
-          ),
-        ),
-      )
-      .subscribe({
-        complete: () => {
-          const left = JSON.parse(localStorage.getItem('offlineOrders') || '[]');
-          if (left.length === 0) {
-            this.toastService.showSuccess('All offline orders synced successfully!');
-            this.loadInitialData();
-          } else {
-            this.toastService.showWarning(
-              `${left.length} order(s) could not sync. Will retry later.`,
-            );
-          }
-        },
-      });
   }
 
   /**
