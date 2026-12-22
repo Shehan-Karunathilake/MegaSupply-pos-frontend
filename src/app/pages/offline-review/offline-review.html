@@ -17,13 +17,23 @@
   </p>
 
   <div class="alert alert-info py-2" *ngIf="waitingCount > 0">
-    {{ waitingCount }} more order(s) are still waiting on THIS computer to be sent automatically.
+    {{ waitingCount }} order(s) remain on this device. Check Order history and reopen Billing to retry when connected.
+  </div>
+
+  <div class="alert alert-warning py-2" role="alert" *ngIf="localReviewCount">
+    {{ localReviewCount }} rejected order(s) are saved only on this device. Reopen Offline Review when the server is reachable.
+  </div>
+  <div class="alert alert-danger py-2" role="alert" *ngIf="storageError">
+    Cannot read the local queue. Keep this browser's data until the orders are recovered.
+  </div>
+  <div class="alert alert-warning py-2" role="alert" *ngIf="loadFailed">
+    The server list could not be refreshed. <button class="btn btn-sm btn-outline-secondary" (click)="loadList()">Retry</button>
   </div>
 
   <div class="review-card">
     <div class="text-center p-5 text-muted" *ngIf="isLoading">Loading...</div>
 
-    <div class="text-center p-5 text-muted" *ngIf="!isLoading && rejections.length === 0">
+    <div class="text-center p-5 text-muted" *ngIf="!isLoading && !loadFailed && !storageError && !waitingCount && !localReviewCount && rejections.length === 0">
       <div class="fs-1">✅</div>
       <div class="fw-bold">Nothing to review</div>
       <div>No offline orders are waiting for attention.</div>
