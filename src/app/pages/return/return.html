@@ -27,15 +27,20 @@
     </div>
 
     <div class="card-body p-4 bg-light bg-opacity-50">
+      <div *ngIf="receipt" class="alert alert-info" role="status">{{ receipt }}</div>
+      <div *ngIf="pending && !isProcessing" class="alert alert-warning" role="alert">
+        Check return history first. To retry, use the same details and re-enter the original remarks
+        after a reload. Clear the form only after checking whether the refund was recorded.
+      </div>
 
       <div class="row">
         <div class="col-md-6 mb-4 text-start">
           <label class="form-label text-muted fw-bold font-sm">Original Order ID <span class="text-danger">*</span></label>
-          <input type="number" class="form-control custom-input fw-bold text-primary" [(ngModel)]="returnRequest.orderId" placeholder="e.g., 105">
+          <input type="number" class="form-control custom-input fw-bold text-primary" [disabled]="pending" [(ngModel)]="returnRequest.orderId" placeholder="e.g., 105">
         </div>
         <div class="col-md-6 mb-4 text-start">
           <label class="form-label text-muted fw-bold font-sm">Item Type <span class="text-danger">*</span></label>
-          <select class="form-select custom-input fw-bold" [(ngModel)]="returnRequest.itemType">
+          <select class="form-select custom-input fw-bold" [disabled]="pending" [(ngModel)]="returnRequest.itemType">
             <option value="MOBILE_PHONE">📱 Mobile Phone</option>
             <option value="ACCESSORY">🎧 Accessory</option>
           </select>
@@ -45,11 +50,11 @@
       <div class="row">
         <div class="col-md-6 mb-4 text-start">
           <label class="form-label text-muted fw-bold font-sm">Returned Item ID <span class="text-danger">*</span></label>
-          <input type="number" class="form-control custom-input" [(ngModel)]="returnRequest.itemId" placeholder="Device or Accessory ID">
+          <input type="number" class="form-control custom-input" [disabled]="pending" [(ngModel)]="returnRequest.itemId" placeholder="Device or Accessory ID">
         </div>
         <div class="col-md-6 mb-4 text-start">
           <label class="form-label text-muted fw-bold font-sm">Returned Quantity <span class="text-danger">*</span></label>
-          <input type="number" class="form-control custom-input fw-bold" [(ngModel)]="returnRequest.returnedQuantity" min="1">
+          <input type="number" class="form-control custom-input fw-bold" [disabled]="pending" [(ngModel)]="returnRequest.returnedQuantity" min="1">
         </div>
       </div>
 
@@ -63,18 +68,18 @@
 
       <div class="mb-2 text-start">
         <label class="form-label text-muted fw-bold font-sm">Return Reason / Remarks</label>
-        <textarea class="form-control custom-input" rows="3" [(ngModel)]="returnRequest.returnReason" placeholder="State the reason for return (e.g., Factory Defect, Customer changed mind)..."></textarea>
+        <textarea class="form-control custom-input" rows="3" maxlength="255" [disabled]="isProcessing" [(ngModel)]="returnRequest.returnReason" placeholder="State the reason for return (e.g., Factory Defect, Customer changed mind)..."></textarea>
       </div>
 
     </div>
 
     <!-- Action Footer -->
     <div class="card-footer bg-white p-4 border-top text-end">
-      <button class="btn action-btn btn-cancel me-2 px-4" (click)="resetForm()">Clear Form</button>
+      <button class="btn action-btn btn-cancel me-2 px-4" [disabled]="isProcessing" (click)="resetForm()">Clear Form</button>
       <button class="btn action-btn btn-submit px-5"
               (click)="processReturn()"
               [disabled]="isProcessing || !returnRequest.orderId || !returnRequest.itemId">
-        {{ isProcessing ? 'Processing Refund...' : 'Confirm Return & Refund' }}
+        {{ isProcessing ? 'Processing Refund...' : pending ? 'Retry Same Return' : 'Confirm Return & Refund' }}
       </button>
     </div>
   </div>
