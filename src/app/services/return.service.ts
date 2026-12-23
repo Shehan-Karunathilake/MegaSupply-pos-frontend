@@ -13,6 +13,7 @@ export interface ReturnRequestDTO {
   itemType: string;
   returnedQuantity: number | null;
   returnReason: string;
+  clientReturnId?: string;
 }
 
 /**
