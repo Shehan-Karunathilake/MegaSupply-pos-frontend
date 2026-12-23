@@ -33,6 +33,9 @@ export class ReturnComponent implements OnInit {
 
   /** State flag to prevent multiple submissions while an API call is in progress. */
   isProcessing: boolean = false;
+  private readonly pendingKey = 'megaSupply.pendingReturn.v1';
+  pending = false;
+  receipt = '';
 
   /** State flag to enforce Role-Based Access Control (RBAC) on the UI. */
   isAdmin: boolean = false;
@@ -55,55 +58,87 @@ export class ReturnComponent implements OnInit {
   ngOnInit(): void {
     // Security Check: Only Administrators can process returns and deduct revenue
     this.isAdmin = localStorage.getItem('userRole') === 'ADMIN';
+    if (!this.isAdmin) return;
+    try {
+      const raw = sessionStorage.getItem(this.pendingKey);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (!saved?.clientReturnId || !saved.orderId || !saved.itemId) throw new Error();
+        this.returnRequest = { ...saved, returnReason: '' };
+        this.pending = true;
+      }
+    } catch {
+      this.pending = true;
+      this.toastService.showWarning('Check return history before clearing the pending refund.');
+    }
   }
 
-  /**
-   * Validates input fields and dispatches the return request to the Spring Boot Backend.
-   * Prompts the user for final confirmation before executing the financial deduction.
-   */
   processReturn(): void {
-    // 1. Pre-flight validation for mandatory fields
-    if (!this.returnRequest.orderId || !this.returnRequest.itemId) {
-      this.toastService.showWarning('Please fill all mandatory fields (Order ID and Item ID).');
+    if (this.isProcessing || !this.isAdmin) return;
+    const { orderId, itemId, itemType, returnedQuantity, returnReason } = this.returnRequest;
+    if (![orderId, itemId, returnedQuantity].every(n => n != null && Number.isSafeInteger(n) && n > 0)) {
+      this.toastService.showWarning('Enter a positive whole number for each ID and quantity.');
       return;
     }
-
-    // 2. Await explicit administrative confirmation
-    if (
-      confirm(
-        'Are you sure you want to process this return? This action will automatically replenish inventory and deduct the refunded amount from the daily revenue.',
-      )
-    ) {
-      this.isProcessing = true;
-
-      // 3. Dispatch the payload to the backend API
-      this.returnService.processReturn(this.returnRequest).subscribe({
-        next: (res: any) => {
-          // The server calculates the refund and tells us how much it was
-          this.toastService.showSuccess(
-            res?.data || 'Return processed successfully! Financial ledgers updated.',
-          );
-
-          this.resetForm();
-          this.isProcessing = false;
-        },
-        error: (err: any) => {
-          this.toastService.showError(
-            err.error?.data ||
-              err.error?.message ||
-              'Failed to process return. Check Order ID and Item details.',
-          );
-          this.isProcessing = false;
-          console.error('Return Processing Error:', err);
-        },
-      });
+    if (returnReason.length > 255) {
+      this.toastService.showWarning('Keep the return reason to 255 characters or fewer.');
+      return;
     }
+    if (this.pending && !this.returnRequest.clientReturnId) {
+      this.toastService.showWarning('Check return history and clear the pending form first.');
+      return;
+    }
+    if (!window.confirm('Confirm refund for order #' + orderId + '? This updates stock, revenue and loyalty.')) return;
+
+    // Save before sending. A lost response or reload in this tab keeps the same reference.
+    // Free-text remarks stay out of session storage.
+    try {
+      const clientReturnId = this.returnRequest.clientReturnId ??
+        Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      sessionStorage.setItem(this.pendingKey, JSON.stringify({ orderId, itemId, itemType, returnedQuantity, clientReturnId }));
+      this.returnRequest.clientReturnId = clientReturnId;
+    } catch {
+      this.toastService.showError('Could not save a retry reference. No request sent. Check browser storage.');
+      return;
+    }
+    this.pending = true;
+    this.receipt = '';
+    this.isProcessing = true;
+    this.returnService.processReturn({ ...this.returnRequest }).subscribe({
+      next: res => {
+        this.isProcessing = false;
+        this.receipt = 'Order #' + orderId + ' · ' + res.data;
+        this.toastService.showSuccess(this.receipt);
+        this.clearRequest(this.returnRequest.clientReturnId);
+      },
+      error: err => {
+        this.isProcessing = false;
+        this.toastService.showError(err.error?.data || err.error?.message ||
+          'Refund status unknown. Check return history before retrying.');
+      },
+    });
   }
 
-  /**
-   * Clears the form data securely and resets the payload to its default state.
-   */
   resetForm(): void {
+    if (this.isProcessing) return;
+    if (this.pending && !window.confirm('Have you checked return history? Clearing discards the retry reference. A new submission can create another refund.')) return;
+    this.receipt = '';
+    this.clearRequest();
+  }
+
+  private clearRequest(completedId?: string): void {
+    try {
+      // A response from a previous view must not discard a newer pending refund.
+      if (completedId) {
+        const stored = sessionStorage.getItem(this.pendingKey);
+        if (stored && JSON.parse(stored).clientReturnId !== completedId) return;
+      }
+      sessionStorage.removeItem(this.pendingKey);
+    } catch {
+      this.toastService.showWarning('Could not clear this reference. Check return history before continuing.');
+      return;
+    }
+    this.pending = false;
     this.returnRequest = {
       orderId: null,
       itemId: null,
